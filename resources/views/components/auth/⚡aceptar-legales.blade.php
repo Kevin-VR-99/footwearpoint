@@ -80,6 +80,19 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
             : 'Debes aceptar los términos y condiciones.';
     }
 
+    /**
+     * TG-413 (K48): si falta aceptar otro documento, el que ya tiene su
+     * versión vigente aceptada se muestra como «Ya aceptado», sin casilla.
+     * Antes salían las dos casillas y solo una era obligatoria, lo que hacía
+     * pensar que se había saltado un documento.
+     */
+    public function yaAceptado(string $tipo): bool
+    {
+        $pendientes = $this->pendientes();
+
+        return $pendientes !== [] && ! in_array($tipo, $pendientes, true);
+    }
+
     /** @return list<string> */
     public function pendientes(): array
     {
@@ -108,6 +121,14 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
     <form wire:submit="aceptar" class="space-y-5">
         {{-- Aviso de privacidad --}}
         <div class="rounded-lg border border-slate-200 overflow-hidden">
+            @if ($this->yaAceptado('aviso_privacidad'))
+                <div class="flex items-start gap-3 p-4" data-legal-ya-aceptado="aviso_privacidad">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-fp-badge-success-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    <span class="text-sm text-slate-700">
+                        Ya aceptaste el <strong>Aviso de privacidad</strong> (versión {{ \App\Support\DocumentosLegales::version('aviso_privacidad') }}, {{ \App\Support\DocumentosLegales::fecha('aviso_privacidad') }})
+                    </span>
+                </div>
+            @else
             <label class="flex items-start gap-3 p-4 hover:bg-slate-50 cursor-pointer">
                 <input type="checkbox" wire:model="aviso"
                        class="mt-1 rounded text-blue-600 focus:ring-blue-600">
@@ -118,6 +139,7 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
                     @endif
                 </span>
             </label>
+            @endif
 
             <details class="border-t border-slate-200 bg-slate-50">
                 <summary class="px-4 py-2 fp-enlace cursor-pointer text-sm">
@@ -135,6 +157,14 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
 
         {{-- Términos y condiciones --}}
         <div class="rounded-lg border border-slate-200 overflow-hidden">
+            @if ($this->yaAceptado('terminos_condiciones'))
+                <div class="flex items-start gap-3 p-4" data-legal-ya-aceptado="terminos_condiciones">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-fp-badge-success-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    <span class="text-sm text-slate-700">
+                        Ya aceptaste los <strong>Términos y condiciones</strong> (versión {{ \App\Support\DocumentosLegales::version('terminos_condiciones') }}, {{ \App\Support\DocumentosLegales::fecha('terminos_condiciones') }})
+                    </span>
+                </div>
+            @else
             <label class="flex items-start gap-3 p-4 hover:bg-slate-50 cursor-pointer">
                 <input type="checkbox" wire:model="terminos"
                        class="mt-1 rounded text-blue-600 focus:ring-blue-600">
@@ -145,6 +175,7 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
                     @endif
                 </span>
             </label>
+            @endif
 
             <details class="border-t border-slate-200 bg-slate-50">
                 <summary class="px-4 py-2 fp-enlace cursor-pointer text-sm">

@@ -205,6 +205,34 @@ class ReaceptacionLegalesTest extends TestCase
         $this->get(route('dashboard'))->assertOk();
     }
 
+    /**
+     * TG-413 (K48): si solo cambió un documento, el otro sale como ya
+     * aceptado y sin casilla; antes salían dos casillas y una sobraba.
+     */
+    public function test_el_documento_que_no_cambio_sale_como_ya_aceptado_sin_casilla(): void
+    {
+        $this->nuevoAviso();
+        $this->actingAs($this->usuario(self::EMPLEADO));
+
+        Livewire::test('auth.aceptar-legales')
+            ->assertSee('data-legal-ya-aceptado="terminos_condiciones"', false)
+            ->assertDontSee('data-legal-ya-aceptado="aviso_privacidad"', false)
+            ->assertSee('wire:model="aviso"', false)
+            ->assertDontSee('wire:model="terminos"', false)
+            ->assertSee('Ya aceptaste los');
+    }
+
+    /** Sin nada pendiente (entró por su cuenta a /legales) se ven las dos casillas, como antes. */
+    public function test_sin_pendientes_se_ven_las_dos_casillas(): void
+    {
+        $this->actingAs($this->usuario(self::EMPLEADO));
+
+        Livewire::test('auth.aceptar-legales')
+            ->assertSee('wire:model="aviso"', false)
+            ->assertSee('wire:model="terminos"', false)
+            ->assertDontSee('data-legal-ya-aceptado', false);
+    }
+
     public function test_las_paginas_publicas_no_se_bloquean_aunque_falte_aceptar(): void
     {
         $this->nuevoAviso();
