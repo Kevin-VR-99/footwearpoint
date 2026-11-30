@@ -4,7 +4,7 @@ TG-398 (K44). Es la aportación de esta área a tres cosas que arma el equipo:
 el guion de la demo (K16), el banco de preguntas de defensa (K29) y las
 evidencias de cierre.
 
-Actualizado el 27/11/2026, con el cierre del sprint adelantado al 30/11.
+Actualizado el 29/11/2026, con el cierre del sprint adelantado al 30/11.
 
 ---
 
@@ -14,7 +14,9 @@ Cuatro bloques. El tiempo es de ensayo, no de reloj en la defensa.
 
 **Antes de empezar:** tener una cuenta de prueba que todavía no haya aceptado
 la versión vigente de los documentos, un celular Android sin la app y una
-CLABE de prueba. Nada de esto debe ser de una persona real.
+CLABE de prueba. Nada de esto debe ser de una persona real. Desde el 29/11 los
+términos van en la 1.5, así que cualquier cuenta que haya aceptado la 1.4 sirve,
+siempre que nadie entre con ella antes de la demo.
 
 ### Bloque 1 — La app se descarga y es nuestra (≈2 min)
 
@@ -37,9 +39,10 @@ enlace público que pide la rúbrica ya funciona sin depender de ninguna tienda.
 | Aceptar y llegar al panel | «Se guarda qué versión aceptó, cuándo y desde qué IP, sin borrar las aceptaciones anteriores» |
 | Entrar a la app con otra cuenta pendiente | «La app pide lo mismo, y la versión la pone el servidor, no el celular» |
 
-**Lo que hay que decir sin rodeos:** los textos son un borrador alineado a lo
-que hace el sistema y todavía pasan por revisión jurídica. No afirmar que
-cumplen la ley.
+**Lo que hay que decir sin rodeos:** los textos describen lo que hace el
+sistema y se redactaron con base en la ley de datos personales de 2025. No
+afirmar que cumplen la ley: para operar comercialmente se revisarían con un
+abogado.
 
 ### Bloque 3 — La auditoría dice quién entró y qué cambió (≈2 min)
 
@@ -86,15 +89,17 @@ Cada documento tiene su versión. Al subirla, quien aceptó una anterior tiene q
 aceptar la nueva, en el panel y en la app. La versión la pone el servidor: antes
 la app mandaba «1.0» fija. Se conserva el historial, una fila por cuenta,
 documento y versión. Y una prueba guarda la huella de cada texto: si alguien
-cambia el texto sin subir la versión, la prueba falla.
+cambia el texto sin subir la versión, la prueba falla. Ejemplo real: el 29/11
+los términos pasaron a la 1.5 porque los planes empezaron a cobrar $10 al mes por
+cada cliente mayorista de más, y un cargo nuevo tiene que estar en el contrato.
 
 **4. ¿El aviso y los términos cumplen la ley?**
 
-No lo afirmamos. Son un borrador que describe lo que el sistema hace de verdad,
-tomando como referencia la LFPDPPP publicada el 20/03/2025 y, para la
-mensualidad, el artículo 76 Bis de la LFPC. Desde el 27/11 ya muestran el
-domicilio del responsable en Ocosingo, quién atiende las solicitudes ARCO y los
-tribunales competentes. Lo que falta es la revisión jurídica.
+No lo afirmamos. Describen lo que el sistema hace de verdad y se redactaron con
+base en la LFPDPPP publicada el 20/03/2025 y, para la mensualidad, en el
+artículo 76 Bis de la LFPC. Desde el 27/11 muestran el domicilio del
+responsable en Ocosingo, quién atiende las solicitudes ARCO y los tribunales
+competentes. Para operar comercialmente se revisarían con un abogado.
 
 **5. ¿Por qué licencia propietaria y no MIT?**
 
@@ -155,12 +160,13 @@ registra el pago; el pago cuenta cuando la distribuidora lo confirma.
 | Auditoría | Acciones que no se registraban | [PR #332](https://github.com/Kevin-VR-99/footwearpoint/pull/332) |
 | Legal | Aviso de privacidad 1.4 | [PR #347](https://github.com/Kevin-VR-99/footwearpoint/pull/347) |
 | Legal | Domicilio, ARCO y tribunales en producción | /aviso-privacidad y /terminos en footwearpoint.app |
+| Legal | Términos 1.5: clientes mayoristas por plan y su cargo extra | [PR #376](https://github.com/Kevin-VR-99/footwearpoint/pull/376) |
 | Cuentas | Listado y ficha del personal | [PR #337](https://github.com/Kevin-VR-99/footwearpoint/pull/337) |
 | Cuentas | Correo, rol y contraseña desde la ficha | [PR #340](https://github.com/Kevin-VR-99/footwearpoint/pull/340) |
 | Cuentas | Desactivar, reactivar y borrar personal | [PR #345](https://github.com/Kevin-VR-99/footwearpoint/pull/345) |
 | Pagos | Comprobantes de transferencia en R2 | [PR #346](https://github.com/Kevin-VR-99/footwearpoint/pull/346) |
 | Publicación | APK 1.3.4 en GitHub | [Release v1.3.4](https://github.com/Kevin-VR-99/footwearpoint/releases/tag/v1.3.4) |
-| Publicación | Documento de Publicación del Software v3 | Carpeta Sprint_5 del Drive |
+| Publicación | Documento de Publicación del Software (portada, 4 secciones y anexos con el aviso 1.4 y los términos 1.5) | Carpeta Sprint_5 del Drive |
 
 ### Capturas que faltan tomar
 
