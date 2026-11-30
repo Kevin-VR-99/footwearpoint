@@ -16,6 +16,9 @@
       docs/vencimiento-suscripcion.md y suscripciones:vencer (PR #321). La
       suspensión se redacta como algo que puede pasar: el comando solo avisa
       mientras no se active el modo «suspender».
+    - Clientes mayoristas por plan (TG-412, K47): la fuente es
+      CupoRevendedoresDistribuidora y PlanSuscripcionSeeder. El plan de
+      prueba de cobros no se menciona: no se ofrece a las distribuidoras.
     - Referencia: LFPC, art. 76 Bis (última reforma DOF 12/12/2025),
       verificado en diputados.gob.mx el 12/11/2026.
     - Los ids de las secciones llevan el prefijo «terminos-» porque la
@@ -91,18 +94,20 @@
                 <tr class="border-b border-slate-200 text-fp-sidebar">
                     <th scope="col" class="py-1.5 pr-4 font-semibold">Plan</th>
                     <th scope="col" class="py-1.5 pr-4 font-semibold">Precio al mes</th>
-                    <th scope="col" class="py-1.5 font-semibold">Líneas incluidas</th>
+                    <th scope="col" class="py-1.5 pr-4 font-semibold">Líneas incluidas</th>
+                    <th scope="col" class="py-1.5 font-semibold">Clientes mayoristas activos incluidos</th>
                 </tr>
             </thead>
             <tbody>
-                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Básico</td><td class="py-1.5 pr-4">$299 MXN</td><td class="py-1.5">2</td></tr>
-                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Pro</td><td class="py-1.5 pr-4">$599 MXN</td><td class="py-1.5">5</td></tr>
-                <tr><td class="py-1.5 pr-4">Enterprise</td><td class="py-1.5 pr-4">$999 MXN</td><td class="py-1.5">10</td></tr>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Básico</td><td class="py-1.5 pr-4">$299 MXN</td><td class="py-1.5 pr-4">2</td><td class="py-1.5">25</td></tr>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Pro</td><td class="py-1.5 pr-4">$599 MXN</td><td class="py-1.5 pr-4">5</td><td class="py-1.5">50</td></tr>
+                <tr><td class="py-1.5 pr-4">Enterprise</td><td class="py-1.5 pr-4">$999 MXN</td><td class="py-1.5 pr-4">10</td><td class="py-1.5">100</td></tr>
             </tbody>
         </table>
     </div>
     <ul class="list-disc pl-5 space-y-1">
         <li>Cada línea adicional a las incluidas cuesta <strong>$150 MXN</strong> al mes. Se cobra en el momento en que se agrega.</li>
+        <li>Cada cliente mayorista activo adicional a los incluidos cuesta <strong>$10 MXN</strong> al mes. Antes de agregarlo, la plataforma avisa el costo y solo lo agrega si la distribuidora acepta el cargo; desde ahí se suma a su mensualidad. Si después lo desactiva, deja de pagarlo a partir de la siguiente mensualidad. Los clientes mayoristas que una distribuidora ya tenía por encima de su plan cuando se puso este límite se conservan sin costo.</li>
         <li><strong>El primer mes se paga antes de usar el panel.</strong> Mientras no se pague, el administrador solo puede entrar a la pantalla de pago.</li>
         <li>Cada pago cubre un mes. <strong>No hay cobros automáticos</strong>: para seguir el mes siguiente, el administrador vuelve a pagar desde el panel, con Mercado Pago.</li>
         <li>Los cambios de precio se avisarán por la plataforma o por correo antes de aplicarse, y aplican desde el siguiente mes.</li>
