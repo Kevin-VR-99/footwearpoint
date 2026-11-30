@@ -33,14 +33,13 @@ class TerminosTG339Test extends TestCase
         }
     }
 
-    public function test_es_la_version_1_4_y_tiene_su_seccion_en_el_indice(): void
+    /** La sección llegó en la 1.4 y se conserva en las versiones que siguen. */
+    public function test_tiene_su_seccion_en_el_indice(): void
     {
-        $this->assertSame('1.4', DocumentosLegales::version(DocumentosLegales::TERMINOS));
-
         $html = $this->get(route('terminos'))->assertOk()->getContent();
         $this->assertStringContainsString('href="#terminos-vencimiento"', $html);
         $this->assertSame(1, substr_count($html, 'id="terminos-vencimiento"'));
-        $this->assertDice('Versión 1.4', 'Vencimiento, gracia y cancelación de la mensualidad');
+        $this->assertDice('Vencimiento, gracia y cancelación de la mensualidad');
     }
 
     public function test_avisos_antes_y_el_dia_del_vencimiento(): void

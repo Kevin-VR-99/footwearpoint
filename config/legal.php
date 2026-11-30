@@ -35,8 +35,9 @@ return [
         'terminos_condiciones' => [
             'nombre' => 'Términos y condiciones',
             // TG-339 (K41): vencimiento, gracia y cancelación de la mensualidad.
-            'version' => '1.4',
-            'fecha_actualizacion' => '13 de noviembre de 2026',
+            // TG-412 (K47): clientes mayoristas incluidos por plan y su cargo extra.
+            'version' => '1.5',
+            'fecha_actualizacion' => '29 de noviembre de 2026',
             'ruta' => 'terminos',
             'vista' => 'components/legales/terminos.blade.php',
         ],
