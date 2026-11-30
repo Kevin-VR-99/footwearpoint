@@ -51,14 +51,18 @@ class TerminosTG412Test extends TestCase
 
         $this->assertDice('Clientes mayoristas activos incluidos');
 
+        // Las celdas, sin sus clases: <td>Básico</td><td>$299 MXN</td>…
+        $html = $this->get(route('terminos'))->assertOk()->getContent();
+        $filas = (string) preg_replace(['/<td[^>]*>/', '/\s+/u'], ['<td>', ' '], $html);
+
         foreach (PlanSuscripcion::query()->orderBy('precio_base_mensual')->get() as $plan) {
-            $this->assertDice(sprintf(
-                '%s $%s MXN %d %d',
+            $this->assertStringContainsString(sprintf(
+                '<td>%s</td><td>$%s MXN</td><td>%d</td><td>%d</td>',
                 $plan->nombre,
                 number_format((float) $plan->precio_base_mensual, 0),
                 $plan->lineas_incluidas,
                 $plan->revendedores_incluidos,
-            ));
+            ), $filas, "La fila de {$plan->nombre} no coincide con el plan");
         }
     }
 
