@@ -498,6 +498,24 @@ class TG356NotaDevolucionTest extends TestCase
         $this->assertSame('2026-12-22 12:00:00', $nota->fecha_vencimiento->format('Y-m-d H:i:s'));
     }
 
+    /** TG-413 (K48): el aviso antes de confirmar dice los mismos días con que sale la nota. */
+    public function test_el_aviso_de_la_devolucion_dice_la_vigencia_de_la_distribuidora(): void
+    {
+        $pedido = $this->pedido('entregado', [['100.00', 2]]);
+        $id = $pedido->detalle->first()->id;
+        $abrir = fn () => Livewire::test('cambios.index')->set('folioPedido', $pedido->folio)->call('buscarPedido')
+            ->set("devolver.$id", '1')->call('prepararDevolucion')->assertSet('confirmandoDevolucion', true);
+
+        $abrir()->assertSee('Vence '.Vale::DIAS_VIGENCIA_TIPIFICADO.' días después de emitirse.');
+
+        $this->vigenciaDeLaDistribuidora(60);
+        $abrir()->assertSee('Vence 60 días después de emitirse.')->assertDontSee('Vence 90 días')
+            ->call('confirmarDevolucion')->assertSet('errorDevolucion', '');
+
+        $nota = Vale::where('tipo', Vale::TIPO_DEVOLUCION)->firstOrFail();
+        $this->assertSame('2027-01-06 12:00:00', $nota->fecha_vencimiento->format('Y-m-d H:i:s'));
+    }
+
     public function test_cambiar_la_vigencia_no_mueve_las_notas_ya_emitidas(): void
     {
         $pedido = $this->pedido('entregado', [['100.00', 2]]);
