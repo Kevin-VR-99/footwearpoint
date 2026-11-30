@@ -522,6 +522,23 @@ html.fp-js [data-revelar]:not(.revelado) {
     .fp-legal-titulo:target { color: var(--color-fp-primary); }
 }
 
+/* TG-413 (K48): el índice «Contenido» del aviso y de los términos iba
+   en una cuadrícula de 2 columnas por filas: si un título ocupaba dos
+   renglones (el 4 de los términos), su vecino quedaba con un hueco
+   debajo. En columnas de periódico cada lado fluye solo (1 a 6 a la
+   izquierda, 7 a 12 a la derecha) y no quedan huecos. Va aquí y no en
+   las vistas porque cambiar la vista cambia la huella del texto y
+   obligaría a subir la versión del documento. Va fuera de las capas
+   para ganarle a la clase grid de Tailwind. */
+@media (min-width: 40rem) {
+    nav[aria-labelledby$="-indice-titulo"] > ol {
+        display: block;
+        columns: 2;
+        column-gap: 1.5rem;
+    }
+    nav[aria-labelledby$="-indice-titulo"] > ol > li { break-inside: avoid; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .fp-aparecer, .fp-desvanecer, .fp-emerger,
     .fp-escalonado > *, .fp-contenido > * { animation: none !important; }
