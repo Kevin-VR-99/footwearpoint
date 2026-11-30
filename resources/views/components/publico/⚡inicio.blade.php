@@ -312,57 +312,63 @@ class extends Component
             </div>
 
             {{-- Comparativa: los mismos datos, lado a lado. En el celular la
-                 tabla se desliza de lado y la primera columna se queda fija. --}}
+                 tabla se desliza de lado y la primera columna se queda fija.
+                 TG-413 (K48): esa columna ocupaba casi toda la pantalla (sus
+                 textos no se partían) y la tabla ensanchaba la página a 620 px,
+                 lo que sacaba de la vista el menú y «Iniciar sesión». Ahora la
+                 primera columna es angosta y parte sus textos, las celdas son
+                 más compactas en el celular, y el contenedor no aporta su ancho
+                 a la página (w-0 min-w-full). --}}
             @if ($planes->count() > 1)
                 <div id="comparar-planes" class="mt-12 scroll-mt-24" data-revelar data-comparativa-planes>
                     <h4 class="text-center text-lg font-semibold text-fp-sidebar">Compara los planes</h4>
-                    <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-                        <table class="fp-tabla w-full min-w-[32rem] text-sm">
+                    <div class="mt-4 w-0 min-w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm" data-comparativa-desliza>
+                        <table class="fp-tabla w-full text-xs sm:text-sm">
                             <caption class="sr-only">Comparativa de planes de FootwearPoint, precios en pesos mexicanos por mes</caption>
                             <thead>
                                 <tr>
-                                    <th scope="col" class="sticky left-0 z-10 bg-fp-page px-4 py-3 text-left font-semibold text-slate-600">Qué incluye</th>
+                                    <th scope="col" class="sticky left-0 z-10 w-32 bg-fp-page px-3 py-3 text-left font-semibold !whitespace-normal text-slate-600 sm:w-auto sm:px-4">Qué incluye</th>
                                     @foreach ($planes as $plan)
-                                        <th scope="col" class="px-4 py-3 text-center font-semibold text-fp-sidebar">{{ $plan->nombre }}</th>
+                                        <th scope="col" class="px-2 py-3 text-center font-semibold text-fp-sidebar sm:px-4">{{ $plan->nombre }}</th>
                                     @endforeach
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
                                 <tr>
-                                    <th scope="row" class="sticky left-0 bg-white px-4 py-3 text-left font-medium text-slate-700">Precio al mes</th>
+                                    <th scope="row" class="sticky left-0 w-32 bg-white px-3 py-3 text-left font-medium !whitespace-normal text-slate-700 sm:w-auto sm:px-4">Precio al mes</th>
                                     @foreach ($planes as $plan)
-                                        <td class="px-4 py-3 text-center font-semibold text-fp-sidebar">${{ number_format((float) $plan->precio_base_mensual, 2) }}</td>
+                                        <td class="px-2 py-3 text-center whitespace-nowrap sm:px-4 font-semibold text-fp-sidebar">${{ number_format((float) $plan->precio_base_mensual, 2) }}</td>
                                     @endforeach
                                 </tr>
                                 <tr>
-                                    <th scope="row" class="sticky left-0 bg-white px-4 py-3 text-left font-medium text-slate-700">Líneas incluidas</th>
+                                    <th scope="row" class="sticky left-0 w-32 bg-white px-3 py-3 text-left font-medium !whitespace-normal text-slate-700 sm:w-auto sm:px-4">Líneas incluidas</th>
                                     @foreach ($planes as $plan)
-                                        <td class="px-4 py-3 text-center">{{ $plan->lineas_incluidas }}</td>
+                                        <td class="px-2 py-3 text-center whitespace-nowrap sm:px-4">{{ $plan->lineas_incluidas }}</td>
                                     @endforeach
                                 </tr>
                                 <tr>
-                                    <th scope="row" class="sticky left-0 bg-white px-4 py-3 text-left font-medium text-slate-700">Cada línea extra, al mes</th>
+                                    <th scope="row" class="sticky left-0 w-32 bg-white px-3 py-3 text-left font-medium !whitespace-normal text-slate-700 sm:w-auto sm:px-4">Cada línea extra, al mes</th>
                                     @foreach ($planes as $plan)
-                                        <td class="px-4 py-3 text-center">${{ number_format((float) $plan->precio_linea_extra, 2) }}</td>
+                                        <td class="px-2 py-3 text-center whitespace-nowrap sm:px-4">${{ number_format((float) $plan->precio_linea_extra, 2) }}</td>
                                     @endforeach
                                 </tr>
                                 <tr data-fila-comparativa="revendedores-incluidos">
-                                    <th scope="row" class="sticky left-0 bg-white px-4 py-3 text-left font-medium text-slate-700">Revendedores incluidos</th>
+                                    <th scope="row" class="sticky left-0 w-32 bg-white px-3 py-3 text-left font-medium !whitespace-normal text-slate-700 sm:w-auto sm:px-4">Revendedores incluidos</th>
                                     @foreach ($planes as $plan)
-                                        <td class="px-4 py-3 text-center">{{ $plan->revendedores_incluidos }}</td>
+                                        <td class="px-2 py-3 text-center whitespace-nowrap sm:px-4">{{ $plan->revendedores_incluidos }}</td>
                                     @endforeach
                                 </tr>
                                 <tr data-fila-comparativa="revendedor-extra">
-                                    <th scope="row" class="sticky left-0 bg-white px-4 py-3 text-left font-medium text-slate-700">Cada revendedor extra, al mes</th>
+                                    <th scope="row" class="sticky left-0 w-32 bg-white px-3 py-3 text-left font-medium !whitespace-normal text-slate-700 sm:w-auto sm:px-4">Cada revendedor extra, al mes</th>
                                     @foreach ($planes as $plan)
-                                        <td class="px-4 py-3 text-center">${{ number_format((float) $plan->precio_revendedor_extra, 2) }}</td>
+                                        <td class="px-2 py-3 text-center whitespace-nowrap sm:px-4">${{ number_format((float) $plan->precio_revendedor_extra, 2) }}</td>
                                     @endforeach
                                 </tr>
                                 @foreach (['Tienda en línea y lugar en el marketplace', 'Pedidos, anticipos e inventario por sucursal', 'App para tus clientes'] as $incluido)
                                     <tr>
-                                        <th scope="row" class="sticky left-0 bg-white px-4 py-3 text-left font-medium text-slate-700">{{ $incluido }}</th>
+                                        <th scope="row" class="sticky left-0 w-32 bg-white px-3 py-3 text-left font-medium !whitespace-normal text-slate-700 sm:w-auto sm:px-4">{{ $incluido }}</th>
                                         @foreach ($planes as $plan)
-                                            <td class="px-4 py-3 text-center text-fp-primary">
+                                            <td class="px-2 py-3 text-center whitespace-nowrap sm:px-4 text-fp-primary">
                                                 <svg class="mx-auto h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                                                 <span class="sr-only">Incluido</span>
                                             </td>
