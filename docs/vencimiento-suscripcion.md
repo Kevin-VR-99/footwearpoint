@@ -5,6 +5,12 @@ y la distribuidora sigue operando **5 días** de gracia. Al **sexto** día sin p
 se puede suspender por falta de pago. Las fechas son de calendario en
 `America/Mexico_City`.
 
+Los días de esta página son los originales. El admin general los puede
+cambiar en **/admin/correos** (días del primer y del segundo aviso, y días de
+gracia); el comando y el aviso del panel usan los que estén guardados ahí.
+Los términos y condiciones dicen 3, 1 y 5: si se cambian, hay que publicar
+una versión nueva de los términos. El texto de cada correo también se edita en esa página.
+
 ```
 php artisan suscripciones:vencer
 ```

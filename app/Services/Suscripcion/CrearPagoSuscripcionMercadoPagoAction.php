@@ -180,7 +180,7 @@ class CrearPagoSuscripcionMercadoPagoAction
     /**
      * El periodo que queda pagado.
      *
-     * Vigente o dentro de los 5 días de gracia: un mes desde la fecha_fin
+     * Vigente o dentro de los días de gracia: un mes desde la fecha_fin
      * anterior. Después del día 5, o en el primer pago: un mes desde hoy.
      * Si el mes siguiente es más corto, se usa el último día de ese mes.
      *
@@ -190,7 +190,7 @@ class CrearPagoSuscripcionMercadoPagoAction
     {
         $fin = $suscripcion->fecha_fin?->copy()->startOfDay();
         $hoy = today()->startOfDay();
-        $desde = $fin !== null && CalendarioVencimiento::diasDesde($fin, $hoy) <= CalendarioVencimiento::DIAS_GRACIA
+        $desde = $fin !== null && CalendarioVencimiento::diasDesde($fin, $hoy) <= CalendarioVencimiento::diasGracia()
             ? $fin
             : $hoy;
 

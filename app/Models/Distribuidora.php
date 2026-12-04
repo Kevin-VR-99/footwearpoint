@@ -24,7 +24,7 @@ class Distribuidora extends Model
     /** Suspensión hecha por el admin general. Un pago no la levanta. */
     public const MOTIVO_MANUAL = 'manual';
 
-    /** Suspensión del comando diario, al sexto día sin pagar la mensualidad. */
+    /** Suspensión del comando diario, al terminar la gracia sin pagar la mensualidad. */
     public const MOTIVO_FALTA_PAGO = 'falta_pago';
 
     protected $fillable = [

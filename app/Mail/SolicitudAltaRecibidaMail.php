@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -27,7 +28,7 @@ class SolicitudAltaRecibidaMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Recibimos tu solicitud de alta en FootwearPoint',
+            subject: app(PlantillasCorreo::class)->asunto('alta_recibida', $this->variables()),
         );
     }
 
@@ -38,7 +39,13 @@ class SolicitudAltaRecibidaMail extends Mailable
             with: [
                 'nombreDistribuidora' => $this->nombreDistribuidora,
                 'nombreDestinatario' => $this->nombreDestinatario,
+                'cuerpo' => app(PlantillasCorreo::class)->cuerpo('alta_recibida', $this->variables()),
             ],
         );
+    }
+
+    private function variables(): array
+    {
+        return ['distribuidora' => $this->nombreDistribuidora];
     }
 }

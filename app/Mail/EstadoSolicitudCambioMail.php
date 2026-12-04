@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -19,11 +20,18 @@ class EstadoSolicitudCambioMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->titulo.' - FootwearPoint');
+        return new Envelope(subject: app(PlantillasCorreo::class)->asunto('estado_solicitud_cambio', $this->variables()));
     }
 
     public function content(): Content
     {
-        return new Content(view: 'emails.estado-solicitud-cambio');
+        return new Content(view: 'emails.estado-solicitud-cambio', with: [
+            'cuerpo' => app(PlantillasCorreo::class)->cuerpo('estado_solicitud_cambio', $this->variables()),
+        ]);
+    }
+
+    private function variables(): array
+    {
+        return ['titulo' => $this->titulo, 'mensaje' => $this->mensaje];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\Correo\PlantillasCorreo;
 use App\Services\Distribuidora\NotificarCambioEstadoDistribuidoraAction as Notificar;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -36,31 +37,53 @@ class CambioEstadoDistribuidoraMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $nombre = $this->nombreDistribuidora;
+        $clave = $this->clave();
 
         return new Envelope(
-            subject: match ($this->evento) {
-                Notificar::APROBADA   => "Tu distribuidora «{$nombre}» fue aprobada en FootwearPoint",
-                Notificar::RECHAZADA  => "La solicitud de «{$nombre}» en FootwearPoint fue rechazada",
-                Notificar::SUSPENDIDA => "«{$nombre}» fue suspendida en FootwearPoint",
-                Notificar::REACTIVADA => "«{$nombre}» fue reactivada en FootwearPoint",
-                default               => "Cambió el estado de «{$nombre}» en FootwearPoint",
-            },
+            subject: $clave
+                ? app(PlantillasCorreo::class)->asunto($clave, $this->variables())
+                : "Cambió el estado de «{$this->nombreDistribuidora}» en FootwearPoint",
         );
     }
 
     public function content(): Content
     {
+        $clave = $this->clave();
+        $entrar = fn (string $texto) => view('emails.bloques.enlace', ['url' => route('login'), 'texto' => $texto]);
+
         return new Content(
             view: 'emails.cambio-estado-distribuidora',
             with: [
-                'nombreDistribuidora' => $this->nombreDistribuidora,
-                'evento'              => $this->evento,
-                'nombreDestinatario'  => $this->nombreDestinatario,
-                'motivo'              => $this->motivo,
-                'planes'              => $this->planes,
-                'urlLogin'            => route('login'),
+                'nombreDestinatario' => $this->nombreDestinatario,
+                'cuerpo' => $clave
+                    ? app(PlantillasCorreo::class)->cuerpo($clave, $this->variables(), [
+                        'tabla_planes' => view('emails.bloques.tabla-planes', ['planes' => $this->planes]),
+                        'enlace_entrar' => $entrar($this->evento === Notificar::APROBADA
+                            ? 'Entrar a FootwearPoint y pagar mi primer mes'
+                            : 'Entrar a FootwearPoint'),
+                    ])
+                    : PlantillasCorreo::cuerpoCon('Cambió el estado de **{distribuidora}** en FootwearPoint.', $this->variables()),
             ],
         );
+    }
+
+    /** La plantilla de /admin/correos de este evento, o null si no hay (no debería pasar). */
+    public function clave(): ?string
+    {
+        return match ($this->evento) {
+            Notificar::APROBADA   => 'distribuidora_aprobada',
+            Notificar::RECHAZADA  => 'distribuidora_rechazada',
+            Notificar::SUSPENDIDA => 'distribuidora_suspendida',
+            Notificar::REACTIVADA => 'distribuidora_reactivada',
+            default               => null,
+        };
+    }
+
+    private function variables(): array
+    {
+        return [
+            'distribuidora' => $this->nombreDistribuidora,
+            'motivo' => filled($this->motivo) ? $this->motivo : null,
+        ];
     }
 }
