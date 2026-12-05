@@ -89,7 +89,7 @@ new #[Layout('layouts.admin')] #[Title('Correos — Admin')] class extends Compo
             AjustePlataforma::guardar($ajuste, (string) (int) $datos[$campo]);
         }
 
-        app(RegistrarAuditoriaAction::class)->ejecutar('suscripcion.tiempos_actualizados', 'ajustes_plataforma', null, $antes, $this->tiemposGuardados());
+        app(RegistrarAuditoriaAction::class)->sinDistribuidora('suscripcion.tiempos_actualizados', 'ajustes_plataforma', null, $antes, $this->tiemposGuardados());
         $this->cargarTiempos();
         $this->mensaje = 'Tiempos de los avisos guardados. El comando diario ya usa estos días.';
     }
@@ -98,7 +98,7 @@ new #[Layout('layouts.admin')] #[Title('Correos — Admin')] class extends Compo
     {
         $antes = $this->tiemposGuardados();
         AjustePlataforma::olvidar(...array_values(CalendarioVencimiento::AJUSTES));
-        app(RegistrarAuditoriaAction::class)->ejecutar('suscripcion.tiempos_restaurados', 'ajustes_plataforma', null, $antes, $this->tiemposGuardados());
+        app(RegistrarAuditoriaAction::class)->sinDistribuidora('suscripcion.tiempos_restaurados', 'ajustes_plataforma', null, $antes, $this->tiemposGuardados());
         $this->resetValidation();
         $this->cargarTiempos();
         $this->mensaje = sprintf('Se restauraron los días originales: avisos %d y %d días antes y %d días de gracia.',
@@ -140,7 +140,7 @@ new #[Layout('layouts.admin')] #[Title('Correos — Admin')] class extends Compo
         $antes = $plantillas->texto($this->clave);
         $plantillas->guardar($this->clave, $this->asunto, $this->cuerpo);
         $despues = $plantillas->texto($this->clave);
-        app(RegistrarAuditoriaAction::class)->ejecutar('correo.plantilla_actualizada', 'plantilla_correo', null,
+        app(RegistrarAuditoriaAction::class)->sinDistribuidora('correo.plantilla_actualizada', 'plantilla_correo', null,
             ['clave' => $this->clave, 'asunto' => $antes['asunto'], 'cuerpo' => $antes['cuerpo']],
             ['clave' => $this->clave, 'asunto' => $despues['asunto'], 'cuerpo' => $despues['cuerpo']]);
 
@@ -157,7 +157,7 @@ new #[Layout('layouts.admin')] #[Title('Correos — Admin')] class extends Compo
         $plantillas = app(PlantillasCorreo::class);
         $antes = $plantillas->texto($this->clave);
         $plantillas->restaurar($this->clave);
-        app(RegistrarAuditoriaAction::class)->ejecutar('correo.plantilla_restaurada', 'plantilla_correo', null,
+        app(RegistrarAuditoriaAction::class)->sinDistribuidora('correo.plantilla_restaurada', 'plantilla_correo', null,
             ['clave' => $this->clave, 'asunto' => $antes['asunto'], 'cuerpo' => $antes['cuerpo']],
             ['clave' => $this->clave]);
 
