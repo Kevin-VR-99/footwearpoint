@@ -122,6 +122,47 @@ class CorreosAdminTest extends TestCase
         $this->assertStringContainsString('La revisaremos pronto.', $original->render());
     }
 
+    public function test_editar_plantilla_deja_auditoria_sin_distribuidora_visible_solo_para_admin_general(): void
+    {
+        $this->comoAdminGeneral();
+
+        Livewire::test('admin.correos')
+            ->call('editar', 'alta_recibida')
+            ->set('asunto', 'Asunto auditado de alta')
+            ->call('guardarCorreo')
+            ->assertHasNoErrors();
+
+        $registro = Auditoria::withoutGlobalScopes()
+            ->where('accion', 'correo.plantilla_actualizada')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertNull($registro->distribuidora_id);
+
+        $this->get('/admin/auditoria')
+            ->assertOk()
+            ->assertSee('Plantilla de correo modificada')
+            ->assertSee('Correos')
+            ->assertSee('Plantilla de correo');
+
+        Livewire::test('admin.auditoria')
+            ->call('toggleDetalle', $registro->id)
+            ->assertSee('Asunto auditado de alta')
+            ->assertSee('Ver datos técnicos');
+
+        Tenant::olvidarCache();
+        PropietarioActual::olvidarCache();
+        $adminDist = Usuario::where('email', self::ADMIN_DISTRIBUIDORA)->firstOrFail();
+        $this->actingAs($adminDist);
+        Tenant::olvidarCache();
+        setPermissionsTeamId(Tenant::id());
+
+        $this->get('/auditoria')
+            ->assertOk()
+            ->assertDontSee('Plantilla de correo modificada')
+            ->assertDontSee('correo.plantilla_actualizada');
+    }
+
     public function test_el_texto_no_acepta_html_datos_inventados_ni_quitar_el_boton(): void
     {
         $this->comoAdminGeneral();
