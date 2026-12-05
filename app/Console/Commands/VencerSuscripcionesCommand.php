@@ -9,7 +9,8 @@ use Illuminate\Console\Command;
  * Revisa el vencimiento de las mensualidades.
  *
  * Sin opciones solo avisa y marca la suscripción como vencida: no corta el
- * acceso. Con --suspender, al sexto día sin pago suspende por falta de pago.
+ * acceso. Con --suspender, al terminar la gracia suspende por falta de pago.
+ * Los días de los avisos y de la gracia salen de /admin/correos.
  * Lo mismo hace SUSCRIPCION_VENCIMIENTO=suspender.
  *
  * No está programado en la aplicación. El cron, cuando se cree, va en la
@@ -18,7 +19,7 @@ use Illuminate\Console\Command;
 class VencerSuscripcionesCommand extends Command
 {
     protected $signature = 'suscripciones:vencer
-        {--suspender : Al sexto día sin pago suspende por falta de pago}
+        {--suspender : Al terminar la gracia suspende por falta de pago}
         {--dry-run : Solo cuenta qué revisaría, sin cambiar nada ni mandar avisos}';
 
     protected $description = 'Marca suscripciones vencidas, avisa y, si se pide, suspende por falta de pago';

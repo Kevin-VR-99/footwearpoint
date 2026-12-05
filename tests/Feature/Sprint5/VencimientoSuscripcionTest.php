@@ -144,7 +144,7 @@ class VencimientoSuscripcionTest extends TestCase
         Mail::assertSent(AvisoVencimientoSuscripcionMail::class, function (AvisoVencimientoSuscripcionMail $correo) {
             return $correo->hasTo(self::ADMIN)
                 && $correo->tipo === SuscripcionAviso::SUSPENDIDA
-                && str_contains($correo->texto, 'suspendida por falta de pago');
+                && str_contains($correo->render(), 'suspendida por falta de pago');
         });
     }
 

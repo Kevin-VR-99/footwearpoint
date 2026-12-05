@@ -4,6 +4,8 @@ TG-398 (K44). Es la aportación de esta área a tres cosas que arma el equipo:
 el guion de la demo (K16), el banco de preguntas de defensa (K29) y las
 evidencias de cierre.
 
+Actualizado el 29/11/2026, con el cierre del sprint adelantado al 30/11.
+
 ---
 
 ## 1. Filas para el guion de la demo
@@ -12,7 +14,9 @@ Cuatro bloques. El tiempo es de ensayo, no de reloj en la defensa.
 
 **Antes de empezar:** tener una cuenta de prueba que todavía no haya aceptado
 la versión vigente de los documentos, un celular Android sin la app y una
-CLABE de prueba. Nada de esto debe ser de una persona real.
+CLABE de prueba. Nada de esto debe ser de una persona real. Desde el 29/11 los
+términos van en la 1.5, así que cualquier cuenta que haya aceptado la 1.4 sirve,
+siempre que nadie entre con ella antes de la demo.
 
 ### Bloque 1 — La app se descarga y es nuestra (≈2 min)
 
@@ -23,8 +27,8 @@ CLABE de prueba. Nada de esto debe ser de una persona real.
 | Mostrar el permiso de notificaciones | «De sus 6 permisos, este es el único que le pregunta a la persona. No pide cámara, ubicación, micrófono ni contactos» |
 
 **Si Uptodown ya publicó la ficha,** enseñarla aquí. Si no, decir que está en
-revisión: el enlace público que pide la rúbrica ya funciona sin depender de
-eso.
+revisión y enseñar el release v1.3.4 de GitHub, que trae el mismo APK. El
+enlace público que pide la rúbrica ya funciona sin depender de ninguna tienda.
 
 ### Bloque 2 — Los documentos legales tienen versión (≈2 min)
 
@@ -35,9 +39,10 @@ eso.
 | Aceptar y llegar al panel | «Se guarda qué versión aceptó, cuándo y desde qué IP, sin borrar las aceptaciones anteriores» |
 | Entrar a la app con otra cuenta pendiente | «La app pide lo mismo, y la versión la pone el servidor, no el celular» |
 
-**Lo que hay que decir sin rodeos:** los textos son un borrador alineado a lo
-que hace el sistema y todavía pasan por revisión jurídica. No afirmar que
-cumplen la ley.
+**Lo que hay que decir sin rodeos:** los textos describen lo que hace el
+sistema y se redactaron con base en la ley de datos personales de 2025. No
+afirmar que cumplen la ley: para operar comercialmente se revisarían con un
+abogado.
 
 ### Bloque 3 — La auditoría dice quién entró y qué cambió (≈2 min)
 
@@ -49,18 +54,17 @@ cumplen la ley.
 
 ### Bloque 4 — El admin general ve a su personal (≈1 min)
 
-Este bloque depende de que TG-335 (K37) ya esté en main.
-
 | Qué se hace | Qué se dice |
 |---|---|
 | Abrir /admin/usuarios y filtrar por rol o distribuidora | «Aquí está el personal de toda la plataforma. Los clientes no aparecen» |
-| Abrir una ficha | «Roles por distribuidora, último inicio de sesión y movimientos. Es de solo lectura, y ninguna pantalla muestra contraseñas» |
+| Abrir una ficha | «Roles por distribuidora, último inicio de sesión y movimientos» |
+| Señalar los botones de la ficha, sin usarlos | «Desde aquí se cambia el correo o el rol, se restablece la contraseña y se desactiva o borra a alguien. Cada cambio pide la contraseña del admin general y queda en la auditoría. Ninguna pantalla muestra contraseñas» |
 
 ---
 
 ## 2. Preguntas de defensa
 
-Ocho, con lo que hay que contestar. La tarjeta pide cuatro como mínimo; las
+Nueve, con lo que hay que contestar. La tarjeta pide cuatro como mínimo; las
 otras son margen por si el jurado se mete por otro lado.
 
 **1. ¿Por qué firmar la app con una llave propia?**
@@ -85,16 +89,17 @@ Cada documento tiene su versión. Al subirla, quien aceptó una anterior tiene q
 aceptar la nueva, en el panel y en la app. La versión la pone el servidor: antes
 la app mandaba «1.0» fija. Se conserva el historial, una fila por cuenta,
 documento y versión. Y una prueba guarda la huella de cada texto: si alguien
-cambia el texto sin subir la versión, la prueba falla.
+cambia el texto sin subir la versión, la prueba falla. Ejemplo real: el 29/11
+los términos pasaron a la 1.5 porque los planes empezaron a cobrar $10 al mes por
+cada cliente mayorista de más, y un cargo nuevo tiene que estar en el contrato.
 
 **4. ¿El aviso y los términos cumplen la ley?**
 
-No lo afirmamos. Son un borrador que describe lo que el sistema hace de verdad,
-tomando como referencia la LFPDPPP publicada el 20/03/2025 y, para la
-mensualidad, el artículo 76 Bis de la LFPC. Faltan la revisión jurídica y
-definir el domicilio del responsable, quién atiende las solicitudes ARCO y los
-tribunales competentes. Mientras tanto, los textos remiten al correo de
-contacto y no inventan esos datos.
+No lo afirmamos. Describen lo que el sistema hace de verdad y se redactaron con
+base en la LFPDPPP publicada el 20/03/2025 y, para la mensualidad, en el
+artículo 76 Bis de la LFPC. Desde el 27/11 muestran el domicilio del
+responsable en Ocosingo, quién atiende las solicitudes ARCO y los tribunales
+competentes. Para operar comercialmente se revisarían con un abogado.
 
 **5. ¿Por qué licencia propietaria y no MIT?**
 
@@ -120,9 +125,20 @@ cambió, no el registro completo.
 
 **8. ¿Por qué no está en Google Play?**
 
-Hoy se distribuye como APK firmado, con descarga directa desde la página y con
-Uptodown. Google Play queda como siguiente paso. No hay versión para iPhone: el
-proyecto móvil solo tiene Android.
+Hoy se distribuye como APK firmado, con descarga directa desde la página y en
+el release v1.3.4 de GitHub. Uptodown la tiene en revisión después de dos
+rechazos genéricos, y Aptoide solo revisa apps nuevas con una suscripción de
+pago, que no se contrató. Google Play queda como siguiente paso. No hay versión
+para iPhone: el proyecto móvil solo tiene Android.
+
+**9. ¿Dónde se guardan los comprobantes de transferencia?**
+
+En un bucket privado de Cloudflare R2, bajo una carpeta por distribuidora y por
+pedido. No tienen URL pública: el archivo lo entrega el servidor y solo a quien
+puede ver ese pedido. Antes se guardaban en el disco del servidor y se perdían
+en cada despliegue. Lo probamos en producción el 27/11: el comprobante de un
+pedido de prueba siguió abriendo después de volver a desplegar. Subirlo no
+registra el pago; el pago cuenta cuando la distribuidora lo confirma.
 
 ---
 
@@ -142,8 +158,15 @@ proyecto móvil solo tiene Android.
 | Legal | Términos y condiciones | [PR #325](https://github.com/Kevin-VR-99/footwearpoint/pull/325) y [PR #330](https://github.com/Kevin-VR-99/footwearpoint/pull/330) |
 | Auditoría | Inicios y cierres de sesión | [PR #331](https://github.com/Kevin-VR-99/footwearpoint/pull/331) |
 | Auditoría | Acciones que no se registraban | [PR #332](https://github.com/Kevin-VR-99/footwearpoint/pull/332) |
+| Legal | Aviso de privacidad 1.4 | [PR #347](https://github.com/Kevin-VR-99/footwearpoint/pull/347) |
+| Legal | Domicilio, ARCO y tribunales en producción | /aviso-privacidad y /terminos en footwearpoint.app |
+| Legal | Términos 1.5: clientes mayoristas por plan y su cargo extra | [PR #376](https://github.com/Kevin-VR-99/footwearpoint/pull/376) |
 | Cuentas | Listado y ficha del personal | [PR #337](https://github.com/Kevin-VR-99/footwearpoint/pull/337) |
-| Publicación | Documento de Publicación del Software v3 | Carpeta Sprint_5 del Drive |
+| Cuentas | Correo, rol y contraseña desde la ficha | [PR #340](https://github.com/Kevin-VR-99/footwearpoint/pull/340) |
+| Cuentas | Desactivar, reactivar y borrar personal | [PR #345](https://github.com/Kevin-VR-99/footwearpoint/pull/345) |
+| Pagos | Comprobantes de transferencia en R2 | [PR #346](https://github.com/Kevin-VR-99/footwearpoint/pull/346) |
+| Publicación | APK 1.3.4 en GitHub | [Release v1.3.4](https://github.com/Kevin-VR-99/footwearpoint/releases/tag/v1.3.4) |
+| Publicación | Documento de Publicación del Software (portada, 4 secciones y anexos con el aviso 1.4 y los términos 1.5) | Carpeta Sprint_5 del Drive |
 
 ### Capturas que faltan tomar
 
@@ -156,8 +179,10 @@ Conviene tomarlas **en producción** y con cuentas de prueba:
 5. Un registro con su valor anterior y el nuevo.
 6. Un registro de datos bancarios con la CLABE enmascarada.
 7. El listado de usuarios del admin general y una ficha.
-8. La ficha de Uptodown, cuando esté publicada.
+8. El release v1.3.4 de GitHub, y la ficha de Uptodown si ya está publicada.
+9. Un pedido con su comprobante de transferencia y la descarga desde el panel.
 
 ### Pendiente de esta área
 
-Las 5 cuentas de admin general (K27) esperan los correos de cada integrante.
+Las 5 cuentas de admin general (K27): cada integrante da de alta la suya y
+comprueba que entra al panel.

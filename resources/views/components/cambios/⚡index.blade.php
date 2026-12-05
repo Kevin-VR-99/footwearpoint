@@ -10,6 +10,7 @@ use App\Models\VentaDirecta;
 use App\Services\Cambio\PlazoCambio;
 use App\Services\Cambio\SolicitarCambioAction;
 use App\Services\Catalogo\ImagenDeProducto;
+use App\Services\Vale\CrearValeTipificado;
 use App\Services\Vale\EmitirNotaDevolucionAction;
 use App\Support\Centavos;
 use App\Support\MensajeError;
@@ -137,6 +138,13 @@ new #[Layout('layouts.panel')] #[Title('Cambios — FootwearPoint')] class exten
     public function asignarCliente(int $id): void
     {
         $this->asignarClienteDirecto($id);
+        $this->busquedaCliente = '';
+    }
+
+    public function quitarClienteDeBusqueda(): void
+    {
+        $this->altaClienteDirectoId = '';
+        $this->busquedaCliente = '';
     }
 
     public function updatedAltaClienteDirectoId(string $id): void
@@ -251,6 +259,15 @@ new #[Layout('layouts.panel')] #[Title('Cambios — FootwearPoint')] class exten
 
             return [$p->id => ['disponible' => $disponible, 'elegible' => $motivo === '', 'motivo' => $motivo]];
         })->all();
+    }
+
+    /**
+     * TG-413 (K48): los días con que se emitirá la nota, con la misma regla
+     * que usa EmitirNotaDevolucionAction. Antes el aviso decía 90 fijo.
+     */
+    public function getDiasVigenciaDevolucionProperty(): int
+    {
+        return app(CrearValeTipificado::class)->diasDeVigencia(Vale::TIPO_DEVOLUCION, (int) Tenant::id());
     }
 
     /** Importe estimado en centavos (precio pagado registrado × unidades). El servidor lo recalcula al emitir. */
@@ -710,7 +727,7 @@ new #[Layout('layouts.panel')] #[Title('Cambios — FootwearPoint')] class exten
                                 variante="primario" ancho="max-w-lg">
                                 Se emitirá una nota de devolución por <strong class="tabular-nums">${{ number_format($this->totalDevolucionCentavos / 100, 2) }}</strong>
                                 a nombre de {{ $this->pedidoEncontrado->clienteDirecto?->nombre ?? $this->pedidoEncontrado->revendedorAfiliacion?->revendedor?->nombre ?? 'el cliente del pedido' }}.
-                                Vence 90 días después de emitirse. Se usa completa en un solo pedido de {{ \App\Models\Distribuidora::query()->whereKey(\App\Support\Tenant::id())->value('nombre_comercial') ?? 'esta distribuidora' }}; si sobra saldo, la diferencia va a un vale nuevo.
+                                Vence {{ $this->diasVigenciaDevolucion }} días después de emitirse. Se usa completa en un solo pedido de {{ \App\Models\Distribuidora::query()->whereKey(\App\Support\Tenant::id())->value('nombre_comercial') ?? 'esta distribuidora' }}; si sobra saldo, la diferencia va a un vale nuevo.
                             </x-ui.confirmar>
                         @endif
                         @unless ($confirmandoDevolucion)
@@ -744,8 +761,12 @@ new #[Layout('layouts.panel')] #[Title('Cambios — FootwearPoint')] class exten
                             @include('cliente.selector-alta', [
                                 'seleccion' => 'altaClienteDirectoId',
                                 'opciones' => $this->clientesFiltrados,
+                                'elegido' => null,
                                 'vacio' => '— Seleccionar cliente existente —',
                                 'etiqueta' => 'Asignar cliente a la venta',
+                                'requerido' => true,
+                                'seleccionar' => 'asignarCliente',
+                                'quitar' => 'quitarClienteDeBusqueda',
                             ])
                         </div>
                     @endif

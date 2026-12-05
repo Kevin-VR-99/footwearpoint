@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\OperacionInvalidaException;
+use App\Models\Producto;
 use App\Models\Variante;
 use App\Services\Catalogo\ImagenDeProducto;
 use App\Services\Stock\StockService;
@@ -10,35 +11,33 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use App\Models\StockLocal;
-use App\Services\Stock\ImportarEntradasService;
 use Illuminate\Support\Facades\DB;
 
 new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class extends Component
 {
     use WithPagination;
-    use WithFileUploads;
 
-    /** Pestaña de la tarjeta de entrada: variante, modelo (todas las tallas) o importar. */
-    public string $tabEntrada = 'variante';
+    /**
+     * Movimiento de stock (entrada o salida), una sola tarjeta con un solo buscador:
+     * se escribe modelo, marca, línea, SKU o código, se elige el modelo y su color y
+     * se marcan las tallas (recuadros) con la cantidad de cada una.
+     */
 
-    // Entrada por modelo: producto + color y una cantidad por talla.
+    /** 'entrada' suma piezas; 'salida' las descuenta (ajuste negativo, con motivo). */
+    public string $tipoMovimiento = 'entrada';
+
+    // Movimiento por modelo: producto + color y una cantidad por talla marcada.
     public string $modelo_producto_id = '';
     public string $modelo_color_id = '';
-    /** Filtra el selector de modelo por nombre, modelo, marca, línea, SKU o código de catálogo. */
+    /** Texto del buscador único: nombre, modelo, marca, línea, SKU o código de catálogo. */
     public string $buscarModelo = '';
-    /** @var array<int|string, string> variante_id => cantidad */
+    /** @var array<int|string, string> variante_id => cantidad; estar en la lista = talla marcada */
     public array $modelo_cantidades = [];
     public string $modelo_motivo = '';
-    /** @var list<array{talla:string, sku:string, cantidad:int, antes:int, despues:int}> */
+    /** @var list<array{talla:string, sku:string, cantidad:int, antes:int, despues:int, tipo:string}> */
     public array $resumenModelo = [];
-
-    // Importar desde Excel/CSV
-    public $archivo = null;
-    public ?array $vistaPrevia = null;
-    public string $errorImportacion = '';
 
     // Tabla agrupada por producto + color
     /** @var list<string> claves "producto-color" abiertas */
@@ -47,17 +46,6 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
     // Modal de movimientos
     public ?int $movimientosStockId = null;
     public int $movimientosPagina = 1;
-
-    // Entrada de mercancía (E6-01)
-    public string $entrada_variante_id = '';
-    public string $entrada_cantidad = '';
-    public string $entrada_motivo = '';
-
-    // Ajuste manual (E6-02): el motivo es obligatorio
-    public string $ajuste_variante_id = '';
-    public string $ajuste_tipo = 'ajuste_negativo';
-    public string $ajuste_cantidad = '';
-    public string $ajuste_motivo = '';
 
     #[\Livewire\Attributes\Url(except: '')]
     public string $busqueda = '';
@@ -192,73 +180,178 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
             : [...$this->expandidos, $clave];
     }
 
-    /**
-     * Combobox: busca variantes por SKU (o código escaneado), nombre o modelo.
-     * El SKU exacto va primero para que el Enter del lector lo elija.
-     *
-     * @return list<array{id:int, sku:string, etiqueta:string, detalle:string, imagen:?string}>
-     */
-    public function buscarVariantes(string $termino): array
+    // ---------- Entrada por modelo ----------
+
+    /** Mínimo de letras para sugerir modelos. */
+    private const MIN_LETRAS_BUSQUEDA = 2;
+
+    /** Texto limpio del buscador; vacío si todavía es muy corto para sugerir. */
+    public function getTerminoModeloProperty(): string
     {
-        $termino = trim(mb_substr($termino, 0, 80));
+        $termino = trim(mb_substr($this->buscarModelo, 0, 80));
+
+        return mb_strlen($termino) >= self::MIN_LETRAS_BUSQUEDA ? $termino : '';
+    }
+
+    /**
+     * Modelos sugeridos al escribir: por nombre, modelo, marca, línea, SKU o código
+     * de catálogo. Los que empiezan igual que lo escrito salen primero.
+     */
+    public function getProductosModeloProperty()
+    {
+        $termino = $this->terminoModelo;
 
         if ($termino === '') {
-            return [];
+            return collect();
         }
 
         $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $termino).'%';
 
-        $variantes = Variante::query()
-            ->with('talla:id,sistema,valor', 'color:id,nombre', 'producto:id,nombre,modelo')
-            ->where(fn ($q) => $q->where('sku', 'like', $like)
-                ->orWhereHas('producto', fn ($p) => $p->where('nombre', 'like', $like)->orWhere('modelo', 'like', $like)))
-            ->orderByRaw('CASE WHEN sku = ? THEN 0 WHEN sku LIKE ? THEN 1 ELSE 2 END', [$termino, $termino.'%'])
-            ->orderBy('sku')
-            ->limit(20)
-            ->get();
-
-        $fotos = app(ImagenDeProducto::class)->porProducto($variantes->pluck('producto_id'));
-
-        return $variantes->map(fn (Variante $v) => [
-            'id' => (int) $v->id,
-            'sku' => (string) $v->sku,
-            'etiqueta' => $v->sku.' — '.$this->descripcionVariante($v),
-            'detalle' => $this->descripcionVariante($v),
-            'imagen' => $fotos[(int) $v->producto_id] ?? null,
-        ])->all();
-    }
-
-    private function descripcionVariante(Variante $v): string
-    {
-        return implode(' · ', array_filter([
-            $v->producto?->nombre,
-            $v->talla ? 'Talla '.$v->talla->valor : null,
-            $v->nombre_color_comercial ?: $v->color?->nombre,
-        ]));
-    }
-
-    // ---------- Entrada por modelo ----------
-
-    /** Productos que tienen variantes, para el selector de modelo. */
-    public function getProductosModeloProperty()
-    {
-        $termino = trim($this->buscarModelo);
-        $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $termino).'%';
-
-        return \App\Models\Producto::query()
+        return Producto::query()
             ->whereHas('variantes')
-            ->when($termino !== '', fn ($q) => $q->where(fn ($w) => $w
+            ->where(fn ($w) => $w
                 ->where('nombre', 'like', $like)
                 ->orWhere('modelo', 'like', $like)
                 ->orWhereHas('marca', fn ($m) => $m->where('nombre', 'like', $like))
                 ->orWhereHas('variantes', fn ($v) => $v->where('sku', 'like', $like))
                 ->orWhereHas('publicacionesCampana', fn ($p) => $p->where('codigo_catalogo', 'like', $like)
-                    ->orWhereHas('campana.linea', fn ($l) => $l->where('nombre', 'like', $like)))
-                // El modelo ya elegido no desaparece del selector al seguir escribiendo.
-                ->when($this->modelo_producto_id !== '', fn ($o) => $o->orWhere('id', (int) $this->modelo_producto_id))))
-            ->with('marca:id,nombre')
+                    ->orWhereHas('campana.linea', fn ($l) => $l->where('nombre', 'like', $like))))
+            ->with(['marca:id,nombre', 'publicacionesCampana.campana.linea:id,nombre'])
+            ->orderByRaw('CASE WHEN modelo = ? THEN 0 WHEN nombre LIKE ? THEN 1 ELSE 2 END', [$termino, $termino.'%'])
             ->orderBy('nombre')
+            ->limit(8)
             ->get(['id', 'nombre', 'modelo', 'marca_id']);
+    }
+
+    /** Variante cuyo SKU es exactamente lo escrito (pre-elige modelo, color y talla). */
+    public function getVarianteExactaProperty(): ?Variante
+    {
+        $termino = $this->terminoModelo;
+
+        if ($termino === '') {
+            return null;
+        }
+
+        return Variante::query()
+            ->with('talla:id,sistema,valor', 'color:id,nombre', 'producto:id,nombre,modelo')
+            ->where('sku', $termino)
+            ->first();
+    }
+
+    /** Fotos de los modelos sugeridos: producto_id => url. */
+    public function getFotosSugerenciasProperty(): array
+    {
+        return app(ImagenDeProducto::class)->porProducto($this->productosModelo->pluck('id'));
+    }
+
+    /** Modelo ya elegido, para mostrarlo en lugar del buscador. */
+    public function getProductoElegidoProperty(): ?Producto
+    {
+        if ($this->modelo_producto_id === '') {
+            return null;
+        }
+
+        return Producto::query()->with('marca:id,nombre')->find((int) $this->modelo_producto_id, ['id', 'nombre', 'modelo', 'marca_id']);
+    }
+
+    /** Elige un modelo de las sugerencias; el color se pre-elige si solo tiene uno. */
+    public function elegirModelo(int $productoId): void
+    {
+        if (! Producto::query()->whereHas('variantes')->whereKey($productoId)->exists()) {
+            return;
+        }
+
+        $this->modelo_producto_id = (string) $productoId;
+        $this->buscarModelo = '';
+        $this->errorMsg = '';
+        $this->resetErrorBag();
+        $this->updatedModeloProductoId();
+    }
+
+    /** Elige una variante por SKU exacto: deja listo su modelo, color y talla. */
+    public function elegirSku(int $varianteId): void
+    {
+        $variante = Variante::query()->find($varianteId, ['id', 'producto_id', 'color_id']);
+
+        if (! $variante) {
+            return;
+        }
+
+        $this->modelo_producto_id = (string) $variante->producto_id;
+        $this->modelo_color_id = (string) $variante->color_id;
+        $this->modelo_cantidades = [(int) $variante->id => ''];
+        $this->buscarModelo = '';
+        $this->errorMsg = '';
+        $this->resetErrorBag();
+    }
+
+    /** Enter en el buscador: un SKU exacto, o el único modelo que coincide. */
+    public function entrarBusqueda(): void
+    {
+        if ($this->modelo_producto_id !== '') {
+            return;
+        }
+
+        if ($exacta = $this->varianteExacta) {
+            $this->elegirSku((int) $exacta->id);
+
+            return;
+        }
+
+        $sugeridos = $this->productosModelo;
+
+        if ($sugeridos->count() === 1) {
+            $this->elegirModelo((int) $sugeridos->first()->id);
+        }
+    }
+
+    public function limpiarModelo(): void
+    {
+        $this->modelo_producto_id = '';
+        $this->modelo_color_id = '';
+        $this->modelo_cantidades = [];
+        $this->buscarModelo = '';
+        $this->resetErrorBag();
+    }
+
+    public function elegirColor(int $colorId): void
+    {
+        if (! $this->coloresModelo->contains('id', $colorId)) {
+            return;
+        }
+
+        $this->modelo_color_id = (string) $colorId;
+        $this->modelo_cantidades = [];
+        $this->resetErrorBag();
+    }
+
+    /** Marca o desmarca una talla (recuadro); al marcarla aparece su cantidad. */
+    public function alternarTalla(int $varianteId): void
+    {
+        if (! $this->tallasModelo->contains('id', $varianteId)) {
+            return;
+        }
+
+        if (array_key_exists($varianteId, $this->modelo_cantidades)) {
+            unset($this->modelo_cantidades[$varianteId]);
+        } else {
+            $this->modelo_cantidades[$varianteId] = '';
+        }
+
+        $this->resetErrorBag();
+    }
+
+    public function marcarTodasLasTallas(): void
+    {
+        foreach ($this->tallasModelo as $talla) {
+            $this->modelo_cantidades[$talla['id']] ??= '';
+        }
+    }
+
+    public function quitarTallas(): void
+    {
+        $this->modelo_cantidades = [];
+        $this->resetErrorBag();
     }
 
     public function getColoresModeloProperty()
@@ -321,40 +414,68 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
         $this->modelo_cantidades = [];
     }
 
+        public function updatedTipoMovimiento(): void
+    {
+        if (! in_array($this->tipoMovimiento, ['entrada', 'salida'], true)) {
+            $this->tipoMovimiento = 'entrada';
+        }
+
+        $this->mensaje = '';
+        $this->errorMsg = '';
+        $this->resetErrorBag();
+    }
+
+    private function esSalida(): bool
+    {
+        return $this->tipoMovimiento === 'salida';
+    }
+
+    /** Movimiento por modelo y color: una cantidad por talla, entrada o salida. */
     public function registrarEntradaModelo(StockService $stock): void
     {
         $this->mensaje = '';
         $this->errorMsg = '';
         $this->resumenModelo = [];
+        $salida = $this->esSalida();
 
         $this->validate([
             'modelo_producto_id' => ['required', 'integer'],
             'modelo_color_id' => ['required', 'integer'],
             'modelo_cantidades' => ['array'],
             'modelo_cantidades.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'modelo_motivo' => ['nullable', 'string', 'max:300'],
+            'modelo_motivo' => [$salida ? 'required' : 'nullable', 'string', 'max:300'],
         ], [
-            'modelo_producto_id.required' => 'Elige el modelo.',
+            'modelo_producto_id.required' => 'Busca y elige el modelo.',
             'modelo_color_id.required' => 'Elige el color.',
             'modelo_cantidades.*.integer' => 'Las cantidades deben ser números enteros.',
             'modelo_cantidades.*.min' => 'Las cantidades no pueden ser negativas.',
+            'modelo_motivo.required' => 'Toda salida necesita un motivo (merma, corrección, etc.).',
         ]);
 
-        // Solo tallas que pertenecen al modelo y color elegidos.
+        // Solo tallas marcadas que pertenecen al modelo y color elegidos.
         $tallas = $this->tallasModelo->keyBy('id');
-        $cantidades = collect($this->modelo_cantidades)
-            ->filter(fn ($c, $id) => $tallas->has((int) $id) && (int) $c > 0)
-            ->mapWithKeys(fn ($c, $id) => [(int) $id => (int) $c])
-            ->all();
+        $marcadas = collect($this->modelo_cantidades)->filter(fn ($c, $id) => $tallas->has((int) $id));
 
-        if ($cantidades === []) {
-            $this->addError('modelo_cantidades', 'Escribe la cantidad de al menos una talla.');
+        if ($marcadas->isEmpty()) {
+            $this->addError('modelo_cantidades', 'Marca al menos una talla y escribe su cantidad.');
 
             return;
         }
 
+        if ($marcadas->contains(fn ($c) => (int) $c < 1)) {
+            $this->addError('modelo_cantidades', 'Escribe la cantidad (mínimo 1) de cada talla marcada, o quita la talla.');
+
+            return;
+        }
+
+        $cantidades = $marcadas->mapWithKeys(fn ($c, $id) => [(int) $id => (int) $c])->all();
+
+        $motivo = $this->modelo_motivo !== '' ? $this->modelo_motivo : null;
+
         try {
-            $movimientos = $stock->registrarEntradas($cantidades, $this->modelo_motivo !== '' ? $this->modelo_motivo : null);
+            $movimientos = $salida
+                ? $stock->registrarSalidas($cantidades, (string) $motivo)
+                : $stock->registrarEntradas($cantidades, $motivo);
 
             $this->resumenModelo = collect($movimientos)->map(fn ($m) => [
                 'talla' => $tallas[$m->stockLocal->variante_id]['talla'],
@@ -362,80 +483,23 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
                 'cantidad' => (int) $m->cantidad,
                 'antes' => (int) $m->existencia_anterior,
                 'despues' => (int) $m->existencia_posterior,
+                'tipo' => $salida ? 'salida' : 'entrada',
             ])->all();
 
             $piezas = array_sum($cantidades);
-            $this->mensaje = 'Entrada registrada: '.$piezas.' '.($piezas === 1 ? 'pieza' : 'piezas').' en '.count($movimientos).' '.(count($movimientos) === 1 ? 'talla' : 'tallas').'.';
+            $this->mensaje = ($salida ? 'Salida registrada: ' : 'Entrada registrada: ')
+                .$piezas.' '.($piezas === 1 ? 'pieza' : 'piezas').' en '.count($movimientos).' '.(count($movimientos) === 1 ? 'talla' : 'tallas').'.';
             $this->modelo_cantidades = [];
             $this->modelo_motivo = '';
+            unset($this->tallasModelo); // que «Hay N» muestre la existencia ya actualizada
         } catch (OperacionInvalidaException $e) {
             $this->errorMsg = $e->getMessage();
         } catch (\Throwable $e) {
             report($e);
-            $this->errorMsg = 'No se pudo registrar la entrada. Revisa los datos e intenta de nuevo.';
+            $this->errorMsg = $salida
+                ? 'No se pudo registrar la salida. Revisa los datos e intenta de nuevo.'
+                : 'No se pudo registrar la entrada. Revisa los datos e intenta de nuevo.';
         }
-    }
-
-    // ---------- Importar desde Excel/CSV ----------
-
-    public function updatedArchivo(): void
-    {
-        $this->vistaPrevia = null;
-        $this->errorImportacion = '';
-        $this->mensaje = '';
-
-        $this->validate(['archivo' => ['required', 'file', 'max:'.ImportarEntradasService::MAX_KB]], [
-            'archivo.max' => 'El archivo pesa más de 2 MB.',
-        ]);
-
-        try {
-            $this->vistaPrevia = app(ImportarEntradasService::class)->previsualizar($this->archivo);
-        } catch (OperacionInvalidaException $e) {
-            $this->errorImportacion = $e->getMessage();
-        }
-    }
-
-    public function aplicarImportacion(): void
-    {
-        $this->mensaje = '';
-        $this->errorMsg = '';
-
-        if ($this->archivo === null) {
-            $this->errorImportacion = 'Sube primero el archivo.';
-
-            return;
-        }
-
-        try {
-            // Se vuelve a leer y validar el archivo en el servidor: la vista
-            // previa del navegador no se toma como verdad.
-            $servicio = app(ImportarEntradasService::class);
-            $previa = $servicio->previsualizar($this->archivo);
-
-            if ($previa['errores'] > 0) {
-                $this->vistaPrevia = $previa;
-                $this->errorImportacion = 'Corrige las filas con error antes de aplicar.';
-
-                return;
-            }
-
-            $movimientos = $servicio->aplicar($previa['lineas'], $this->archivo->getClientOriginalName());
-            $piezas = array_sum(array_column($previa['lineas'], 'cantidad'));
-            $this->mensaje = 'Importación aplicada: '.$piezas.' piezas en '.count($movimientos).' variantes.';
-            $this->cancelarImportacion();
-        } catch (OperacionInvalidaException $e) {
-            $this->errorImportacion = $e->getMessage();
-        } catch (\Throwable $e) {
-            report($e);
-            $this->errorImportacion = 'No se pudo aplicar la importación. No se registró ninguna entrada.';
-        }
-    }
-
-    public function cancelarImportacion(): void
-    {
-        $this->archivo = null;
-        $this->vistaPrevia = null;
-        $this->errorImportacion = '';
     }
 
     // ---------- Movimientos de una variante ----------
@@ -506,28 +570,7 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
     }
 
     /** @return array<string, string> sku en minúsculas => url */
-    public function getFotosImportacionProperty(): array
-    {
-        if ($this->vistaPrevia === null) {
-            return [];
-        }
-
-        $lineas = collect($this->vistaPrevia['lineas'] ?? []);
-        $porVariante = app(ImagenDeProducto::class)->porVariante($lineas->pluck('variante_id'));
-        $mapa = [];
-
-        foreach ($lineas as $linea) {
-            $url = $porVariante[(int) $linea['variante_id']] ?? null;
-
-            if ($url !== null) {
-                $mapa[mb_strtolower((string) $linea['sku'])] = $url;
-            }
-        }
-
-        return $mapa;
-    }
-
-    public function getMinimoGeneralProperty(): int
+        public function getMinimoGeneralProperty(): int
     {
         return (int) (\App\Models\ConfiguracionDistribuidora::query()->value('stock_minimo_general') ?? 0);
     }
@@ -596,86 +639,14 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
         $this->dispatch('guardado', mensaje: 'Mínimo actualizado.');
     }
 
-    public function registrarEntrada(StockService $stock)
-    {
-        $this->mensaje = '';
-        $this->errorMsg = '';
-
-        $this->validate([
-            'entrada_variante_id' => ['required', 'integer', 'min:1'],
-            'entrada_cantidad' => ['required', 'integer', 'min:1'],
-            'entrada_motivo' => ['nullable', 'string', 'max:300'],
-        ], [
-            'entrada_variante_id.required' => 'Selecciona una variante.',
-            'entrada_cantidad.required' => 'Indica cuántas piezas entraron.',
-            'entrada_cantidad.min' => 'La cantidad debe ser mayor que cero.',
-        ]);
-
-        try {
-            $movimiento = $stock->registrarEntrada(
-                (int) $this->entrada_variante_id,
-                (int) $this->entrada_cantidad,
-                $this->entrada_motivo !== '' ? $this->entrada_motivo : null,
-            );
-
-            $this->mensaje = 'Entrada registrada. Existencia: '
-                . $movimiento->existencia_anterior . ' → ' . $movimiento->existencia_posterior . '.';
-
-            $this->reset(['entrada_variante_id', 'entrada_cantidad', 'entrada_motivo']);
-            $this->dispatch('stock-limpiar-variantes');
-        } catch (OperacionInvalidaException $e) {
-            $this->errorMsg = $e->getMessage();
-        } catch (\Throwable $e) {
-            report($e); // TG-224 (G3): el detalle va al log.
-            $this->errorMsg = 'No se pudo registrar la entrada. Revisa los datos e intenta de nuevo.';
-        }
-    }
-
-    public function registrarAjuste(StockService $stock)
-    {
-        $this->mensaje = '';
-        $this->errorMsg = '';
-
-        $this->validate([
-            'ajuste_variante_id' => ['required', 'integer', 'min:1'],
-            'ajuste_tipo' => ['required', 'in:ajuste_positivo,ajuste_negativo'],
-            'ajuste_cantidad' => ['required', 'integer', 'min:1'],
-            'ajuste_motivo' => ['required', 'string', 'max:300'],
-        ], [
-            'ajuste_variante_id.required' => 'Selecciona una variante.',
-            'ajuste_cantidad.required' => 'Indica cuántas piezas ajustar.',
-            'ajuste_motivo.required' => 'Todo ajuste manual necesita un motivo (merma, corrección, etc.).',
-        ]);
-
-        try {
-            $movimiento = $stock->registrarAjuste(
-                (int) $this->ajuste_variante_id,
-                $this->ajuste_tipo,
-                (int) $this->ajuste_cantidad,
-                $this->ajuste_motivo,
-            );
-
-            $this->mensaje = 'Ajuste registrado. Existencia: '
-                . $movimiento->existencia_anterior . ' → ' . $movimiento->existencia_posterior . '.';
-
-            $this->reset(['ajuste_variante_id', 'ajuste_cantidad', 'ajuste_motivo']);
-            $this->dispatch('stock-limpiar-variantes');
-            $this->ajuste_tipo = 'ajuste_negativo';
-        } catch (OperacionInvalidaException $e) {
-            $this->errorMsg = $e->getMessage();
-        } catch (\Throwable $e) {
-            report($e); // TG-224 (G3): el detalle va al log.
-            $this->errorMsg = 'No se pudo registrar el ajuste. Revisa los datos e intenta de nuevo.';
-        }
-    }
-};
+        };
 ?>
 
 <div>
     <x-panel.pestanas-tienda activa="stock" />
 
     <x-panel.encabezado titulo="Stock local"
-        subtitulo="Existencias, entradas y ajustes de la sucursal, y el conteo físico." class="mb-6" />
+        subtitulo="Existencias, entradas y salidas de la sucursal, y el conteo físico." class="mb-6" />
 
     <div class="fp-pestanas fp-pestanas-seccion mb-6" role="tablist" aria-label="Stock local">
         <button type="button" role="tab" wire:click="$set('pestana', 'existencias')"
@@ -704,7 +675,7 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
                 <ul class="mt-2 flex flex-wrap gap-1.5 text-xs" data-resumen-modelo>
                     @foreach ($resumenModelo as $linea)
                         <li class="rounded-full bg-white/70 px-2 py-0.5 ring-1 ring-fp-success/30">
-                            Talla {{ $linea['talla'] }}: +{{ $linea['cantidad'] }} ({{ $linea['antes'] }} → {{ $linea['despues'] }})
+                            Talla {{ $linea['talla'] }}: {{ ($linea['tipo'] ?? 'entrada') === 'salida' ? '−' : '+' }}{{ $linea['cantidad'] }} ({{ $linea['antes'] }} → {{ $linea['despues'] }})
                         </li>
                     @endforeach
                 </ul>
@@ -720,219 +691,195 @@ new #[Layout('layouts.panel')] #[Title('Stock local — FootwearPoint')] class e
 
     @if (! $this->puedeAjustarStock)
         <x-panel.alerta tipo="info" class="mb-4">
-            Puedes consultar las existencias. Para registrar entradas o ajustes pídele el permiso al administrador.
+            Puedes consultar las existencias. Para registrar entradas o salidas de stock pídele el permiso al administrador.
         </x-panel.alerta>
     @endif
 
     @if ($this->puedeAjustarStock)
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="mb-6">
 
-        {{-- Entrada de mercancía: por variante, por modelo (todas las tallas) o importando un archivo --}}
-        <div class="relative fp-tarjeta p-5 fp-formulario fp-aparecer">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-semibold text-slate-800">Registrar entrada</h3>
-                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs" role="tablist" aria-label="Forma de registrar la entrada">
-                    @foreach (['variante' => 'Una variante', 'modelo' => 'Por modelo', 'importar' => 'Importar archivo'] as $clave => $texto)
-                        <button type="button" role="tab" data-tab="{{ $clave }}" aria-selected="{{ $tabEntrada === $clave ? 'true' : 'false' }}"
-                            wire:click="$set('tabEntrada', '{{ $clave }}')"
-                            class="rounded-md px-2.5 py-1 font-medium transition {{ $tabEntrada === $clave ? 'bg-white text-fp-sidebar shadow-sm' : 'text-slate-500 hover:text-slate-700' }}">
+        {{-- Un solo movimiento de stock: entrada o salida, con un solo buscador (modelo, marca, línea, SKU o código) --}}
+        <div class="relative fp-tarjeta p-5 fp-formulario fp-aparecer" data-movimiento-stock>
+            <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-800">Registrar movimiento</h3>
+                    <p class="mt-0.5 text-xs text-slate-500">Da entrada a mercancía o descuenta piezas (merma, corrección). Cada movimiento queda en el historial de la talla.</p>
+                </div>
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs" role="group" aria-label="Tipo de movimiento">
+                    @foreach (['entrada' => 'Entrada', 'salida' => 'Salida'] as $clave => $texto)
+                        <button type="button" data-tipo-movimiento="{{ $clave }}" aria-pressed="{{ $tipoMovimiento === $clave ? 'true' : 'false' }}"
+                            wire:click="$set('tipoMovimiento', '{{ $clave }}')"
+                            class="rounded-md px-3 py-1 font-medium transition {{ $tipoMovimiento === $clave ? 'bg-white text-fp-sidebar shadow-sm' : 'text-slate-500 hover:text-slate-700' }}">
                             {{ $texto }}
                         </button>
                     @endforeach
                 </div>
             </div>
 
-            @if ($tabEntrada === 'variante')
-                <form wire:submit="registrarEntrada" class="space-y-4 fp-emerger" wire:key="tab-variante">
-                    <div class="fp-campo">
-                        <x-stock.combobox-variante id="index-entrada-variante-id" modelo="entrada_variante_id" />
-                        @error('entrada_variante_id') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
-                    </div>
+            @php
+                $salida = $tipoMovimiento === 'salida';
+                $terminoBusqueda = $this->terminoModelo;
+                $elegido = $this->productoElegido;
+                $tallasDelModelo = $this->tallasModelo;
+                $marcadas = $tallasDelModelo->filter(fn ($t) => array_key_exists($t['id'], $modelo_cantidades));
+                $chip = 'rounded-lg border px-3 py-1.5 text-sm font-semibold transition';
+                $chipActivo = 'border-fp-primary bg-fp-primary text-white';
+                $chipLibre = 'border-slate-300 bg-white text-slate-700 hover:border-fp-primary';
+            @endphp
 
-                    <div class="fp-campo">
-                        <label for="index-entrada-cantidad" class="block text-sm font-medium text-slate-700 mb-1">Cantidad</label>
-                        <input id="index-entrada-cantidad" type="number" min="1" step="1" wire:model="entrada_cantidad"
-                               class="w-full rounded-lg text-sm focus:ring-fp-primary" placeholder="10">
-                        @error('entrada_cantidad') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
-                    </div>
+            <form wire:submit="registrarEntradaModelo" class="space-y-4" data-formulario-movimiento>
+                <p class="text-xs text-slate-500">Los campos con <span class="fp-campo-requerido">*</span> son obligatorios.</p>
 
-                    <div class="fp-campo">
-                        <label for="index-entrada-motivo" class="block text-sm font-medium text-slate-700 mb-1">Motivo (opcional)</label>
-                        <input id="index-entrada-motivo" type="text" maxlength="300" wire:model="entrada_motivo"
-                               class="w-full rounded-lg text-sm focus:ring-fp-primary" placeholder="Ej. compra a fábrica">
-                    </div>
+                {{-- 1. Modelo: un solo buscador (modelo, marca, línea, SKU o código) --}}
+                <div class="fp-campo">
+                    <label for="movimiento-buscar" class="block text-sm font-medium text-slate-700 mb-1">Modelo <span class="fp-campo-requerido" aria-label="obligatorio">*</span></label>
 
-                    <button type="submit" class="fp-btn fp-btn-primario" wire:loading.attr="disabled" wire:target="registrarEntrada">
-                        <span wire:loading.delay.remove wire:target="registrarEntrada">Registrar entrada</span>
-                        <span wire:loading.delay wire:target="registrarEntrada">Registrando…</span>
-                    </button>
-                </form>
-            @elseif ($tabEntrada === 'modelo')
-                <form wire:submit="registrarEntradaModelo" class="space-y-4 fp-emerger" wire:key="tab-modelo">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="fp-campo">
-                            <label for="modelo-producto" class="block text-sm font-medium text-slate-700 mb-1">Modelo</label>
-                            <x-ui.buscador wire:model.live.debounce.300ms="buscarModelo" placeholder="Modelo, marca, línea, SKU o código…" etiqueta="Buscar modelo por nombre, marca, línea, SKU o código" class="mb-2 w-full" data-buscador-modelo />
-                            <div class="flex items-center gap-2">
-                                @if ($modelo_producto_id !== '')
-                                    <x-ui.imagen-ampliable :url="$this->fotoModelo" :alt="$this->productosModelo->firstWhere('id', (int) $modelo_producto_id)?->nombre ?? 'Producto'" />
-                                @endif
-                            <select id="modelo-producto" wire:model.live="modelo_producto_id" class="w-full rounded-lg text-sm focus:ring-fp-primary">
-                                <option value="">— Elegir modelo —</option>
-                                @foreach ($this->productosModelo as $producto)
-                                    <option value="{{ $producto->id }}">{{ $producto->nombre }}{{ $producto->modelo ? ' ('.$producto->modelo.')' : '' }}{{ $producto->marca ? ' - '.$producto->marca->nombre : '' }}</option>
-                                @endforeach
-                            </select>
+                    @if ($elegido)
+                        <div class="flex items-center gap-3 rounded-xl border border-fp-primary/30 bg-white p-2" data-modelo-elegido>
+                            <x-ui.imagen-ampliable :url="$this->fotoModelo" :alt="$elegido->nombre" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-fp-sidebar">{{ $elegido->nombre }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ collect([$elegido->modelo, $elegido->marca?->nombre])->filter()->implode(' · ') }}</p>
                             </div>
-                            @error('modelo_producto_id') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
+                            <button type="button" wire:click="limpiarModelo" class="fp-enlace text-xs" data-cambiar-modelo>Cambiar modelo</button>
                         </div>
-                        <div class="fp-campo">
-                            <label for="modelo-color" class="block text-sm font-medium text-slate-700 mb-1">Color</label>
-                            <select id="modelo-color" wire:model.live="modelo_color_id" class="w-full rounded-lg text-sm focus:ring-fp-primary" @disabled($modelo_producto_id === '')>
-                                <option value="">— Elegir color —</option>
-                                @foreach ($this->coloresModelo as $color)
-                                    <option value="{{ $color['id'] }}">{{ $color['nombre'] }}</option>
-                                @endforeach
-                            </select>
-                            @error('modelo_color_id') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
+                    @else
+                        <div class="relative" x-data="{ abierto: false }" @click.outside="abierto = false" @keydown.escape="abierto = false">
+                            <x-ui.buscador id="movimiento-buscar" wire:model.live.debounce.250ms="buscarModelo" wire:keydown.enter.prevent="entrarBusqueda"
+                                @focus="abierto = true" @input="abierto = true"
+                                placeholder="Escribe unas letras: modelo, marca, línea, SKU o código…"
+                                etiqueta="Buscar modelo por nombre, marca, línea, SKU o código" class="w-full" data-buscador-modelo />
 
-                    <div class="relative">
-                        <x-ui.cargando objetivo="modelo_producto_id,modelo_color_id" />
-                        @if ($this->tallasModelo->isNotEmpty())
-                            <p class="mb-2 text-xs text-slate-500">Cantidad que entra por talla (deja vacío o 0 las que no llegaron).</p>
-                            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2" data-rejilla-tallas>
-                                @foreach ($this->tallasModelo as $talla)
-                                    <label class="rounded-lg border border-slate-200 p-2 text-center transition focus-within:border-fp-primary" wire:key="talla-{{ $talla['id'] }}">
-                                        <span class="block text-sm font-semibold text-fp-sidebar">{{ $talla['talla'] }}</span>
-                                        <span class="block text-[11px] text-slate-500">Hay {{ $talla['existencia'] }}</span>
-                                        <input type="number" min="0" step="1" inputmode="numeric" data-cantidad-talla
-                                            wire:model="modelo_cantidades.{{ $talla['id'] }}" aria-label="Cantidad talla {{ $talla['talla'] }}"
-                                            class="mt-1 w-full rounded-md py-1 text-center text-sm focus:ring-fp-primary" placeholder="0">
-                                    </label>
+                            @if ($terminoBusqueda !== '')
+                                @php
+                                    $sugeridos = $this->productosModelo;
+                                    $exacta = $this->varianteExacta;
+                                    $fotosSugeridas = $this->fotosSugerencias;
+                                @endphp
+                                <div x-show="abierto" x-cloak role="listbox" aria-label="Modelos sugeridos" data-sugerencias-modelo
+                                    class="mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+                                    @if ($exacta)
+                                        <button type="button" role="option" wire:key="sug-sku-{{ $exacta->id }}" wire:click="elegirSku({{ $exacta->id }})" data-sugerencia-sku
+                                            class="flex w-full items-center gap-3 rounded-lg bg-fp-primary/5 px-3 py-2 text-left transition hover:bg-fp-primary/10">
+                                            <span class="rounded-md bg-fp-primary px-1.5 py-0.5 text-[11px] font-semibold text-white">SKU</span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block truncate text-sm font-semibold text-fp-sidebar">{{ $exacta->producto?->nombre }}</span>
+                                                <span class="block truncate text-xs text-slate-500">{{ $exacta->sku }} · Talla {{ $exacta->talla?->valor ?? '—' }} · {{ $exacta->nombre_color_comercial ?: ($exacta->color?->nombre ?? 'Sin color') }}</span>
+                                            </span>
+                                        </button>
+                                    @endif
+                                    @foreach ($sugeridos as $sugerido)
+                                        @php
+                                            $lineas = $sugerido->publicacionesCampana->map(fn ($p) => $p->campana?->linea?->nombre)->filter()->unique()->take(2)->implode(', ');
+                                            $detalle = collect([$sugerido->modelo, $sugerido->marca?->nombre, $lineas])->filter()->implode(' · ');
+                                        @endphp
+                                        <button type="button" role="option" wire:key="sug-{{ $sugerido->id }}" wire:click="elegirModelo({{ $sugerido->id }})" data-sugerencia-modelo
+                                            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-slate-50 focus:bg-slate-50 focus:outline-none">
+                                            @if (! empty($fotosSugeridas[$sugerido->id]))
+                                                <img src="{{ $fotosSugeridas[$sugerido->id] }}" alt="" loading="lazy" width="40" height="40" class="h-10 w-10 shrink-0 rounded-lg border border-slate-200 bg-white object-contain">
+                                            @else
+                                                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-fp-page text-slate-400" aria-hidden="true">
+                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                                </span>
+                                            @endif
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block truncate text-sm font-semibold text-fp-sidebar">{{ $sugerido->nombre }}</span>
+                                                <span class="block truncate text-xs text-slate-500">{{ $detalle }}</span>
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                    @if (! $exacta && $sugeridos->isEmpty())
+                                        <p class="px-3 py-3 text-sm text-slate-500" data-sin-sugerencias>No encontramos modelos con «{{ $terminoBusqueda }}». Prueba con otras letras o con el SKU.</p>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500">Escribe al menos 2 letras. Si escribes un SKU exacto, se marcan solos su color y su talla.</p>
+                    @endif
+                    @error('modelo_producto_id') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- 2. Color (recuadros, uno a la vez) --}}
+                @if ($elegido)
+                    <div class="fp-campo" data-colores-modelo>
+                        <p class="block text-sm font-medium text-slate-700 mb-1" id="movimiento-color-etiqueta">Color <span class="fp-campo-requerido" aria-label="obligatorio">*</span></p>
+                        <div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="movimiento-color-etiqueta">
+                            @foreach ($this->coloresModelo as $color)
+                                <button type="button" wire:key="color-{{ $color['id'] }}" wire:click="elegirColor({{ $color['id'] }})" data-color-chip="{{ $color['id'] }}"
+                                    aria-pressed="{{ (string) $color['id'] === $modelo_color_id ? 'true' : 'false' }}"
+                                    class="{{ $chip }} {{ (string) $color['id'] === $modelo_color_id ? $chipActivo : $chipLibre }}">
+                                    {{ $color['nombre'] }}
+                                </button>
+                            @endforeach
+                        </div>
+                        @error('modelo_color_id') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+
+                {{-- 3. Tallas (recuadros, selección múltiple) y cantidad de cada una --}}
+                @if ($elegido && $modelo_color_id !== '')
+                    <div class="fp-campo relative" data-tallas-modelo>
+                        <x-ui.cargando objetivo="elegirModelo,elegirSku,elegirColor,limpiarModelo" />
+                        @if ($tallasDelModelo->isNotEmpty())
+                            <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-sm font-medium text-slate-700" id="movimiento-tallas-etiqueta">Tallas <span class="fp-campo-requerido" aria-label="obligatorio">*</span> <span class="text-xs font-normal text-slate-500">(marca una o varias)</span></p>
+                                <span class="flex items-center gap-3 text-xs">
+                                    <button type="button" class="fp-enlace" wire:click="marcarTodasLasTallas" data-marcar-todas>Marcar todas</button>
+                                    @if ($marcadas->isNotEmpty())
+                                        <button type="button" class="fp-enlace" wire:click="quitarTallas" data-quitar-tallas>Quitar selección</button>
+                                    @endif
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="movimiento-tallas-etiqueta" data-selector-tallas>
+                                @foreach ($tallasDelModelo as $talla)
+                                    @php $marcada = array_key_exists($talla['id'], $modelo_cantidades); @endphp
+                                    <button type="button" wire:key="chip-talla-{{ $talla['id'] }}" wire:click="alternarTalla({{ $talla['id'] }})" data-talla-chip="{{ $talla['id'] }}"
+                                        aria-pressed="{{ $marcada ? 'true' : 'false' }}" aria-label="Talla {{ $talla['talla'] }}, hay {{ $talla['existencia'] }}"
+                                        class="min-w-14 rounded-lg border px-2.5 py-1.5 text-center transition {{ $marcada ? $chipActivo : $chipLibre }}">
+                                        <span class="block text-sm font-semibold leading-tight">{{ $talla['talla'] }}</span>
+                                        <span class="block text-[10px] leading-tight {{ $marcada ? 'text-white/80' : 'text-slate-500' }}">Hay {{ $talla['existencia'] }}</span>
+                                    </button>
                                 @endforeach
                             </div>
-                        @elseif ($modelo_producto_id !== '' && $modelo_color_id !== '')
+
+                            @if ($marcadas->isNotEmpty())
+                                <p class="mb-2 mt-4 text-xs text-slate-500">{{ $salida ? 'Cantidad que sale de cada talla marcada.' : 'Cantidad que entra de cada talla marcada.' }}</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" data-rejilla-tallas>
+                                    @foreach ($marcadas as $talla)
+                                        <label class="rounded-lg border border-fp-primary/40 bg-white p-2 text-center transition focus-within:border-fp-primary" wire:key="talla-{{ $talla['id'] }}">
+                                            <span class="block text-sm font-semibold text-fp-sidebar">Talla {{ $talla['talla'] }}</span>
+                                            <span class="block text-[11px] text-slate-500">Hay {{ $talla['existencia'] }}</span>
+                                            <input type="number" min="1" step="1" inputmode="numeric" data-cantidad-talla
+                                                wire:model="modelo_cantidades.{{ $talla['id'] }}" aria-label="Cantidad talla {{ $talla['talla'] }}"
+                                                class="mt-1 w-full rounded-md py-1 text-center text-sm focus:ring-fp-primary" placeholder="0">
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
+                        @else
                             <p class="text-xs text-slate-500">Este modelo y color no tiene tallas registradas.</p>
                         @endif
                         @error('modelo_cantidades') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
                         @error('modelo_cantidades.*') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
                     </div>
-
-                    <div class="fp-campo">
-                        <label for="modelo-motivo" class="block text-sm font-medium text-slate-700 mb-1">Motivo (opcional, para todas las tallas)</label>
-                        <input id="modelo-motivo" type="text" maxlength="300" wire:model="modelo_motivo"
-                               class="w-full rounded-lg text-sm focus:ring-fp-primary" placeholder="Ej. compra a fábrica">
-                    </div>
-
-                    <button type="submit" class="fp-btn fp-btn-primario" data-registrar-modelo wire:loading.attr="disabled" wire:target="registrarEntradaModelo">
-                        <span wire:loading.delay.remove wire:target="registrarEntradaModelo">Registrar todas las tallas</span>
-                        <span wire:loading.delay wire:target="registrarEntradaModelo">Registrando…</span>
-                    </button>
-                </form>
-            @else
-                <div class="space-y-4 fp-emerger" wire:key="tab-importar">
-                    <p class="text-xs text-slate-500">
-                        Sube un Excel (.xlsx) o CSV con las columnas <strong>SKU</strong>, <strong>cantidad</strong> y <strong>motivo</strong> (opcional).
-                        Máximo {{ \App\Services\Stock\ImportarEntradasService::MAX_FILAS }} filas y 2 MB. Los SKU repetidos se suman.
-                        <a href="{{ route('stock.plantilla') }}" class="font-medium text-fp-primary hover:underline" data-descargar-plantilla>Descargar plantilla</a>
-                    </p>
-
-                    <div class="fp-campo">
-                        <label for="importar-archivo" class="block text-sm font-medium text-slate-700 mb-1">Archivo</label>
-                        <input id="importar-archivo" type="file" wire:model="archivo" accept=".xlsx,.xls,.csv,.txt"
-                            class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-fp-primary/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fp-primary">
-                        <p wire:loading.delay wire:target="archivo" class="mt-1 text-xs text-slate-500">Leyendo archivo…</p>
-                        @error('archivo') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    @if ($errorImportacion)
-                        <x-panel.alerta tipo="error">{{ $errorImportacion }}</x-panel.alerta>
-                    @endif
-
-                    @if ($vistaPrevia)
-                        <div data-vista-previa>
-                            <p class="mb-2 text-xs text-slate-600">
-                                {{ count($vistaPrevia['filas']) }} filas leídas ·
-                                <span class="text-fp-success">{{ count($vistaPrevia['lineas']) }} variantes válidas ({{ array_sum(array_column($vistaPrevia['lineas'], 'cantidad')) }} piezas)</span>
-                                @if ($vistaPrevia['errores'] > 0)
-                                    · <span class="font-medium text-fp-danger">{{ $vistaPrevia['errores'] }} con error</span>
-                                @endif
-                            </p>
-                            <div class="max-h-64 overflow-auto rounded-lg border border-slate-200">
-                                <table class="min-w-full text-xs">
-                                    <thead class="sticky top-0 bg-fp-page text-left uppercase tracking-wide text-slate-600">
-                                        <tr><th class="px-3 py-2">Fila</th><th class="px-3 py-2">SKU</th><th class="px-3 py-2 text-right">Cantidad</th><th class="px-3 py-2">Motivo</th><th class="px-3 py-2">Estado</th></tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-100">
-                                        @foreach ($vistaPrevia['filas'] as $fila)
-                                            <tr class="{{ $fila['error'] ? 'bg-fp-danger/5' : '' }}">
-                                                <td class="px-3 py-1.5 text-slate-500">{{ $fila['fila'] }}</td>
-                                                <td class="px-3 py-1.5 font-mono">
-                                                    <div class="flex items-center gap-2">
-                                                        <x-ui.imagen-ampliable :url="$this->fotosImportacion[mb_strtolower((string) $fila['sku'])] ?? null" :alt="$fila['sku'] !== '' ? $fila['sku'] : 'Producto'" />
-                                                        <span>{{ $fila['sku'] ?: '—' }}</span>
-                                                    </div>
-                                                </td>
-                                                <td class="px-3 py-1.5 text-right tabular-nums">{{ $fila['cantidad'] }}</td>
-                                                <td class="px-3 py-1.5 text-slate-500">{{ $fila['motivo'] }}</td>
-                                                <td class="px-3 py-1.5 {{ $fila['error'] ? 'text-fp-danger font-medium' : 'text-fp-success' }}">{{ $fila['error'] ?? 'OK' }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="mt-3 flex gap-2">
-                                <button type="button" wire:click="aplicarImportacion" class="fp-btn fp-btn-primario" data-aplicar-importacion
-                                    @disabled($vistaPrevia['errores'] > 0 || $vistaPrevia['lineas'] === []) wire:loading.attr="disabled" wire:target="aplicarImportacion">
-                                    <span wire:loading.delay.remove wire:target="aplicarImportacion">Aplicar entradas</span>
-                                    <span wire:loading.delay wire:target="aplicarImportacion">Aplicando…</span>
-                                </button>
-                                <button type="button" wire:click="cancelarImportacion" class="fp-btn fp-btn-secundario">Cancelar</button>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            @endif
-        </div>
-
-        {{-- Ajuste manual --}}
-        <div class="fp-tarjeta p-5 fp-formulario fp-aparecer">
-            <h3 class="text-sm font-semibold text-slate-800 mb-4">Ajuste manual</h3>
-
-            <form wire:submit="registrarAjuste" class="space-y-4">
-                <div class="fp-campo">
-                    <x-stock.combobox-variante id="index-ajuste-variante-id" modelo="ajuste_variante_id" />
-                    @error('ajuste_variante_id') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="fp-campo">
-                        <label for="index-ajuste-tipo" class="block text-sm font-medium text-slate-700 mb-1">Tipo</label>
-                        <select id="index-ajuste-tipo" wire:model="ajuste_tipo" class="w-full rounded-lg text-sm focus:ring-fp-primary">
-                            <option value="ajuste_negativo">Descontar</option>
-                            <option value="ajuste_positivo">Agregar</option>
-                        </select>
-                    </div>
-                    <div class="fp-campo">
-                        <label for="index-ajuste-cantidad" class="block text-sm font-medium text-slate-700 mb-1">Cantidad</label>
-                        <input id="index-ajuste-cantidad" type="number" min="1" step="1" wire:model="ajuste_cantidad"
-                               class="w-full rounded-lg text-sm focus:ring-fp-primary" placeholder="1">
-                        @error('ajuste_cantidad') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
-                    </div>
-                </div>
+                @endif
 
                 <div class="fp-campo">
-                    <label for="index-ajuste-motivo" class="block text-sm font-medium text-slate-700 mb-1">Motivo</label>
-                    <input id="index-ajuste-motivo" type="text" maxlength="300" wire:model="ajuste_motivo"
-                           class="w-full rounded-lg text-sm focus:ring-fp-primary" placeholder="Ej. merma, corrección de conteo">
-                    @error('ajuste_motivo') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
+                    <label for="modelo-motivo" class="block text-sm font-medium text-slate-700 mb-1">
+                        @if ($salida)
+                            Motivo <span class="fp-campo-requerido" aria-label="obligatorio">*</span> <span class="text-xs font-normal text-slate-500">(para todas las tallas)</span>
+                        @else
+                            Motivo (opcional, para todas las tallas)
+                        @endif
+                    </label>
+                    <input id="modelo-motivo" type="text" maxlength="300" wire:model="modelo_motivo"
+                           class="w-full rounded-lg text-sm focus:ring-fp-primary" placeholder="{{ $salida ? 'Ej. merma, corrección de conteo' : 'Ej. compra a fábrica' }}">
+                    @error('modelo_motivo') <p class="text-xs text-fp-danger mt-1">{{ $message }}</p> @enderror
                 </div>
 
-                <button type="submit" class="fp-btn fp-btn-oscuro" wire:loading.attr="disabled" wire:target="registrarAjuste">
-                    <span wire:loading.delay.remove wire:target="registrarAjuste">Registrar ajuste</span>
-                    <span wire:loading.delay wire:target="registrarAjuste">Registrando…</span>
+                <button type="submit" class="fp-btn {{ $salida ? 'fp-btn-oscuro' : 'fp-btn-primario' }}" data-registrar-modelo wire:loading.attr="disabled" wire:target="registrarEntradaModelo">
+                    <span wire:loading.delay.remove wire:target="registrarEntradaModelo">{{ $salida ? 'Registrar salida de las tallas' : 'Registrar todas las tallas' }}</span>
+                    <span wire:loading.delay wire:target="registrarEntradaModelo">Registrando…</span>
                 </button>
             </form>
         </div>

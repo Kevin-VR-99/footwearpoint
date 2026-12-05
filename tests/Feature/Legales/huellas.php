@@ -29,8 +29,11 @@ return [
         '1.3' => 'e80a3547c0ca1be9737a9eae628dc061831eb025cd2ef58b57a95254dc228f97',
         // TG-339 (K41)
         '1.4' => '3800f231d253f4724289e19d8ed3dfde949825242f775a1c7425a80f4bf35e14',
+        // TG-412 (K47)
+        '1.5' => '7d5caef89f60563f2919ea0609c9266c3ffe2d31ff97814b9c11927a482866ad',
         // Evaluación Sprint 5: se define «línea», punto nuevo de información
         // de la distribuidora, y disponibilidad con límite de responsabilidad.
-        '1.5' => '53f16e92f903214cc4135656d4201fa3875a9d27bdb132d9323cae4ada88157d',
+        // Es 1.6 porque la 1.5 de arriba ya se publicó.
+        '1.6' => '8987a2bfadaaf40fc6d7629c82413c499097913b1af116d24cd90f278a9a5daa',
     ],
 ];

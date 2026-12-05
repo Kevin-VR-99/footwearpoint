@@ -3,7 +3,6 @@
 namespace Tests\Feature\Publico;
 
 use App\Services\Suscripcion\CalendarioVencimiento;
-use App\Support\DocumentosLegales;
 use Tests\TestCase;
 
 /**
@@ -33,14 +32,13 @@ class TerminosTG339Test extends TestCase
         }
     }
 
-    public function test_es_la_version_1_5_y_tiene_su_seccion_en_el_indice(): void
+    /** La sección llegó en la 1.4 y se conserva en las versiones que siguen. */
+    public function test_tiene_su_seccion_en_el_indice(): void
     {
-        $this->assertSame('1.5', DocumentosLegales::version(DocumentosLegales::TERMINOS));
-
         $html = $this->get(route('terminos'))->assertOk()->getContent();
         $this->assertStringContainsString('href="#terminos-vencimiento"', $html);
         $this->assertSame(1, substr_count($html, 'id="terminos-vencimiento"'));
-        $this->assertDice('Versión '.DocumentosLegales::version(DocumentosLegales::TERMINOS), 'Vencimiento, gracia, suspensión y cancelación');
+        $this->assertDice('Vencimiento, gracia, suspensión y cancelación');
     }
 
     public function test_avisos_antes_y_el_dia_del_vencimiento(): void

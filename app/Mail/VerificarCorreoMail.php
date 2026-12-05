@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\DistribuidoraStaff;
 use App\Models\Usuario;
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -37,24 +38,40 @@ class VerificarCorreoMail extends Mailable
 
     public function envelope(): Envelope
     {
+        [$clave, $variables] = $this->plantilla();
+
         return new Envelope(
             to: [new Address($this->usuario->email, $this->usuario->nombreVisible())],
-            subject: 'Confirma tu correo de FootwearPoint',
+            subject: app(PlantillasCorreo::class)->asunto($clave, $variables),
         );
     }
 
     public function content(): Content
     {
+        [$clave, $variables] = $this->plantilla();
+
         return new Content(
             view: 'emails.verificar-correo',
             with: [
                 'nombre'  => $this->usuario->nombreVisible(),
                 'url'     => $this->urlVerificacion,
-                'minutos' => (int) config('auth.verification.expire', 60),
-                // null si no es administrador de una solicitud pendiente.
-                'distribuidoraEnSolicitud' => $this->distribuidoraEnSolicitud(),
+                'cuerpo'  => app(PlantillasCorreo::class)->cuerpo($clave, $variables, [
+                    'boton' => view('emails.bloques.boton', ['url' => $this->urlVerificacion, 'texto' => 'Confirmar mi correo']),
+                ]),
             ],
         );
+    }
+
+    /** @return array{0: string, 1: array<string, string>} */
+    private function plantilla(): array
+    {
+        $minutos = (string) (int) config('auth.verification.expire', 60);
+        // null si no es administrador de una solicitud pendiente.
+        $distribuidora = $this->distribuidoraEnSolicitud();
+
+        return $distribuidora === null
+            ? ['verificar_correo', ['minutos' => $minutos]]
+            : ['verificar_correo_solicitud', ['minutos' => $minutos, 'distribuidora' => $distribuidora]];
     }
 
     /**

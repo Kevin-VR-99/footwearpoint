@@ -17,7 +17,7 @@ use Throwable;
 /**
  * Pasa a vencida la suscripción cuyo último día pagado ya pasó, manda el
  * aviso de ese día y, solo en modo suspender, suspende por falta de pago
- * al sexto día. Corrido dos veces el mismo día no repite nada.
+ * al terminar la gracia (CalendarioVencimiento). Corrido dos veces el mismo día no repite nada.
  */
 class VencerSuscripciones
 {
@@ -164,13 +164,15 @@ class VencerSuscripciones
 
     private function tipoDeAviso(int $dias, bool $suspender, Distribuidora $distribuidora): ?string
     {
+        $suspension = CalendarioVencimiento::diasGracia() + 1;
+
         return match (true) {
-            $dias === -3 => SuscripcionAviso::POR_VENCER_3,
-            $dias === -1 => SuscripcionAviso::POR_VENCER_1,
+            $dias === -CalendarioVencimiento::diasPrimerAviso() => SuscripcionAviso::POR_VENCER_3,
+            $dias === -CalendarioVencimiento::diasSegundoAviso() => SuscripcionAviso::POR_VENCER_1,
             $dias === 0 => SuscripcionAviso::VENCE_HOY,
             CalendarioVencimiento::enGracia($dias) => SuscripcionAviso::GRACIA,
-            $dias >= CalendarioVencimiento::DIAS_GRACIA + 1 && $suspender && $distribuidora->estado === 'activa' => SuscripcionAviso::SUSPENDIDA,
-            $dias >= CalendarioVencimiento::DIAS_GRACIA + 1 && ! $suspender => SuscripcionAviso::SIGUE_VENCIDA,
+            $dias >= $suspension && $suspender && $distribuidora->estado === 'activa' => SuscripcionAviso::SUSPENDIDA,
+            $dias >= $suspension && ! $suspender => SuscripcionAviso::SIGUE_VENCIDA,
             default => null,
         };
     }
@@ -194,14 +196,14 @@ class VencerSuscripciones
 
     private function enviar(Distribuidora $distribuidora, Suscripcion $suscripcion, string $tipo, int $dias): void
     {
-        $texto = $this->texto($distribuidora, $suscripcion, $tipo, $dias);
+        $variables = $this->variables($suscripcion, $dias);
 
         foreach ($this->destinatarios($distribuidora) as $correo => $nombre) {
             try {
                 Mail::to($correo)->send(new AvisoVencimientoSuscripcionMail(
                     nombreDistribuidora: $distribuidora->nombre_comercial,
                     tipo: $tipo,
-                    texto: $texto,
+                    variables: $variables,
                     nombreDestinatario: $nombre,
                 ));
             } catch (Throwable $e) {
@@ -210,22 +212,17 @@ class VencerSuscripciones
         }
     }
 
-    private function texto(Distribuidora $distribuidora, Suscripcion $suscripcion, string $tipo, int $dias): string
+    /** Datos de las plantillas suscripcion_* de /admin/correos. */
+    private function variables(Suscripcion $suscripcion, int $dias): array
     {
-        $fecha = $suscripcion->fecha_fin?->format('d/m/Y');
-        $nombre = $distribuidora->nombre_comercial;
         $quedan = CalendarioVencimiento::diasAntesDeSuspender($dias);
 
-        return match ($tipo) {
-            SuscripcionAviso::POR_VENCER_3 => "La mensualidad de {$nombre} vence el {$fecha}. Entra al panel para pagarla.",
-            SuscripcionAviso::POR_VENCER_1 => "La mensualidad de {$nombre} vence mañana, el {$fecha}. Entra al panel para pagarla.",
-            SuscripcionAviso::VENCE_HOY => "Hoy, {$fecha}, es el último día pagado de la mensualidad de {$nombre}. Si no se paga, empiezan 5 días de gracia.",
-            SuscripcionAviso::GRACIA => "La mensualidad de {$nombre} venció el {$fecha}. "
-                .($quedan === 1 ? 'Queda 1 día' : "Quedan {$quedan} días")
-                .' antes de que se suspenda el acceso. Si pagas ahora, la fecha de vencimiento se conserva.',
-            SuscripcionAviso::SUSPENDIDA => "{$nombre} quedó suspendida por falta de pago. El personal puede entrar al panel solo para pagar. Al confirmarse el pago se reactiva, y el mes cuenta desde ese día.",
-            default => "La mensualidad de {$nombre} sigue sin pagarse desde el {$fecha}. Páguela desde el panel para regularizarla.",
-        };
+        return [
+            'fecha_vencimiento' => $suscripcion->fecha_fin?->format('d/m/Y'),
+            'dias_gracia' => (string) CalendarioVencimiento::diasGracia(),
+            'dias_para_vencer' => $dias === -1 ? 'mañana' : 'en '.abs($dias).' días',
+            'dias_restantes' => $quedan === 1 ? 'Queda 1 día' : "Quedan {$quedan} días",
+        ];
     }
 
     /** @return array<string, ?string> */

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -30,22 +31,31 @@ class SolicitudAltaDistribuidoraMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Nueva solicitud de alta: «{$this->nombreDistribuidora}»",
+            subject: app(PlantillasCorreo::class)->asunto('alta_nueva', ['distribuidora' => $this->nombreDistribuidora]),
         );
     }
 
     public function content(): Content
     {
+        $datos = [
+            'nombreDistribuidora' => $this->nombreDistribuidora,
+            'nombreAdministrador' => $this->nombreAdministrador,
+            'emailAdministrador' => $this->emailAdministrador,
+            'planSolicitado' => $this->planSolicitado,
+        ];
+
         return new Content(
             view: 'emails.solicitud-alta-distribuidora',
             with: [
-                'nombreDistribuidora' => $this->nombreDistribuidora,
-                'nombreAdministrador' => $this->nombreAdministrador,
-                'emailAdministrador' => $this->emailAdministrador,
-                'planSolicitado' => $this->planSolicitado,
                 'nombreDestinatario' => $this->nombreDestinatario,
-                // TG-220: cae directo en el filtro de pendientes.
-                'urlPanel' => route('admin.dashboard', ['estado' => 'pendiente']),
+                'cuerpo' => app(PlantillasCorreo::class)->cuerpo('alta_nueva', ['distribuidora' => $this->nombreDistribuidora], [
+                    'datos_solicitud' => view('emails.bloques.datos-solicitud', $datos),
+                    // TG-220: cae directo en el filtro de pendientes.
+                    'enlace_panel' => view('emails.bloques.enlace', [
+                        'url' => route('admin.dashboard', ['estado' => 'pendiente']),
+                        'texto' => 'Revisarla en el panel',
+                    ]),
+                ]),
             ],
         );
     }

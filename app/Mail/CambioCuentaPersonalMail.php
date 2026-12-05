@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Usuario;
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -22,7 +23,7 @@ class CambioCuentaPersonalMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Hubo un cambio en tu cuenta de FootwearPoint');
+        return new Envelope(subject: app(PlantillasCorreo::class)->asunto('cambio_cuenta_personal', ['mensaje' => $this->mensaje]));
     }
 
     public function content(): Content
@@ -31,7 +32,7 @@ class CambioCuentaPersonalMail extends Mailable
             view: 'emails.cambio-cuenta-personal',
             with: [
                 'nombre' => $this->usuario->nombre,
-                'mensaje' => $this->mensaje,
+                'cuerpo' => app(PlantillasCorreo::class)->cuerpo('cambio_cuenta_personal', ['mensaje' => $this->mensaje]),
             ],
         );
     }

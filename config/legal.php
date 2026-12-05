@@ -41,9 +41,12 @@ return [
             // vende el plan), se agrega el punto de informacion de la
             // distribuidora (titularidad, exportacion y baja), y se amplia
             // disponibilidad con garantias, limite de responsabilidad, caso
-            // fortuito y soporte. Antes, TG-339 (K41): vencimiento, gracia y
-            // cancelacion de la mensualidad.
-            'version' => '1.5',
+            // fortuito y soporte. Va como 1.6 porque la 1.5 ya se publico en
+            // main con el texto de TG-412. Antes, TG-412 (K47): clientes
+            // mayoristas incluidos por plan y su cargo extra, que se conserva.
+            // Antes, TG-339 (K41): vencimiento, gracia y cancelacion de la
+            // mensualidad.
+            'version' => '1.6',
             'fecha_actualizacion' => '4 de diciembre de 2026',
             'ruta' => 'terminos',
             'vista' => 'components/legales/terminos.blade.php',
