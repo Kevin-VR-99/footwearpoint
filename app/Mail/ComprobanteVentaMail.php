@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Http\Controllers\ComprobanteVentaController;
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
@@ -26,17 +27,19 @@ class ComprobanteVentaMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: 'Comprobante de venta ' . $this->comprobante['folio']
-                . ' - ' . $this->comprobante['distribuidora']['nombre_comercial'],
-        );
+        return new Envelope(subject: app(PlantillasCorreo::class)->asunto('comprobante_venta', $this->variables()));
     }
 
     public function content(): Content
     {
         return new Content(
             view: 'emails.comprobante-venta',
-            with: ['c' => $this->comprobante],
+            with: [
+                'c' => $this->comprobante,
+                'cuerpo' => app(PlantillasCorreo::class)->cuerpo('comprobante_venta', $this->variables(), [
+                    'datos_venta' => view('emails.bloques.datos-venta', ['c' => $this->comprobante]),
+                ]),
+            ],
         );
     }
 
@@ -48,6 +51,14 @@ class ComprobanteVentaMail extends Mailable
                 fn () => ComprobanteVentaController::generarPdf($this->comprobante)->output(),
                 ComprobanteVentaController::nombreArchivo($this->comprobante),
             )->withMime('application/pdf'),
+        ];
+    }
+
+    private function variables(): array
+    {
+        return [
+            'folio' => (string) $this->comprobante['folio'],
+            'distribuidora' => (string) $this->comprobante['distribuidora']['nombre_comercial'],
         ];
     }
 }

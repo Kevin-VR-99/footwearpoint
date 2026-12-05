@@ -28,7 +28,7 @@ use Throwable;
  * (collector_id obligatorio aquí).
  *
  * Al aplicar, la suscripción queda activa un mes más (desde su fecha de fin
- * si sigue vigente o está en los 5 días de gracia, o desde hoy si ya pasó
+ * si sigue vigente o está en los días de gracia, o desde hoy si ya pasó
  * la gracia). Si la distribuidora estaba suspendida por falta de pago, queda
  * activa. Una suspensión manual no se levanta. Las líneas extra se vuelven
  * a contar con lo que

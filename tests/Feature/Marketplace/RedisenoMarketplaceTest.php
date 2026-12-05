@@ -93,7 +93,7 @@ class RedisenoMarketplaceTest extends TestCase
 
         $html = $this->get(route('admin.dashboard'))->getContent();
         // Distribuidoras, Usuarios (TG-335), Planes, Catálogo maestro,
-        // Catálogos para importar y Métricas (TG-393 A33).
+        // Catálogos para importar y Correos.
         $this->assertSame(6, substr_count($html, 'data-enlace-lateral'));
         $this->assertStringNotContainsString('Categorías del directorio', $html);
         $this->assertStringContainsString('aria-current="page"', $html);

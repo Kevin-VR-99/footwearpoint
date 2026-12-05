@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -19,11 +20,16 @@ class ReconectarMercadoPagoMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->titulo);
+        return new Envelope(subject: app(PlantillasCorreo::class)->asunto('reconectar_mercado_pago', $this->variables()));
     }
 
     public function content(): Content
     {
-        return new Content(htmlString: '<p>'.e($this->mensaje).'</p><p>— FootwearPoint</p>');
+        return new Content(htmlString: app(PlantillasCorreo::class)->cuerpo('reconectar_mercado_pago', $this->variables())->toHtml());
+    }
+
+    private function variables(): array
+    {
+        return ['titulo' => $this->titulo, 'mensaje' => $this->mensaje];
     }
 }

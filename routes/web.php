@@ -345,10 +345,9 @@ Route::middleware(['auth', 'tenant.team', 'role:admin_general', 'solo.personal']
         ->whereNumber('usuario')
         ->name('admin.usuarios.ficha');
 
-    // TG-393 (A33): metricas del admin general. El grupo ya exige
-    // role:admin_general, asi que a cualquier otro le responde 403.
-    Route::livewire('/admin/metricas', 'admin.metricas')
-        ->name('admin.metricas');
+    // Plantillas de correo y tiempos de los avisos de la mensualidad.
+    Route::livewire('/admin/correos', 'admin.correos')
+        ->name('admin.correos');
 
     // TG-247 (R5): catálogo maestro, solo admin general.
     Route::livewire('/admin/catalogo', 'admin.catalogo-maestro')

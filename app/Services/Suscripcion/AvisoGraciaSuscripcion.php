@@ -6,7 +6,7 @@ use App\Models\Distribuidora;
 use App\Support\Tenant;
 
 /**
- * Aviso fijo del panel el día del vencimiento y durante los 5 días de gracia.
+ * Aviso fijo del panel el día del vencimiento y durante los días de gracia.
  * No se muestra si la distribuidora ya no está activa.
  */
 class AvisoGraciaSuscripcion

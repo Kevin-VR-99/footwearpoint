@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\CambioContactoPendiente;
 use App\Models\Usuario;
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -25,11 +26,7 @@ class ConfirmarCambioContactoMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: $this->cambio->tipo === 'email'
-                ? 'Confirma tu correo nuevo de FootwearPoint'
-                : 'Confirma tu teléfono nuevo de FootwearPoint',
-        );
+        return new Envelope(subject: app(PlantillasCorreo::class)->asunto($this->clave(), $this->variables()));
     }
 
     public function content(): Content
@@ -37,13 +34,29 @@ class ConfirmarCambioContactoMail extends Mailable
         return new Content(
             view: 'emails.confirmar-cambio-contacto',
             with: [
-                'nombre'  => $this->usuario->nombreVisible(),
-                'tipo'    => $this->cambio->tipo,
-                'valor'   => $this->cambio->valor_nuevo,
-                'url'     => $this->url,
-                'porAdministrador' => $this->porAdministrador,
-                'minutos' => \App\Services\Perfil\CambioContactoAction::MINUTOS,
+                'nombre' => $this->usuario->nombreVisible(),
+                'url'    => $this->url,
+                'cuerpo' => app(PlantillasCorreo::class)->cuerpo($this->clave(), $this->variables(), [
+                    'boton' => view('emails.bloques.boton', ['url' => $this->url, 'texto' => 'Confirmar el cambio']),
+                ]),
             ],
         );
+    }
+
+    private function clave(): string
+    {
+        return match (true) {
+            $this->porAdministrador => 'confirmar_correo_admin',
+            $this->cambio->tipo === 'email' => 'confirmar_correo_nuevo',
+            default => 'confirmar_telefono_nuevo',
+        };
+    }
+
+    private function variables(): array
+    {
+        return [
+            'valor' => (string) $this->cambio->valor_nuevo,
+            'minutos' => (string) \App\Services\Perfil\CambioContactoAction::MINUTOS,
+        ];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Usuario;
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -23,7 +24,7 @@ class AvisoCambioCorreoMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Se pidió cambiar el correo de tu cuenta de FootwearPoint');
+        return new Envelope(subject: app(PlantillasCorreo::class)->asunto($this->clave(), ['nuevo' => $this->correoNuevo]));
     }
 
     public function content(): Content
@@ -32,9 +33,13 @@ class AvisoCambioCorreoMail extends Mailable
             view: 'emails.aviso-cambio-correo',
             with: [
                 'nombre' => $this->usuario->nombreVisible(),
-                'nuevo'  => $this->correoNuevo,
-                'porAdministrador' => $this->porAdministrador,
+                'cuerpo' => app(PlantillasCorreo::class)->cuerpo($this->clave(), ['nuevo' => $this->correoNuevo]),
             ],
         );
+    }
+
+    private function clave(): string
+    {
+        return $this->porAdministrador ? 'aviso_cambio_correo_admin' : 'aviso_cambio_correo';
     }
 }

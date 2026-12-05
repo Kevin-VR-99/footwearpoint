@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Usuario;
+use App\Services\Correo\PlantillasCorreo;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -41,24 +42,33 @@ class RestablecerPasswordMail extends Mailable
     {
         return new Envelope(
             to: [new Address($this->usuario->email, $this->usuario->nombreVisible())],
-            subject: 'Restablece tu contraseña de FootwearPoint',
+            subject: app(PlantillasCorreo::class)->asunto('restablecer_password', $this->variables()),
         );
     }
 
     public function content(): Content
     {
+        // El mismo enlace que armaba Laravel: /reset-password/{token}
+        // con el correo en la direccion, para que la pagina lo llene.
+        $url = route('password.reset', [
+            'token' => $this->token,
+            'email' => $this->usuario->email,
+        ]);
+
         return new Content(
             view: 'emails.restablecer-password',
             with: [
-                'nombre'  => $this->usuario->nombreVisible(),
-                'minutos' => (int) config('auth.passwords.users.expire', 60),
-                // El mismo enlace que armaba Laravel: /reset-password/{token}
-                // con el correo en la direccion, para que la pagina lo llene.
-                'urlEnlace' => route('password.reset', [
-                    'token' => $this->token,
-                    'email' => $this->usuario->email,
+                'nombre'    => $this->usuario->nombreVisible(),
+                'urlEnlace' => $url,
+                'cuerpo'    => app(PlantillasCorreo::class)->cuerpo('restablecer_password', $this->variables(), [
+                    'boton' => view('emails.bloques.boton', ['url' => $url, 'texto' => 'Cambiar mi contraseña']),
                 ]),
             ],
         );
+    }
+
+    private function variables(): array
+    {
+        return ['minutos' => (string) (int) config('auth.passwords.users.expire', 60)];
     }
 }
