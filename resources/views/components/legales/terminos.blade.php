@@ -24,6 +24,12 @@
     - Los ids de las secciones llevan el prefijo «terminos-» porque la
       pantalla de aceptar muestra este parcial junto al del aviso.
 
+    v1.7 (revisión de Ailton, 5-dic): se quitó del punto 4 la línea que
+    recomendaba exportar antes de cancelar, y el deber de conservar copia
+    propia pasó al punto 8, donde se habla de exportar. Tenía que quedar
+    enunciado en alguna parte: el límite de responsabilidad del punto 10 se
+    apoya en él.
+
     v1.6 (evaluación Sprint 5): va como 1.6 y no como 1.5 porque la 1.5 ya
     se publicó en main con el texto de TG-412, que aquí se conserva. El
     destinatario principal es el dueño de la
@@ -176,7 +182,6 @@
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Para no renovar</strong> basta con no cubrir la mensualidad siguiente. No se genera cargo adicional alguno: la mensualidad vence y se aplica lo previsto en este punto.</li>
         <li>Para dar de baja la distribuidora debe enviarse la solicitud al correo de contacto. Actualmente la baja no puede realizarse desde el panel.</li>
-        <li>Antes de cancelar conviene exportar la información conforme al punto 8.</li>
     </ul>
 
     <h2 id="terminos-pagos" class="fp-legal-titulo">{{ $titulo('terminos-pagos') }}</h2>
@@ -226,7 +231,7 @@
         fines propios distintos de la operación de la plataforma ni los comparte con otras distribuidoras.
     </p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Exportación.</strong> Mientras la cuenta esté activa, la distribuidora puede generar desde el panel exportaciones de sus pedidos y de sus reportes en formato de hoja de cálculo o PDF. Los archivos generados tienen una vigencia de descarga limitada, que se indica en el propio panel.</li>
+        <li><strong>Exportación.</strong> Mientras la cuenta esté activa, la distribuidora puede generar desde el panel exportaciones de sus pedidos y de sus reportes en formato de hoja de cálculo o PDF. Los archivos generados tienen una vigencia de descarga limitada, que se indica en el propio panel. <strong>Conservar una copia propia de esas exportaciones corresponde a la distribuidora</strong>: la plataforma no sustituye su respaldo, y se recomienda descargarlas antes de dejar de usar el servicio.</li>
         <li><strong>Conservación tras la baja.</strong> Solicitada la baja, la información se conserva durante <strong>30 días naturales</strong>, plazo durante el cual puede requerirse una copia por el correo de contacto. Transcurrido ese plazo, la información se elimina de los sistemas en operación, salvo la que deba conservarse por disposición legal.</li>
         <li><strong>Respaldos.</strong> Las copias de respaldo tienen una conservación de 30 días y se eliminan de forma automática. Una baja puede verse reflejada en los respaldos hasta el término de ese plazo.</li>
         <li><strong>Responsabilidad sobre lo capturado.</strong> La distribuidora responde de la licitud y veracidad de los datos que captura y de contar con el consentimiento de sus titulares cuando la ley lo exija.</li>
