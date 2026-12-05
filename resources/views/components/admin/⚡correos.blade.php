@@ -192,53 +192,81 @@ new #[Layout('layouts.admin')] #[Title('Correos — Admin')] class extends Compo
 ?>
 
 <div>
-    <x-panel.encabezado titulo="Correos" class="mb-6"
-        subtitulo="Los correos que manda FootwearPoint, su texto y cuándo salen los avisos de la mensualidad" />
+    <x-panel.encabezado eyebrow="Plataforma" titulo="Correos" class="mb-6"
+        subtitulo="Los correos que manda FootwearPoint, su texto y cuándo salen los avisos de la mensualidad." />
 
     @if ($mensaje)
-        <x-panel.alerta tipo="exito" class="mb-4">{{ $mensaje }}</x-panel.alerta>
+        <x-panel.alerta tipo="exito" class="mb-6 flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{{ $mensaje }}</span>
+        </x-panel.alerta>
     @endif
 
     {{-- Tiempos de los avisos de falta de pago y de la suspensión --}}
-    <x-panel.seccion titulo="Tiempos de los avisos de la mensualidad" class="mb-6" id="tiempos"
+    <x-panel.seccion titulo="Tiempos de los avisos de la mensualidad" class="relative mb-6" id="tiempos"
         nota="Los usa el comando diario de vencimiento y el aviso de gracia del panel.">
-        <form wire:submit="guardarTiempos" class="grid grid-cols-1 gap-4 p-4 sm:p-5 md:grid-cols-3" data-tiempos-correos>
-            <div class="fp-campo">
-                <label for="correos-primer-aviso" class="mb-1 block text-sm font-medium text-slate-700">Primer aviso (días antes del vencimiento)</label>
-                <input id="correos-primer-aviso" type="number" min="2" max="30" wire:model="primer_aviso" class="w-full rounded-lg">
-                @error('primer_aviso') <p class="mt-1 text-xs text-fp-danger">{{ $message }}</p> @enderror
-            </div>
-            <div class="fp-campo">
-                <label for="correos-segundo-aviso" class="mb-1 block text-sm font-medium text-slate-700">Segundo aviso (días antes del vencimiento)</label>
-                <input id="correos-segundo-aviso" type="number" min="1" max="29" wire:model="segundo_aviso" class="w-full rounded-lg">
-                @error('segundo_aviso') <p class="mt-1 text-xs text-fp-danger">{{ $message }}</p> @enderror
-            </div>
-            <div class="fp-campo">
-                <label for="correos-dias-gracia" class="mb-1 block text-sm font-medium text-slate-700">Días de gracia después del vencimiento</label>
-                <input id="correos-dias-gracia" type="number" min="1" max="15" wire:model="dias_gracia" class="w-full rounded-lg">
-                @error('dias_gracia') <p class="mt-1 text-xs text-fp-danger">{{ $message }}</p> @enderror
+        <x-ui.cargando objetivo="guardarTiempos,restaurarTiempos" texto="Guardando tiempos…" />
+
+        <form wire:submit="guardarTiempos" class="space-y-5 p-4 sm:p-5" data-tiempos-correos>
+            <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+                <x-ui.campo etiqueta="Primer aviso (días antes)" para="correos-primer-aviso" error="primer_aviso"
+                    ayuda="Entre 2 y 30 días antes del vencimiento.">
+                    <x-ui.entrada tipo="number" id="correos-primer-aviso" min="2" max="30" wire:model="primer_aviso"
+                        class="tabular-nums" :aria-invalid="$errors->has('primer_aviso') ? 'true' : null" />
+                </x-ui.campo>
+
+                <x-ui.campo etiqueta="Segundo aviso (días antes)" para="correos-segundo-aviso" error="segundo_aviso"
+                    ayuda="Entre 1 y 29 días antes (menor al primero).">
+                    <x-ui.entrada tipo="number" id="correos-segundo-aviso" min="1" max="29" wire:model="segundo_aviso"
+                        class="tabular-nums" :aria-invalid="$errors->has('segundo_aviso') ? 'true' : null" />
+                </x-ui.campo>
+
+                <x-ui.campo etiqueta="Días de gracia (después)" para="correos-dias-gracia" error="dias_gracia"
+                    ayuda="Entre 1 y 15 días después del vencimiento.">
+                    <x-ui.entrada tipo="number" id="correos-dias-gracia" min="1" max="15" wire:model="dias_gracia"
+                        class="tabular-nums" :aria-invalid="$errors->has('dias_gracia') ? 'true' : null" />
+                </x-ui.campo>
             </div>
 
-            <div class="space-y-1 text-sm text-slate-600 md:col-span-3">
-                <p>El día del vencimiento sale el aviso «vence hoy». Durante la gracia sale un aviso por día.
-                    @php($gracia = (int) $dias_gracia)
-                    @if ($gracia >= 1)
-                        El día {{ $gracia + 1 }} después del vencimiento la distribuidora
-                        {{ config('suscripcion.vencimiento') === 'suspender' ? 'se suspende por falta de pago' : 'recibe el aviso «sigue sin pagarse» (la suspensión automática está apagada)' }}.
-                    @endif
-                </p>
-                @if ((int) $primer_aviso !== CalendarioVencimiento::PRIMER_AVISO || (int) $segundo_aviso !== CalendarioVencimiento::SEGUNDO_AVISO || $gracia !== CalendarioVencimiento::DIAS_GRACIA)
-                    <x-panel.alerta tipo="aviso" class="mt-2" data-aviso-terminos>
-                        Los Términos y condiciones publicados dicen {{ CalendarioVencimiento::PRIMER_AVISO }} y {{ CalendarioVencimiento::SEGUNDO_AVISO }} días antes y {{ CalendarioVencimiento::DIAS_GRACIA }} días de gracia.
-                        Si usas otros días, hay que publicar una versión nueva de los Términos que diga lo mismo.
-                    </x-panel.alerta>
-                @endif
+            <div class="rounded-xl border border-slate-200/80 bg-fp-page/70 px-4 py-3 text-sm text-slate-600">
+                <div class="flex items-start gap-2.5">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-fp-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <p>
+                            El día del vencimiento sale el aviso «vence hoy». Durante la gracia sale un aviso por día.
+                            @php($gracia = (int) $dias_gracia)
+                            @if ($gracia >= 1)
+                                El día {{ $gracia + 1 }} después del vencimiento la distribuidora
+                                {{ config('suscripcion.vencimiento') === 'suspender' ? 'se suspende por falta de pago' : 'recibe el aviso «sigue sin pagarse» (la suspensión automática está apagada)' }}.
+                            @endif
+                        </p>
+
+                        @if ((int) $primer_aviso !== CalendarioVencimiento::PRIMER_AVISO || (int) $segundo_aviso !== CalendarioVencimiento::SEGUNDO_AVISO || $gracia !== CalendarioVencimiento::DIAS_GRACIA)
+                            <x-panel.alerta tipo="aviso" data-aviso-terminos>
+                                Los Términos y condiciones publicados dicen {{ CalendarioVencimiento::PRIMER_AVISO }} y {{ CalendarioVencimiento::SEGUNDO_AVISO }} días antes y {{ CalendarioVencimiento::DIAS_GRACIA }} días de gracia.
+                                Si usas otros días, hay que publicar una versión nueva de los Términos que diga lo mismo.
+                            </x-panel.alerta>
+                        @else
+                            <p class="text-xs text-fp-text-muted">
+                                Coincide con los Términos y condiciones publicados ({{ CalendarioVencimiento::PRIMER_AVISO }} y {{ CalendarioVencimiento::SEGUNDO_AVISO }} días antes; {{ CalendarioVencimiento::DIAS_GRACIA }} días de gracia). Si cambias estos días, deberás actualizar los Términos.
+                            </p>
+                        @endif
+                    </div>
+                </div>
             </div>
 
-            <div class="flex flex-wrap gap-2 md:col-span-3">
-                <button type="submit" class="fp-btn fp-btn-primario">Guardar tiempos</button>
+            <div class="flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
+                <button type="submit" class="fp-btn fp-btn-primario" wire:loading.attr="disabled" wire:target="guardarTiempos,restaurarTiempos">
+                    <span wire:loading.remove wire:target="guardarTiempos">Guardar tiempos</span>
+                    <span wire:loading wire:target="guardarTiempos">Guardando…</span>
+                </button>
                 <button type="button" wire:click="restaurarTiempos"
                     wire:confirm="¿Volver a los días originales (3 y 1 días antes, 5 días de gracia)?"
+                    wire:loading.attr="disabled" wire:target="guardarTiempos,restaurarTiempos"
                     class="fp-btn fp-btn-secundario">Restaurar originales</button>
             </div>
         </form>
@@ -248,106 +276,215 @@ new #[Layout('layouts.admin')] #[Title('Correos — Admin')] class extends Compo
     @if ($clave)
         @php($definicion = $this->definicion)
         @php($previa = $this->vistaPrevia)
-        <div class="fp-formulario fp-aparecer mb-6 p-5" data-editor-correo="{{ $clave }}" wire:key="editor-{{ $clave }}"
-            x-data x-init="$el.scrollIntoView({ behavior: 'smooth', block: 'start' })">
-            <h3 class="text-lg font-semibold text-fp-sidebar">{{ $definicion['nombre'] }}</h3>
-            <p class="mb-4 text-sm text-slate-500">{{ $definicion['cuando'] }}</p>
+        @php($estaEditado = $this->correos[$definicion['grupo']][$clave]['actual']['editado'] ?? false)
+        <section class="fp-formulario fp-aparecer mb-6 scroll-mt-24" data-editor-correo="{{ $clave }}" wire:key="editor-{{ $clave }}"
+            x-data="{
+                ultimoCampo: 'cuerpo',
+                insertado: '',
+                timer: null,
+                insertar(marcador, soloCuerpo = false) {
+                    const destino = (!soloCuerpo && this.ultimoCampo === 'asunto') ? this.$refs.asunto : this.$refs.cuerpo;
+                    if (!destino) return;
+                    const inicio = destino.selectionStart ?? destino.value.length;
+                    const fin = destino.selectionEnd ?? destino.value.length;
+                    const antes = destino.value.slice(0, inicio);
+                    const despues = destino.value.slice(fin);
+                    const texto = soloCuerpo
+                        ? ((antes && !antes.endsWith('\n\n') ? (antes.endsWith('\n') ? '\n' : '\n\n') : '') + marcador + (despues && !despues.startsWith('\n\n') ? (despues.startsWith('\n') ? '\n' : '\n\n') : ''))
+                        : marcador;
+                    destino.value = antes + texto + despues;
+                    const pos = inicio + texto.length;
+                    destino.focus();
+                    destino.setSelectionRange(pos, pos);
+                    destino.dispatchEvent(new Event('input', { bubbles: true }));
+                    this.insertado = marcador;
+                    clearTimeout(this.timer);
+                    this.timer = setTimeout(() => { this.insertado = ''; }, 1600);
+                }
+            }"
+            x-init="$el.scrollIntoView({ behavior: 'smooth', block: 'start' })">
+            <x-ui.cargando objetivo="guardarCorreo,restaurarCorreo,cerrar" texto="Actualizando correo…" />
 
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <form wire:submit="guardarCorreo" class="space-y-4">
-                    <div class="fp-campo">
-                        <label for="correos-asunto" class="mb-1 block text-sm font-medium text-slate-700">Asunto</label>
-                        <input id="correos-asunto" type="text" maxlength="{{ \App\Services\Correo\PlantillasCorreo::MAX_ASUNTO }}"
-                            wire:model.live.debounce.400ms="asunto" class="w-full rounded-lg">
-                        @error('asunto') <p class="mt-1 text-xs text-fp-danger">{{ $message }}</p> @enderror
+            <header class="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-fp-primary">{{ $definicion['grupo'] }}</span>
+                        <x-panel.insignia :variante="$estaEditado ? 'info' : 'neutral'" punto>
+                            {{ $estaEditado ? 'Personalizado' : 'Texto original' }}
+                        </x-panel.insignia>
                     </div>
-                    <div class="fp-campo">
-                        <label for="correos-cuerpo" class="mb-1 block text-sm font-medium text-slate-700">Texto del correo</label>
-                        <textarea id="correos-cuerpo" rows="12" maxlength="{{ \App\Services\Correo\PlantillasCorreo::MAX_CUERPO }}"
-                            wire:model.live.debounce.400ms="cuerpo" class="w-full rounded-lg font-mono text-sm"></textarea>
-                        @error('cuerpo') <p class="mt-1 text-xs text-fp-danger">{{ $message }}</p> @enderror
-                        <p class="mt-1 text-xs text-slate-500">El saludo («Hola…:») y la firma se agregan solos. Una línea en blanco separa párrafos. **texto** sale en negritas. No se acepta HTML.</p>
-                    </div>
+                    <h2 class="mt-1 text-lg font-bold tracking-tight text-fp-sidebar">{{ $definicion['nombre'] }}</h2>
+                    <p class="mt-0.5 text-sm text-fp-text-muted">{{ $definicion['cuando'] }}</p>
+                </div>
 
-                    <div class="rounded-lg bg-slate-50 p-3 text-sm">
-                        @if (! empty($definicion['variables']))
-                            <p class="font-medium text-slate-700">Datos que puedes usar</p>
-                            <ul class="mt-1 space-y-0.5 text-slate-600">
-                                @foreach ($definicion['variables'] as $nombre => [$descripcion, $ejemplo])
-                                    <li><code class="rounded bg-white px-1 text-fp-primary">{{ '{'.$nombre.'}' }}</code> {{ $descripcion }}</li>
-                                @endforeach
-                            </ul>
-                            <p class="mt-1 text-xs text-slate-500">Si un dato no aplica en un envío, el párrafo que lo usa no sale.</p>
-                        @endif
-                        @if (! empty($definicion['bloques']))
-                            <p class="mt-3 font-medium text-slate-700">Partes fijas (no se pueden quitar; déjalas en su propio párrafo)</p>
-                            <ul class="mt-1 space-y-0.5 text-slate-600">
-                                @foreach ($definicion['bloques'] as $nombre => $descripcion)
-                                    <li><code class="rounded bg-white px-1 text-fp-primary">{{ '{'.$nombre.'}' }}</code> {{ $descripcion }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
+                <button type="button" wire:click="cerrar"
+                    class="rounded-xl p-2 text-fp-text-muted transition hover:bg-fp-page hover:text-fp-sidebar focus:outline-none focus-visible:ring-2 focus-visible:ring-fp-primary/40"
+                    aria-label="Cerrar editor">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </header>
 
-                    <div class="flex flex-wrap gap-2">
-                        <button type="submit" class="fp-btn fp-btn-primario">Guardar correo</button>
+            <div class="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-12">
+                <form wire:submit="guardarCorreo" class="space-y-5 lg:col-span-7">
+                    <x-ui.campo etiqueta="Asunto" para="correos-asunto" error="asunto"
+                        ayuda="Va en un solo renglón (máximo {{ \App\Services\Correo\PlantillasCorreo::MAX_ASUNTO }} caracteres).">
+                        <x-ui.entrada id="correos-asunto" x-ref="asunto" @focus="ultimoCampo = 'asunto'"
+                            maxlength="{{ \App\Services\Correo\PlantillasCorreo::MAX_ASUNTO }}"
+                            wire:model.live.debounce.400ms="asunto"
+                            :aria-invalid="$errors->has('asunto') ? 'true' : null" />
+                    </x-ui.campo>
+
+                    <x-ui.campo etiqueta="Texto del correo" para="correos-cuerpo" error="cuerpo"
+                        ayuda="El saludo («Hola…:») y la firma se agregan solos. Una línea en blanco separa párrafos. **texto** sale en negritas. No se acepta HTML.">
+                        <textarea id="correos-cuerpo" x-ref="cuerpo" @focus="ultimoCampo = 'cuerpo'" rows="11"
+                            maxlength="{{ \App\Services\Correo\PlantillasCorreo::MAX_CUERPO }}"
+                            wire:model.live.debounce.400ms="cuerpo"
+                            @if ($errors->has('cuerpo')) aria-invalid="true" @endif
+                            class="fp-control w-full font-mono text-sm leading-relaxed"></textarea>
+                    </x-ui.campo>
+
+                    @if (! empty($definicion['variables']) || ! empty($definicion['bloques']))
+                        <div class="space-y-3 rounded-xl border border-slate-200/80 bg-fp-page/70 p-4 text-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Marcadores disponibles</p>
+                                <span x-show="insertado" x-cloak class="rounded-full bg-fp-badge-success-bg px-2.5 py-0.5 text-xs font-medium text-fp-badge-success-fg">
+                                    Insertado <code x-text="insertado" class="font-mono"></code>
+                                </span>
+                            </div>
+
+                            @if (! empty($definicion['variables']))
+                                <div>
+                                    <p class="text-xs text-fp-text-muted">Haz clic para insertar en el asunto o el texto. Si un dato no aplica en un envío, el párrafo que lo usa no sale.</p>
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        @foreach ($definicion['variables'] as $nombre => [$descripcion, $ejemplo])
+                                            <button type="button" @click="insertar('{{ '{'.$nombre.'}' }}')"
+                                                title="Insertar {{ '{'.$nombre.'}' }}: {{ $descripcion }}"
+                                                class="fp-chip inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs shadow-sm hover:border-fp-primary/50 hover:bg-fp-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-fp-primary/40">
+                                                <code class="font-mono font-semibold text-fp-primary">{{ '{'.$nombre.'}' }}</code>
+                                                <span class="text-slate-600">{{ $descripcion }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if (! empty($definicion['bloques']))
+                                <div @class(['border-t border-slate-200/80 pt-3' => ! empty($definicion['variables'])])>
+                                    <p class="text-xs font-medium text-slate-700">Partes fijas (no se pueden quitar; déjalas en su propio párrafo)</p>
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        @foreach ($definicion['bloques'] as $nombre => $descripcion)
+                                            <button type="button" @click="insertar('{{ '{'.$nombre.'}' }}', true)"
+                                                title="Insertar {{ '{'.$nombre.'}' }} en su propio párrafo: {{ $descripcion }}"
+                                                class="fp-chip inline-flex items-center gap-1.5 rounded-lg border border-fp-badge-info-fg/20 bg-white px-2.5 py-1.5 text-left text-xs shadow-sm hover:border-fp-primary/50 hover:bg-fp-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-fp-primary/40">
+                                                <code class="font-mono font-semibold text-fp-sidebar">{{ '{'.$nombre.'}' }}</code>
+                                                <span class="text-slate-600">{{ $descripcion }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
+                    <div class="flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
+                        <button type="submit" class="fp-btn fp-btn-primario" wire:loading.attr="disabled" wire:target="guardarCorreo,restaurarCorreo">
+                            <span wire:loading.remove wire:target="guardarCorreo">Guardar correo</span>
+                            <span wire:loading wire:target="guardarCorreo">Guardando…</span>
+                        </button>
                         <button type="button" wire:click="restaurarCorreo"
                             wire:confirm="¿Volver al texto original de este correo? Se pierde lo que cambiaste."
+                            wire:loading.attr="disabled" wire:target="guardarCorreo,restaurarCorreo"
                             class="fp-btn fp-btn-secundario">Restaurar texto original</button>
-                        <button type="button" wire:click="cerrar" class="fp-btn fp-btn-secundario">Cancelar</button>
+                        <button type="button" wire:click="cerrar" class="fp-btn fp-btn-fantasma sm:ml-auto">Cancelar</button>
                     </div>
                 </form>
 
-                <div>
-                    <p class="mb-2 text-sm font-medium text-slate-700">Vista previa <span class="font-normal text-slate-500">(con datos de ejemplo)</span></p>
-                    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white" data-vista-previa-correo>
-                        <div class="border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm">
-                            <span class="text-slate-500">Asunto:</span> <strong>{{ $previa['asunto'] }}</strong>
+                <div class="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-fp-sidebar">
+                            Vista previa <span class="font-normal text-fp-text-muted">(datos de ejemplo)</span>
+                        </p>
+                        <span wire:loading wire:target="asunto,cuerpo" class="text-xs text-fp-text-muted">Actualizando…</span>
+                    </div>
+                    <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-opacity"
+                        wire:loading.class="opacity-70" wire:target="asunto,cuerpo" data-vista-previa-correo>
+                        <div class="border-b border-slate-100 bg-fp-page/80 px-4 py-3 text-sm">
+                            <p class="text-xs text-fp-text-muted">Asunto</p>
+                            <p class="mt-0.5 font-semibold text-fp-sidebar">{{ $previa['asunto'] }}</p>
                         </div>
-                        <div class="px-4 py-3" style="font-family: Arial, Helvetica, sans-serif; color: #1f2937; font-size: 14px; line-height: 1.5;">
+                        <div class="px-4 py-4" style="font-family: Arial, Helvetica, sans-serif; color: #1f2937; font-size: 14px; line-height: 1.55;">
                             <p class="mb-3">Hola Juan Pérez:</p>
                             <div class="space-y-3">{{ $previa['cuerpo'] }}</div>
-                            <p class="mt-3" style="color: #6b7280; font-size: 12px;">Este es un aviso automático de FootwearPoint.</p>
+                            <p class="mt-4 border-t border-slate-100 pt-3" style="color: #6b7280; font-size: 12px;">Este es un aviso automático de FootwearPoint.</p>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     @endif
 
-    {{-- Lista de correos --}}
-    @foreach ($this->correos as $grupo => $correos)
-        <x-panel.seccion :titulo="$grupo" class="mb-6">
-            <div class="fp-tabla overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-fp-page text-left text-[11px] uppercase tracking-wide text-slate-600">
-                        <tr>
-                            <th class="px-4 py-3 font-medium">Correo</th>
-                            <th class="px-4 py-3 font-medium">Cuándo se envía</th>
-                            <th class="px-4 py-3 font-medium">Asunto</th>
-                            <th class="px-4 py-3 font-medium">Texto</th>
-                            <th class="px-4 py-3 font-medium"><span class="sr-only">Acciones</span></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach ($correos as $claveCorreo => $correo)
-                            <tr wire:key="correo-{{ $claveCorreo }}" data-correo="{{ $claveCorreo }}">
-                                <td class="px-4 py-3 font-medium text-slate-800">{{ $correo['nombre'] }}</td>
-                                <td class="px-4 py-3 text-slate-600">{{ $correo['cuando'] }}</td>
-                                <td class="px-4 py-3 text-slate-600">{{ $correo['actual']['asunto'] }}</td>
-                                <td class="px-4 py-3">
-                                    <x-panel.insignia :variante="$correo['actual']['editado'] ? 'info' : 'neutral'" punto>
-                                        {{ $correo['actual']['editado'] ? 'Editado' : 'Original' }}
+    {{-- Lista de correos agrupada por categoría --}}
+    <div class="space-y-6">
+        @foreach ($this->correos as $grupo => $correos)
+            @php($personalizados = collect($correos)->filter(fn ($c) => $c['actual']['editado'])->count())
+            <x-panel.seccion :titulo="$grupo">
+                <x-slot:acciones>
+                    <div class="flex items-center gap-2 text-xs">
+                        @if ($personalizados > 0)
+                            <x-panel.insignia variante="info" punto>
+                                {{ $personalizados }} {{ $personalizados === 1 ? 'personalizado' : 'personalizados' }}
+                            </x-panel.insignia>
+                        @endif
+                        <span class="text-fp-text-muted">{{ count($correos) }} {{ count($correos) === 1 ? 'correo' : 'correos' }}</span>
+                    </div>
+                </x-slot:acciones>
+
+                <ul class="divide-y divide-slate-100" role="list">
+                    @foreach ($correos as $claveCorreo => $correo)
+                        @php($editando = $clave === $claveCorreo)
+                        @php($editado = (bool) $correo['actual']['editado'])
+                        <li wire:key="correo-{{ $claveCorreo }}" data-correo="{{ $claveCorreo }}"
+                            @class([
+                                'flex flex-col gap-3 px-4 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5',
+                                'bg-fp-primary/5 ring-1 ring-inset ring-fp-primary/20' => $editando,
+                                'hover:bg-fp-page/70' => ! $editando,
+                            ])>
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="text-sm font-semibold text-fp-sidebar">{{ $correo['nombre'] }}</h4>
+                                    <x-panel.insignia :variante="$editado ? 'info' : 'neutral'" punto>
+                                        {{ $editado ? 'Personalizado' : 'Texto original' }}
                                     </x-panel.insignia>
-                                </td>
-                                <td class="whitespace-nowrap px-4 py-3">
-                                    <button type="button" wire:click="editar('{{ $claveCorreo }}')" class="fp-accion fp-accion-primaria">Editar</button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-panel.seccion>
-    @endforeach
+                                    @if ($editando)
+                                        <x-panel.insignia variante="exito" viva>Editando</x-panel.insignia>
+                                    @endif
+                                </div>
+                                <p class="text-sm text-slate-600">{{ $correo['cuando'] }}</p>
+                                <p class="truncate text-xs text-fp-text-muted">
+                                    <span class="font-medium text-slate-500">Asunto:</span> {{ $correo['actual']['asunto'] }}
+                                </p>
+                            </div>
+
+                            <div class="flex shrink-0 items-center justify-end">
+                                <button type="button" wire:click="editar('{{ $claveCorreo }}')"
+                                    wire:loading.attr="disabled" wire:target="editar('{{ $claveCorreo }}')"
+                                    @class([
+                                        'fp-btn fp-btn-sm',
+                                        'fp-btn-contorno' => $editando,
+                                        'fp-btn-secundario' => ! $editando,
+                                    ])>
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.121 2.121 0 113 3L7.5 18.85 3 20l1.15-4.5L16.862 3.487z" />
+                                    </svg>
+                                    <span>{{ $editando ? 'Editando' : 'Editar' }}</span>
+                                </button>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-panel.seccion>
+        @endforeach
+    </div>
 </div>
