@@ -19,6 +19,9 @@ return [
         '1.3' => '5d8abcc0bf722e6b80cac0a0200fe854180b5ad48ec56f97fb6f834f51524e93',
         // TG-402 (A39)
         '1.4' => '3ec42dac0784d81439a07ab11b871a2b5721e3e39b21eac5900e87147228f0f5',
+        // Evaluación Sprint 5: IP en un solo lugar, fuera «conciliar los
+        // pagos», seguridad ampliada sin apoyarse en auditoría.
+        '1.5' => '0a8faf01793c6a34d3beb702c47e4dc05e898ac089688a5ac99f98f294ebf07a',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',
@@ -26,5 +29,8 @@ return [
         '1.3' => 'e80a3547c0ca1be9737a9eae628dc061831eb025cd2ef58b57a95254dc228f97',
         // TG-339 (K41)
         '1.4' => '3800f231d253f4724289e19d8ed3dfde949825242f775a1c7425a80f4bf35e14',
+        // Evaluación Sprint 5: se define «línea», punto nuevo de información
+        // de la distribuidora, y disponibilidad con límite de responsabilidad.
+        '1.5' => '53f16e92f903214cc4135656d4201fa3875a9d27bdb132d9323cae4ada88157d',
     ],
 ];

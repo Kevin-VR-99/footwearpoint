@@ -24,19 +24,27 @@ return [
     'documentos' => [
         'aviso_privacidad' => [
             'nombre' => 'Aviso de privacidad',
-            // TG-402 (A39): el mapa de Google solo con permiso, la cookie del
-            // consentimiento, y los comprobantes de transferencia ahora en R2
-            // (TG-411). Antes, TG-322 (K23): aviso alineado al sistema.
-            'version' => '1.4',
-            'fecha_actualizacion' => '21 de noviembre de 2026',
+            // Evaluacion Sprint 5: la direccion IP se trata en un solo lugar
+            // (antes se leia como contradiccion entre los puntos 2 y 4), fuera
+            // «conciliar los pagos», y seguridad concreta sin apoyarse en el
+            // modulo de auditoria. Antes, TG-402 (A39): el mapa de Google solo
+            // con permiso, la cookie del consentimiento y los comprobantes en
+            // R2 (TG-411).
+            'version' => '1.5',
+            'fecha_actualizacion' => '4 de diciembre de 2026',
             'ruta' => 'aviso-privacidad',
             'vista' => 'components/legales/aviso-privacidad.blade.php',
         ],
         'terminos_condiciones' => [
             'nombre' => 'Términos y condiciones',
-            // TG-339 (K41): vencimiento, gracia y cancelación de la mensualidad.
-            'version' => '1.4',
-            'fecha_actualizacion' => '13 de noviembre de 2026',
+            // Evaluacion Sprint 5: se define que es una «linea» (la unidad que
+            // vende el plan), se agrega el punto de informacion de la
+            // distribuidora (titularidad, exportacion y baja), y se amplia
+            // disponibilidad con garantias, limite de responsabilidad, caso
+            // fortuito y soporte. Antes, TG-339 (K41): vencimiento, gracia y
+            // cancelacion de la mensualidad.
+            'version' => '1.5',
+            'fecha_actualizacion' => '4 de diciembre de 2026',
             'ruta' => 'terminos',
             'vista' => 'components/legales/terminos.blade.php',
         ],

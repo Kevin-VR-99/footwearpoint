@@ -20,21 +20,36 @@
       verificado en diputados.gob.mx el 12/11/2026.
     - Los ids de las secciones llevan el prefijo «terminos-» porque la
       pantalla de aceptar muestra este parcial junto al del aviso.
+
+    v1.5 (evaluación Sprint 5): el destinatario principal es el dueño de la
+    distribuidora que contrata el servicio. Cambios:
+    - Se define qué es una «línea», que es la unidad que vende el plan y antes
+      no estaba definida en ninguna parte del documento.
+    - Punto 8 nuevo: titularidad de los datos de la distribuidora, exportación
+      y qué ocurre con la información al terminar el servicio.
+    - Punto 10: garantías, límite de responsabilidad, caso fortuito y soporte.
+      Antes eran cuatro líneas sin límite ni alcance.
+    - Se enumeran las causas de suspensión distintas de la falta de pago, que
+      antes quedaban abiertas.
+    - El límite de responsabilidad se acota a la distribuidora: no puede
+      oponerse a quien tenga carácter de consumidor (LFPC).
+    - Registro: se cambió el tuteo por «usted».
 --}}
 @php
     $correo = config('legal.correo_contacto');
     $jurisdiccion = config('legal.jurisdiccion');
 
     $secciones = [
-        'terminos-que-es'      => 'Qué es FootwearPoint y quién es quién',
-        'terminos-cuentas'     => 'Quién puede usar la plataforma',
-        'terminos-mensualidad' => 'Planes y mensualidad de las distribuidoras',
-        'terminos-vencimiento' => 'Vencimiento, gracia y cancelación de la mensualidad',
+        'terminos-que-es'      => 'Objeto y partes',
+        'terminos-cuentas'     => 'Cuentas y uso permitido',
+        'terminos-mensualidad' => 'Planes y mensualidad',
+        'terminos-vencimiento' => 'Vencimiento, gracia, suspensión y cancelación',
         'terminos-pagos'       => 'Pagos de los pedidos',
         'terminos-pedidos'     => 'Pedidos, anticipos y entregas',
         'terminos-vales'       => 'Vales y notas de cambio',
-        'terminos-contenido'   => 'Software, contenido y fotos',
-        'terminos-responsabilidad' => 'Disponibilidad y responsabilidad',
+        'terminos-datos'       => 'Información de la distribuidora',
+        'terminos-contenido'   => 'Software, contenido y fotografías',
+        'terminos-responsabilidad' => 'Disponibilidad, garantías y responsabilidad',
         'terminos-cambios'     => 'Cambios a estos términos',
         'terminos-ley'         => 'Ley aplicable y jurisdicción',
         'terminos-contacto'    => 'Contacto',
@@ -44,8 +59,9 @@
 @endphp
 <div class="fp-legal space-y-4 text-slate-700 leading-relaxed">
     <p>
-        Estos términos regulan el uso de <strong>FootwearPoint</strong>: el sitio web, el panel, la app móvil
-        y las tiendas públicas. Al crear una cuenta o usar la plataforma aceptas estos términos y el
+        Estos términos regulan el acceso y uso de <strong>FootwearPoint</strong>: el sitio web, el panel de
+        administración, la aplicación móvil y las tiendas públicas. La creación de una cuenta o el uso de la
+        plataforma implica su aceptación, junto con la del
         <a href="{{ route('aviso-privacidad') }}" class="fp-enlace">aviso de privacidad</a>.
     </p>
 
@@ -62,28 +78,39 @@
 
     <h2 id="terminos-que-es" class="fp-legal-titulo">{{ $titulo('terminos-que-es') }}</h2>
     <p>
-        FootwearPoint es una plataforma tecnológica para distribuidoras de calzado por catálogo. Les ayuda a
-        llevar su catálogo, sus pedidos a fábrica, los anticipos y saldos, los vales, los cambios y la
-        recolección en sucursal. <strong>FootwearPoint no es el vendedor final del calzado</strong>: no compra,
-        no vende, no entrega y no cobra el calzado.
+        FootwearPoint es una plataforma de software como servicio para distribuidoras de calzado por catálogo.
+        Permite administrar el catálogo, los pedidos a fábrica, los anticipos y saldos, los vales, los cambios y
+        la recolección en sucursal. <strong>FootwearPoint no interviene en la compraventa del calzado</strong>:
+        no compra, no vende, no entrega y no cobra el producto.
     </p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>La plataforma (FootwearPoint)</strong> da el software como servicio: el panel web, la app y las tiendas públicas.</li>
-        <li><strong>La distribuidora</strong> contrata la plataforma y paga una mensualidad. Es quien vende el calzado, fija precios, anticipos y plazos, cobra, entrega y atiende cambios.</li>
-        <li><strong>El cliente mayorista</strong> compra calzado a una distribuidora para revenderlo.</li>
-        <li><strong>El cliente directo</strong> compra calzado a una distribuidora para sí mismo.</li>
+        <li><strong>FootwearPoint</strong> presta el servicio de software: panel web, aplicación móvil y tiendas públicas.</li>
+        <li><strong>La distribuidora</strong> contrata el servicio y paga una mensualidad. Vende el calzado, fija precios, anticipos y plazos, cobra, entrega y atiende cambios y garantías.</li>
+        <li><strong>El cliente mayorista</strong> adquiere calzado de una distribuidora para su reventa.</li>
+        <li><strong>El cliente directo</strong> adquiere calzado de una distribuidora para consumo propio.</li>
     </ul>
-    <p>La compraventa del calzado es entre la distribuidora y su cliente mayorista o directo.</p>
+    <p>
+        La compraventa del calzado se celebra entre la distribuidora y su cliente. FootwearPoint no es parte de
+        esa relación ni responde por su cumplimiento.
+    </p>
+    <p class="rounded-lg border border-slate-200 bg-white p-3">
+        <strong>Línea.</strong> Para efectos de estos términos, una <strong>línea</strong> es el catálogo de una
+        marca o fabricante de calzado (por ejemplo Impuls, Cklass o Andrea) que la distribuidora habilita para
+        vender a través de la plataforma. Las líneas son comunes a todo el sistema y las da de alta la
+        administración de FootwearPoint; cada distribuidora elige cuáles opera. El número de líneas incluidas es
+        la unidad que determina el plan contratado, conforme al punto 3.
+    </p>
 
     <h2 id="terminos-cuentas" class="fp-legal-titulo">{{ $titulo('terminos-cuentas') }}</h2>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Debes ser mayor de edad</strong> (18 años o más) y tener capacidad legal para aceptar estos términos. Si registras una distribuidora, declaras que puedes actuar en su nombre.</li>
-        <li>Debes dar datos verdaderos y mantener tu contraseña en secreto. Eres responsable de lo que se haga con tu cuenta.</li>
-        <li>No debes usar la plataforma para fines ilícitos, suplantar a otra persona, intentar ver datos de otra distribuidora ni afectar su funcionamiento. El mal uso puede llevar a que tu cuenta se desactive.</li>
+        <li>El titular de la cuenta debe ser <strong>mayor de edad (18 años o más)</strong> y tener capacidad legal. Quien registra una distribuidora manifiesta contar con facultades para obligarla.</li>
+        <li>Los datos proporcionados deben ser veraces y mantenerse actualizados. Las credenciales son personales e intransferibles, y el titular responde de las operaciones realizadas con su cuenta.</li>
+        <li>El administrador de la distribuidora es responsable de las cuentas de su personal, de los permisos que les asigna y de darlas de baja cuando corresponda.</li>
+        <li>Queda prohibido emplear la plataforma con fines ilícitos, suplantar identidades, intentar acceder a información de otra distribuidora, vulnerar sus medidas de seguridad, extraer datos de forma masiva o afectar su funcionamiento.</li>
     </ul>
 
     <h2 id="terminos-mensualidad" class="fp-legal-titulo">{{ $titulo('terminos-mensualidad') }}</h2>
-    <p>Las distribuidoras pagan una mensualidad en pesos mexicanos (MXN) según el plan que eligen:</p>
+    <p>La mensualidad se cubre en pesos mexicanos (MXN) conforme al plan contratado:</p>
     <div class="overflow-x-auto">
         <table class="min-w-full text-left text-sm">
             <caption class="sr-only">Planes de la mensualidad</caption>
@@ -102,121 +129,200 @@
         </table>
     </div>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Cada línea adicional a las incluidas cuesta <strong>$150 MXN</strong> al mes. Se cobra en el momento en que se agrega.</li>
-        <li><strong>El primer mes se paga antes de usar el panel.</strong> Mientras no se pague, el administrador solo puede entrar a la pantalla de pago.</li>
-        <li>Cada pago cubre un mes. <strong>No hay cobros automáticos</strong>: para seguir el mes siguiente, el administrador vuelve a pagar desde el panel, con Mercado Pago.</li>
-        <li>Los cambios de precio se avisarán por la plataforma o por correo antes de aplicarse, y aplican desde el siguiente mes.</li>
-        <li><strong>Facturación:</strong> hoy FootwearPoint no emite factura electrónica (CFDI) por la mensualidad ni cobra IVA sobre ella. Si eso cambia, se avisará con una nueva versión de estos términos antes de aplicarse.</li>
+        <li>Cada línea adicional a las incluidas en el plan tiene un costo de <strong>$150 MXN</strong> mensuales y se cobra al momento de habilitarla.</li>
+        <li><strong>El primer mes se paga antes de acceder al panel.</strong> Mientras no se registre el pago, el administrador solo puede ingresar a la pantalla de pago.</li>
+        <li>Cada pago cubre un mes. <strong>No existen cargos recurrentes automáticos</strong>: la renovación la realiza el administrador desde el panel, a través de Mercado Pago.</li>
+        <li>Las modificaciones de precio se comunicarán por la plataforma o por correo electrónico antes de su entrada en vigor y surtirán efectos a partir de la mensualidad siguiente. La distribuidora que no esté de acuerdo puede no renovar, conforme al punto 4.</li>
+        <li>La mensualidad corresponde al acceso al servicio durante el periodo contratado y <strong>no es reembolsable ni prorrateable</strong>, incluso si la distribuidora deja de utilizar la plataforma antes del vencimiento. Lo anterior no aplica a los cobros efectuados por error, que se devuelven en su totalidad.</li>
+        <li><strong>Facturación:</strong> FootwearPoint no emite comprobante fiscal digital (CFDI) por la mensualidad ni traslada IVA sobre ella. Cualquier cambio se comunicará mediante una nueva versión de estos términos antes de aplicarse.</li>
     </ul>
 
     <h2 id="terminos-vencimiento" class="fp-legal-titulo">{{ $titulo('terminos-vencimiento') }}</h2>
     <p>
-        La mensualidad está pagada hasta el <strong>día de vencimiento</strong> que ves en el panel, que es el
-        último día pagado. Los días se cuentan en fechas de calendario, con la hora de la Ciudad de México.
+        La mensualidad se encuentra cubierta hasta el <strong>día de vencimiento</strong> indicado en el panel,
+        que corresponde al último día pagado. Los plazos se computan en días naturales, con horario de la Ciudad
+        de México.
     </p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Avisos antes de vencer:</strong> FootwearPoint avisa por correo al administrador de la distribuidora 3 días y 1 día antes del vencimiento, y el mismo día del vencimiento por correo y en el panel. Ese día la distribuidora sigue activa.</li>
-        <li><strong>Periodo de gracia:</strong> durante los <strong>5 días</strong> siguientes al vencimiento, la mensualidad queda vencida, pero la distribuidora <strong>sigue operando con normalidad</strong>. Cada uno de esos días recibe un aviso en el panel y por correo.</li>
-        <li><strong>Suspensión por falta de pago:</strong> a partir del <strong>sexto día</strong> sin pago, FootwearPoint <strong>podrá suspender</strong> a la distribuidora. Si la suspende, se le avisa por correo y su personal solo puede entrar a la pantalla de pago del panel hasta que se pague.</li>
-        <li><strong>Al pagar dentro de la gracia</strong> (o antes de vencer), el nuevo vencimiento es el anterior más un mes, así que no se pierden días.</li>
-        <li><strong>Al pagar después del quinto día de gracia</strong>, o ya suspendida por falta de pago, el nuevo vencimiento es la fecha en que se aplica el pago más un mes.</li>
-        <li>Si el mes siguiente es más corto, el vencimiento queda en su último día (por ejemplo, del 31 de enero pasa al 28 de febrero, o al 29 si el año es bisiesto).</li>
-        <li>Si la distribuidora estaba suspendida por falta de pago, <strong>al aplicarse el pago se reactiva</strong>.</li>
-        <li>Una suspensión que decide FootwearPoint por otro motivo (no por falta de pago) <strong>no se levanta con un pago</strong>.</li>
-        <li>La mensualidad se paga en el <strong>panel web</strong>. La app móvil no cobra la mensualidad.</li>
+        <li><strong>Avisos previos:</strong> se notifica por correo al administrador tres días y un día antes del vencimiento, y el mismo día del vencimiento por correo y en el panel. Ese día la distribuidora conserva su operación normal.</li>
+        <li><strong>Periodo de gracia:</strong> durante los <strong>5 días</strong> siguientes al vencimiento la mensualidad se considera vencida, pero <strong>la operación continúa con normalidad</strong>. Cada uno de esos días se emite un aviso en el panel y por correo.</li>
+        <li><strong>Suspensión por falta de pago:</strong> a partir del <strong>sexto día</strong> sin pago, FootwearPoint <strong>podrá suspender</strong> el acceso. De hacerlo, lo notificará por correo y el personal de la distribuidora solo podrá ingresar a la pantalla de pago.</li>
+        <li><strong>Pago dentro del periodo de gracia</strong> o antes del vencimiento: el nuevo vencimiento es el anterior más un mes, sin pérdida de días.</li>
+        <li><strong>Pago posterior al quinto día de gracia</strong>, o encontrándose suspendida por falta de pago: el nuevo vencimiento es la fecha de aplicación del pago más un mes.</li>
+        <li>Cuando el mes siguiente tenga menos días, el vencimiento se fija en su último día natural: del 31 de enero pasa al 28 de febrero, o al 29 si el año es bisiesto.</li>
+        <li>La aplicación del pago <strong>reactiva automáticamente</strong> a la distribuidora suspendida por falta de pago.</li>
+        <li>La mensualidad se paga exclusivamente en el <strong>panel web</strong>. La aplicación móvil no procesa este cobro.</li>
     </ul>
-    <p><strong>Cancelación:</strong></p>
+    <p><strong>Suspensión por causas distintas de la falta de pago.</strong> FootwearPoint podrá suspender o restringir el acceso, con aviso previo salvo que la urgencia no lo permita, cuando:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Para no renovar</strong> basta con no pagar el mes siguiente. No se hace ningún cargo adicional: la mensualidad vence y sigue lo que se describe arriba.</li>
-        <li>Para cancelar el servicio y dar de baja tu distribuidora, escríbenos al correo de contacto. Hoy no hay un botón para cancelar desde el panel.</li>
+        <li>exista un uso que vulnere el punto 2 de estos términos;</li>
+        <li>se detecte un riesgo para la seguridad, la integridad o la disponibilidad de la plataforma o de los datos de terceros;</li>
+        <li>lo ordene una autoridad competente o lo imponga una disposición legal, o</li>
+        <li>se detecte un uso que, por su volumen o naturaleza, degrade el servicio para las demás distribuidoras.</li>
+    </ul>
+    <p>
+        Estas suspensiones <strong>no se levantan mediante el pago</strong> de la mensualidad y se resuelven una
+        vez atendida la causa que las originó. FootwearPoint informará el motivo y lo que se requiere para
+        restablecer el servicio.
+    </p>
+    <p><strong>Cancelación por la distribuidora.</strong></p>
+    <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Para no renovar</strong> basta con no cubrir la mensualidad siguiente. No se genera cargo adicional alguno: la mensualidad vence y se aplica lo previsto en este punto.</li>
+        <li>Para dar de baja la distribuidora debe enviarse la solicitud al correo de contacto. Actualmente la baja no puede realizarse desde el panel.</li>
+        <li>Antes de cancelar conviene exportar la información conforme al punto 8.</li>
     </ul>
 
     <h2 id="terminos-pagos" class="fp-legal-titulo">{{ $titulo('terminos-pagos') }}</h2>
-    <p>Cada distribuidora decide qué formas de pago acepta. En la plataforma pueden ser:</p>
+    <p>Cada distribuidora determina las formas de pago que acepta. En la plataforma pueden ser:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Mercado Pago:</strong> el pago se hace en Mercado Pago, en la cuenta de la distribuidora y conforme a los términos de Mercado Pago. FootwearPoint no ve ni guarda datos de tarjetas.</li>
-        <li><strong>Transferencia:</strong> el dinero va de tu banco a la cuenta de la distribuidora, cuya CLABE ves en el pedido. Puedes subir tu comprobante. El pago cuenta cuando la distribuidora lo confirma.</li>
-        <li><strong>En la sucursal:</strong> pagas directamente a la distribuidora y ella lo registra.</li>
+        <li><strong>Mercado Pago:</strong> la operación se realiza en Mercado Pago, con abono a la cuenta de la distribuidora y conforme a los términos de ese proveedor. FootwearPoint no accede ni almacena datos de tarjetas.</li>
+        <li><strong>Transferencia:</strong> el importe se transfiere del banco del pagador a la cuenta de la distribuidora, cuya CLABE se muestra en el pedido. El comprobante puede cargarse en la plataforma. <strong>El pago surte efectos cuando la distribuidora lo confirma</strong>; la carga del comprobante no acredita por sí sola el pago.</li>
+        <li><strong>En sucursal:</strong> el pago se entrega directamente a la distribuidora, que lo registra en la plataforma.</li>
     </ul>
     <p>
-        En todos los casos <strong>FootwearPoint no recibe ni guarda el dinero</strong> de los pedidos. Las
-        aclaraciones sobre un pago, un pedido, un cambio o una devolución se atienden con la distribuidora.
+        En todos los casos <strong>FootwearPoint no recibe, custodia ni administra el importe</strong> de los
+        pedidos, y no actúa como agente de cobro. Las aclaraciones sobre un pago, un pedido, un cambio o una
+        devolución se atienden con la distribuidora correspondiente.
     </p>
 
     <h2 id="terminos-pedidos" class="fp-legal-titulo">{{ $titulo('terminos-pedidos') }}</h2>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Los precios, el anticipo mínimo y los plazos los define cada distribuidora.</li>
-        <li>Muchos productos se piden a fábrica. Un pedido depende de que la fábrica tenga el producto y puede surtirse solo en parte.</li>
-        <li>El anticipo aparta tu pedido y cuenta como parte del pago; el resto se paga como lo indique la distribuidora.</li>
-        <li>Los pedidos se entregan en la sucursal de la distribuidora. Cuando el tuyo está listo, ves en el pedido hasta qué día puedes recogerlo. Si pasa esa fecha sin recogerlo, el pedido se marca como no recogido y la distribuidora te dirá qué sigue.</li>
-        <li>La calidad, la garantía y la entrega del calzado corresponden a la distribuidora y, en su caso, a la fábrica.</li>
+        <li>Los precios, el anticipo mínimo y los plazos los determina cada distribuidora.</li>
+        <li>Buena parte de los productos se solicita a fábrica. El surtido depende de la disponibilidad del fabricante y puede ser parcial.</li>
+        <li>El anticipo reserva el pedido y se aplica a su importe total; el remanente se cubre conforme lo indique la distribuidora.</li>
+        <li>La entrega se realiza en la sucursal de la distribuidora. Una vez listo el pedido, se indica la fecha límite de recolección. Transcurrida esa fecha sin recogerlo, el pedido se marca como no recogido y la distribuidora comunica el procedimiento aplicable.</li>
+        <li>La calidad, la garantía, la entrega y el cumplimiento del pedido corresponden a la distribuidora y, en su caso, al fabricante.</li>
     </ul>
 
     <h2 id="terminos-vales" class="fp-legal-titulo">{{ $titulo('terminos-vales') }}</h2>
     <p>
-        Un vale es un saldo a tu favor con una distribuidora. Puedes pedir un cambio dentro del plazo que marca
-        tu distribuidora; cuando procede, se entrega como vale.
+        Un vale es un saldo a favor del cliente frente a una distribuidora determinada. El cambio puede
+        solicitarse dentro del plazo que fije la distribuidora y, cuando procede, se entrega como vale.
     </p>
-    <p>Cuando devuelves producto de un pedido ya entregado, la distribuidora te da una <strong>nota de cambio</strong>:</p>
+    <p>La devolución de producto de un pedido ya entregado da lugar a una <strong>nota de cambio</strong>, sujeta a lo siguiente:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Su importe es <strong>lo que realmente pagaste</strong> por lo que devuelves.</li>
-        <li>Puedes devolver solo una parte del pedido: algunos productos o algunas piezas.</li>
-        <li><strong>Su vigencia la define tu distribuidora</strong>; la fecha de vencimiento aparece en cada nota.</li>
-        <li>Solo se usa con <strong>la distribuidora que la emitió</strong>, en un pedido tuyo, <strong>completa y en un solo pedido</strong>.</li>
-        <li>Si el pedido cuesta menos que la nota, la nota se usa completa y la diferencia queda en un <strong>vale nuevo</strong> a tu favor, que vence <strong>{{ \App\Models\Vale::DIAS_VIGENCIA_TIPIFICADO }} días</strong> después de generarse.</li>
-        <li><strong>No se usa en Venta local</strong> (las ventas que se registran en la sucursal).</li>
+        <li>Su importe corresponde a <strong>lo efectivamente pagado</strong> por el producto devuelto.</li>
+        <li>La devolución puede ser parcial, por productos o por piezas.</li>
+        <li><strong>La vigencia la determina la distribuidora</strong> y se indica en cada nota.</li>
+        <li>Solo puede aplicarse con <strong>la distribuidora que la emitió</strong>, en un pedido del mismo titular, <strong>de forma íntegra y en una sola operación</strong>.</li>
+        <li>Si el pedido es de menor importe que la nota, esta se aplica en su totalidad y la diferencia se emite como <strong>vale nuevo</strong>, con vigencia de <strong>{{ \App\Models\Vale::DIAS_VIGENCIA_TIPIFICADO }} días</strong> contados desde su generación.</li>
+        <li><strong>No es aplicable en venta local</strong>, es decir, en las ventas registradas directamente en sucursal.</li>
+        <li>Los vales <strong>no son canjeables por efectivo</strong> ni transferibles a otra persona o distribuidora.</li>
+    </ul>
+
+    <h2 id="terminos-datos" class="fp-legal-titulo">{{ $titulo('terminos-datos') }}</h2>
+    <p>
+        <strong>La información de la distribuidora le pertenece.</strong> Su catálogo, sus clientes, sus pedidos,
+        sus pagos y sus registros de operación son suyos. FootwearPoint los trata únicamente para prestar el
+        servicio, conforme al
+        <a href="{{ route('aviso-privacidad') }}" class="fp-enlace">aviso de privacidad</a>, y no los utiliza con
+        fines propios distintos de la operación de la plataforma ni los comparte con otras distribuidoras.
+    </p>
+    <ul class="list-disc pl-5 space-y-1">
+        <li><strong>Exportación.</strong> Mientras la cuenta esté activa, la distribuidora puede generar desde el panel exportaciones de sus pedidos y de sus reportes en formato de hoja de cálculo o PDF. Los archivos generados tienen una vigencia de descarga limitada, que se indica en el propio panel.</li>
+        <li><strong>Conservación tras la baja.</strong> Solicitada la baja, la información se conserva durante <strong>30 días naturales</strong>, plazo durante el cual puede requerirse una copia por el correo de contacto. Transcurrido ese plazo, la información se elimina de los sistemas en operación, salvo la que deba conservarse por disposición legal.</li>
+        <li><strong>Respaldos.</strong> Las copias de respaldo tienen una conservación de 30 días y se eliminan de forma automática. Una baja puede verse reflejada en los respaldos hasta el término de ese plazo.</li>
+        <li><strong>Responsabilidad sobre lo capturado.</strong> La distribuidora responde de la licitud y veracidad de los datos que captura y de contar con el consentimiento de sus titulares cuando la ley lo exija.</li>
     </ul>
 
     <h2 id="terminos-contenido" class="fp-legal-titulo">{{ $titulo('terminos-contenido') }}</h2>
     <p>
-        El software, el diseño, la marca, la documentación y el contenido original de FootwearPoint son
-        propiedad de sus autores; <strong>todos los derechos reservados</strong>. FootwearPoint no es software
-        de código abierto.
+        El software, el diseño, la marca, la documentación y el contenido original de FootwearPoint son propiedad
+        de sus autores, con <strong>todos los derechos reservados</strong>. No se trata de software de código
+        abierto.
     </p>
     <p>
-        Mientras tu cuenta esté activa, tienes una licencia de uso <strong>limitada, no exclusiva,
-        intransferible y revocable</strong> para usar FootwearPoint como servicio. Esa licencia no te da
-        ninguna titularidad sobre el software. Sin autorización previa y por escrito de sus autores, no se
-        permite copiar ni publicar el código, modificarlo ni crear obras derivadas, hacer ingeniería inversa,
-        descompilarlo, distribuirlo, sublicenciarlo, venderlo, rentarlo ni retirar los avisos de autoría.
+        Durante la vigencia de la cuenta se otorga una licencia de uso <strong>limitada, no exclusiva,
+        intransferible y revocable</strong> para utilizar la plataforma como servicio. Esa licencia no transmite
+        titularidad alguna sobre el software. Sin autorización previa y por escrito queda prohibido copiar,
+        publicar o modificar el código, crear obras derivadas, realizar ingeniería inversa, descompilarlo,
+        distribuirlo, sublicenciarlo, comercializarlo, arrendarlo o suprimir los avisos de autoría.
     </p>
     <p>
-        <strong>Fotos y demás contenido que subes:</strong> quien sube fotos, logotipos, catálogos o
-        descripciones declara que tiene derecho a usarlos y que no infringen derechos de otras personas.
-        Conserva sus derechos sobre ellos y autoriza a FootwearPoint a mostrarlos en el panel, la app y la
-        tienda pública solo para prestar el servicio.
+        <strong>Contenido cargado por el usuario.</strong> Quien carga fotografías, logotipos, catálogos o
+        descripciones manifiesta contar con los derechos necesarios y que su uso no infringe derechos de
+        terceros, y mantiene en paz y a salvo a FootwearPoint frente a reclamaciones derivadas de ese contenido.
+        Conserva la titularidad sobre él y otorga a FootwearPoint una licencia para mostrarlo en el panel, la
+        aplicación y la tienda pública, con el único fin de prestar el servicio. FootwearPoint podrá retirar
+        contenido manifiestamente ilícito o que motive una reclamación fundada de un tercero, informando a la
+        distribuidora.
     </p>
 
     <h2 id="terminos-responsabilidad" class="fp-legal-titulo">{{ $titulo('terminos-responsabilidad') }}</h2>
     <p>
-        Procuramos que la plataforma esté disponible y funcione bien, pero puede haber interrupciones por
-        mantenimiento o por fallas de terceros (hospedaje, red, Mercado Pago). FootwearPoint no responde por
-        el calzado ni por los acuerdos entre la distribuidora y sus clientes.
+        <strong>Disponibilidad.</strong> FootwearPoint realiza esfuerzos razonables para mantener la plataforma
+        operativa, sin que ello constituya un compromiso de disponibilidad ininterrumpida. El servicio puede
+        presentar interrupciones por mantenimiento, por actualizaciones o por causas atribuibles a terceros
+        proveedores, entre ellos el hospedaje, el almacenamiento, el correo, las notificaciones y los
+        procesadores de pago. Los mantenimientos programados se comunicarán por la plataforma o por correo con la
+        anticipación que resulte posible.
+    </p>
+    <p>
+        <strong>Alcance del servicio.</strong> La plataforma se proporciona en el estado en que se encuentra. No
+        se garantiza que resulte apta para un fin distinto de los descritos en estos términos, ni que opere libre
+        de errores. La distribuidora es responsable de verificar la información que publica y la que registra en
+        sus operaciones.
+    </p>
+    <p>
+        <strong>Exclusiones.</strong> FootwearPoint no responde por el calzado ni por los acuerdos entre la
+        distribuidora y sus clientes; por la calidad, existencia o tiempos del fabricante; por los importes de
+        los pedidos, que no recibe ni custodia; por el uso que la distribuidora dé a las cuentas de su personal,
+        ni por las decisiones comerciales que adopte a partir de la información de la plataforma.
+    </p>
+    <p>
+        <strong>Límite de responsabilidad frente a la distribuidora.</strong> En la relación entre FootwearPoint y
+        la distribuidora, y hasta donde lo permita la legislación aplicable, la responsabilidad total de
+        FootwearPoint por cualquier reclamación relacionada con el servicio no excederá del importe de las
+        mensualidades efectivamente pagadas por esa distribuidora durante los <strong>tres meses</strong>
+        anteriores al hecho que la motive. No se responderá por daños indirectos, lucro cesante, pérdida de
+        oportunidades comerciales ni por la pérdida de información cuando la distribuidora no haya conservado sus
+        propias exportaciones conforme al punto 8.
+    </p>
+    <p>
+        Este límite <strong>no es oponible a quien tenga el carácter de consumidor</strong> en términos de la Ley
+        Federal de Protección al Consumidor, ni comprende el dolo o la culpa grave.
+    </p>
+    <p>
+        <strong>Caso fortuito y fuerza mayor.</strong> Ninguna de las partes será responsable por el
+        incumplimiento derivado de hechos ajenos a su control razonable, incluidos fallas generalizadas de
+        telecomunicaciones o de energía, interrupciones de proveedores de infraestructura, ataques informáticos,
+        actos de autoridad o desastres naturales, mientras subsista la causa.
+    </p>
+    <p>
+        <strong>Soporte.</strong> La atención se brinda por el correo de contacto del punto 13, en días hábiles.
+        No se ofrece un tiempo de respuesta comprometido ni atención telefónica permanente. Los reportes que
+        impidan operar la plataforma se atienden con prioridad.
     </p>
 
     <h2 id="terminos-cambios" class="fp-legal-titulo">{{ $titulo('terminos-cambios') }}</h2>
     <p>
-        Cuando cambien estos términos, la nueva versión se publicará en
-        <a href="{{ route('terminos') }}" class="fp-enlace break-all">{{ route('terminos') }}</a> con su número
-        y su fecha, y te pediremos aceptarla dentro de la plataforma. Las aceptaciones de versiones anteriores
-        se conservan con su número de versión.
+        Las modificaciones a estos términos se publicarán en
+        <a href="{{ route('terminos') }}" class="fp-enlace break-all">{{ route('terminos') }}</a> con número de
+        versión y fecha, y se solicitará su aceptación dentro de la plataforma. Quien no acepte la nueva versión
+        no podrá continuar utilizando el servicio y puede solicitar la baja conforme al punto 4. Las aceptaciones
+        de versiones anteriores se conservan con el número de versión correspondiente.
     </p>
 
     <h2 id="terminos-ley" class="fp-legal-titulo">{{ $titulo('terminos-ley') }}</h2>
     <p>
-        Estos términos se rigen por las leyes federales de los Estados Unidos Mexicanos. Para cualquier
-        controversia, las partes se someten a
+        Estos términos se rigen por las leyes federales de los Estados Unidos Mexicanos. Para la interpretación y
+        cumplimiento, las partes se someten a
         @if (filled($jurisdiccion))
             {{ $jurisdiccion }},
         @else
             los tribunales competentes que correspondan conforme a la ley,
         @endif
-        sin perjuicio de los derechos que la legislación de protección al consumidor otorgue a quien tenga
-        ese carácter.
+        renunciando a cualquier otro fuero que pudiera corresponderles, sin perjuicio de los derechos que la
+        legislación de protección al consumidor otorgue a quien tenga ese carácter y de su facultad de acudir
+        ante la Procuraduría Federal del Consumidor.
+    </p>
+    <p>
+        Si alguna disposición de estos términos se declara nula o inaplicable, las restantes conservarán plena
+        validez.
     </p>
 
     <h2 id="terminos-contacto" class="fp-legal-titulo">{{ $titulo('terminos-contacto') }}</h2>
-    <p>Dudas, aclaraciones o cancelaciones: <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>.</p>
+    <p>Dudas, aclaraciones, bajas y solicitudes: <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>.</p>
 
     <p class="text-xs text-slate-600">Términos y condiciones · Versión {{ \App\Support\DocumentosLegales::version('terminos_condiciones') }} · Última actualización: {{ \App\Support\DocumentosLegales::fecha('terminos_condiciones') }}</p>
 </div>

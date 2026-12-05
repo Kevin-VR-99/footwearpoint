@@ -215,14 +215,14 @@ class TransferenciaYOpenpayTest extends TestCase
     {
         $this->get(route('aviso-privacidad'))
             ->assertOk()
-            ->assertSee('la CLABE y el titular')
+            ->assertSee('banco, CLABE y titular de la cuenta')
             // TG-322: redacción del aviso 1.3.
             ->assertSee('FootwearPoint no lo recibe ni lo custodia');
 
         $this->get(route('terminos'))
             ->assertOk()
             // TG-321: redacción de los términos 1.3.
-            ->assertSee('FootwearPoint no recibe ni guarda el dinero');
+            ->assertSee('FootwearPoint no recibe, custodia ni administra el importe');
     }
 
     private function guardarCuenta(): void
