@@ -15,6 +15,24 @@
     - Los ids de las secciones llevan el prefijo «aviso-» porque la pantalla
       de aceptar muestra este parcial junto al de términos.
 
+    v1.6 (revisión de Ailton, 5-dic):
+    - Fuera el punto «Registro de actividad»: el punto 4 es ahora solo
+      «Conservación de los datos», con el registro de uso declarado como una
+      línea más de la lista de plazos. El dato sigue declarado porque el
+      sistema lo guarda de verdad (ActividadDiaria y MarcarActividad).
+    - Sin números de artículo en el texto visible. La ley se nombra (LFPDPPP)
+      y el contenido del artículo se explica, pero no se cita su número: así
+      no se discute el número en lugar del fondo. El mapa de artículos se
+      queda arriba, en este comentario, para poder responderlo si lo piden.
+      Las fechas del DOF SÍ se quedan a la vista: hay dos LFPDPPP (2010 y
+      2025) y son lo que prueba que se cita la vigente. Tampoco se dice «en
+      cumplimiento»: el documento no afirma cumplir la ley mientras no pase
+      revisión jurídica, y eso lo cuida AvisoPrivacidadTG322Test.
+    - Punto 10: el límite de intentos de sesión queda descrito completo
+      (cuántos, cuánto bloquea, qué pasa si se vuelve a fallar y el aviso por
+      correo), conforme a App\Services\Auth\LimiteIntentosLogin. Lo cuida
+      AvisoSeguridadTG274Test.
+
     v1.5 (evaluación Sprint 5):
     - La dirección IP se trata en un solo lugar, el punto 2, con la tabla de
       qué registro la guarda y cuál no. Antes se mencionaba suelta en el punto
@@ -34,7 +52,7 @@
         'aviso-responsable'   => 'Responsables del tratamiento',
         'aviso-datos'         => 'Datos personales que se tratan',
         'aviso-finalidades'   => 'Finalidades del tratamiento',
-        'aviso-actividad'     => 'Registro de actividad y conservación',
+        'aviso-conservacion'  => 'Conservación de los datos',
         'aviso-tienda'        => 'Tienda pública y mapa',
         'aviso-cookies'       => 'Cookies y datos en su dispositivo',
         'aviso-proveedores'   => 'Encargados y transferencias',
@@ -49,10 +67,10 @@
 @endphp
 <div class="fp-legal space-y-4 text-slate-700 leading-relaxed">
     <p>
-        Aviso de privacidad integral de <strong>FootwearPoint</strong>, emitido conforme a los artículos 15 y 16
-        de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), publicada
-        en el Diario Oficial de la Federación el 20 de marzo de 2025, con última reforma del 14 de noviembre de
-        2025.
+        Aviso de privacidad integral de <strong>FootwearPoint</strong>, emitido conforme a la
+        <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares</strong>
+        (LFPDPPP), publicada en el Diario Oficial de la Federación el 20 de marzo de 2025, con última reforma
+        del 14 de noviembre de 2025.
     </p>
 
     <nav aria-labelledby="aviso-indice-titulo" class="rounded-xl border border-slate-200 bg-white p-4">
@@ -122,7 +140,7 @@
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Sesión en el sitio web</td><td class="py-1.5 pr-4">Inicio y cierre de sesión, navegador</td><td class="py-1.5">Sí</td></tr>
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Aceptación de documentos legales</td><td class="py-1.5 pr-4">Versión aceptada y fecha</td><td class="py-1.5">Sí</td></tr>
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Acciones realizadas en el panel</td><td class="py-1.5 pr-4">Cuenta, acción y fecha</td><td class="py-1.5">Sí</td></tr>
-                <tr><td class="py-1.5 pr-4">Registro de actividad (punto 4)</td><td class="py-1.5 pr-4">Cuenta, día y canal de uso</td><td class="py-1.5"><strong>No</strong></td></tr>
+                <tr><td class="py-1.5 pr-4">Registro de uso (punto 4)</td><td class="py-1.5 pr-4">Cuenta, día y canal de uso</td><td class="py-1.5"><strong>No</strong></td></tr>
             </tbody>
         </table>
     </div>
@@ -154,21 +172,14 @@
         este aviso, previo consentimiento del titular.
     </p>
 
-    <h2 id="aviso-actividad" class="fp-legal-titulo">{{ $titulo('aviso-actividad') }}</h2>
-    <p>
-        Para medir el volumen de uso de la plataforma se conserva <strong>un registro por cuenta, por día y por
-        canal</strong> (panel web o aplicación móvil). Este registro contiene únicamente esos tres datos:
-        <strong>no incluye dirección IP ni las operaciones realizadas</strong>, conforme a la tabla del punto 2.
-    </p>
+    <h2 id="aviso-conservacion" class="fp-legal-titulo">{{ $titulo('aviso-conservacion') }}</h2>
+    <p>Cada dato se conserva únicamente el tiempo necesario para la finalidad que lo justifica:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li>El registro por cuenta se conserva <strong>90 días</strong> y posteriormente se elimina.</li>
-        <li>Antes de su eliminación se calculan <strong>totales mensuales agregados</strong> de uso, que se conservan <strong>24 meses</strong>. Los totales no permiten identificar a una persona.</li>
+        <li><strong>Datos de la cuenta y de la operación:</strong> mientras la cuenta esté activa. Solicitada la baja de una distribuidora se conservan <strong>30 días naturales</strong>, plazo en el que puede pedirse una copia por el correo de contacto, y después se eliminan de los sistemas en operación, salvo lo que deba conservarse por disposición legal.</li>
+        <li><strong>Registro de uso:</strong> para medir el volumen de operación de la plataforma se conserva <strong>un registro por cuenta, por día y por canal</strong> (panel web o aplicación móvil). Contiene únicamente esos tres datos: <strong>no incluye dirección IP ni las operaciones realizadas</strong>, conforme a la tabla del punto 2. Cada registro se conserva <strong>90 días</strong> y posteriormente se elimina.</li>
+        <li><strong>Totales de uso:</strong> antes de eliminar el registro anterior se calculan <strong>totales mensuales agregados</strong>, que se conservan <strong>24 meses</strong>. Los totales no permiten identificar a una persona.</li>
+        <li><strong>Copias de respaldo:</strong> se conservan <strong>30 días</strong> y se eliminan de forma automática.</li>
     </ul>
-    <p>
-        Los demás datos se conservan mientras la cuenta esté activa y, después, durante los plazos que exijan las
-        disposiciones aplicables. Las copias de respaldo se conservan <strong>30 días</strong> y se eliminan de
-        forma automática.
-    </p>
 
     <h2 id="aviso-tienda" class="fp-legal-titulo">{{ $titulo('aviso-tienda') }}</h2>
     <p>
@@ -220,7 +231,7 @@
         Para el cobro, el monto y la referencia de la operación se comunican a <strong>Mercado Pago</strong>, que
         trata los datos capturados en su sitio conforme a su propio aviso de privacidad. Esa comunicación, y la
         que se realiza con la distribuidora con la que se opera, resultan necesarias para el cumplimiento de la
-        relación jurídica y no requieren consentimiento (artículo 36, fracciones IV y VII, de la LFPDPPP).
+        relación jurídica con el titular y, conforme a la LFPDPPP, no requieren su consentimiento.
         También se comunicarán datos cuando lo exija una disposición legal o una autoridad competente. No se
         realizan otras transferencias que requieran consentimiento.
     </p>
@@ -234,7 +245,7 @@
     </p>
     <p>
         Para los demás supuestos, la solicitud se envía a <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>@if (filled($arco)), dirigida a {{ $arco }}@endif,
-        y debe contener lo previsto en el artículo 28 de la LFPDPPP:
+        y debe contener, conforme a la LFPDPPP:
     </p>
     <ol class="list-[lower-alpha] pl-5 space-y-1">
         <li>nombre del titular y medio para comunicarle la respuesta;</li>
@@ -266,15 +277,35 @@
     <h2 id="aviso-seguridad" class="fp-legal-titulo">{{ $titulo('aviso-seguridad') }}</h2>
     <p>
         FootwearPoint aplica medidas de seguridad administrativas, técnicas y físicas para proteger los datos
-        personales contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizados, en
-        términos de los artículos 19 y 20 de la LFPDPPP. Las principales son las siguientes.
+        personales contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizados,
+        conforme a la LFPDPPP. Las principales son las siguientes.
     </p>
 
     <p><strong>Acceso a las cuentas</strong></p>
     <ul class="list-disc pl-5 space-y-1">
         <li>Las contraseñas se almacenan con un algoritmo de cifrado unidireccional. No se conservan en texto claro ni pueden descifrarse: cuando el titular las olvida, se restablecen, no se consultan.</li>
         <li>Se exige una longitud mínima de ocho caracteres con letras y números, y se rechazan las contraseñas de uso común y las secuencias previsibles.</li>
-        <li>Los intentos fallidos de inicio de sesión están limitados por cuenta y por origen. El bloqueo se verifica antes de comprobar la contraseña.</li>
+        <li>
+            <strong>Límite de intentos.</strong> Se permiten <strong>cinco</strong> intentos fallidos de inicio de
+            sesión por cuenta y origen de conexión. Al quinto, el acceso a esa cuenta desde ese origen queda
+            bloqueado <strong>cinco minutos</strong>, igual en el panel web que en la aplicación móvil. El bloqueo
+            se verifica antes de comprobar la contraseña, de modo que durante la espera no se entra ni con la
+            contraseña correcta.
+        </li>
+        <li>
+            <strong>La espera aumenta con cada bloqueo.</strong> Si al terminar la espera se vuelven a agotar los
+            cinco intentos, el bloqueo siguiente dura más: <strong>cinco minutos, treinta minutos, doce horas, un
+            día, siete días y treinta días</strong>; de ahí en adelante se mantiene en treinta días por cada
+            bloqueo posterior. La serie vuelve a empezar con un inicio de sesión correcto, o cuando pasan
+            <strong>noventa días</strong> sin bloqueos nuevos. No existe bloqueo permanente, porque lo contrario
+            permitiría dejar una cuenta inaccesible desde su propia red fallando a propósito.
+        </li>
+        <li>
+            <strong>Aviso al titular.</strong> Cada vez que empieza un bloqueo se envía un correo a la cuenta
+            afectada, con cuántos intentos se agotaron y cuánto dura la espera, para que su titular pueda cambiar
+            la contraseña o comunicarse con FootwearPoint cuando no reconozca esos intentos. El bloqueo no impide
+            restablecer la contraseña desde «¿Olvidaste tu contraseña?».
+        </li>
         <li>El cambio de contraseña revoca las sesiones abiertas en los demás dispositivos.</li>
         <li>La modificación del correo o del teléfono de una cuenta requiere confirmación mediante un enlace enviado al medio de contacto, de modo que no puede completarla quien no lo controle.</li>
         <li>El acceso al panel web está reservado al personal de las distribuidoras y a la administración de la plataforma; los clientes mayoristas y directos operan desde la aplicación móvil.</li>
@@ -306,8 +337,8 @@
     <p>
         Ninguna medida de seguridad ofrece protección absoluta. En caso de una vulneración que afecte de forma
         significativa los derechos patrimoniales o morales de los titulares, FootwearPoint lo informará sin
-        dilación a los titulares afectados, conforme al artículo 20 de la LFPDPPP, para que puedan tomar las
-        medidas correspondientes.
+        dilación a los titulares afectados, como lo exige la LFPDPPP, para que puedan tomar las medidas
+        correspondientes.
     </p>
 
     <h2 id="aviso-cambios" class="fp-legal-titulo">{{ $titulo('aviso-cambios') }}</h2>

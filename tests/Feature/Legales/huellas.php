@@ -22,6 +22,9 @@ return [
         // Evaluación Sprint 5: IP en un solo lugar, fuera «conciliar los
         // pagos», seguridad ampliada sin apoyarse en auditoría.
         '1.5' => '0a8faf01793c6a34d3beb702c47e4dc05e898ac089688a5ac99f98f294ebf07a',
+        // Revisión de Ailton: el punto 4 pasa a ser solo conservación, fuera
+        // los números de artículo y el límite de intentos descrito completo.
+        '1.6' => '23c6b157c8906a91afad981b99b35959cd63b96fe1475fe21cdbecbd58e94642',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',
@@ -35,5 +38,8 @@ return [
         // de la distribuidora, y disponibilidad con límite de responsabilidad.
         // Es 1.6 porque la 1.5 de arriba ya se publicó.
         '1.6' => '8987a2bfadaaf40fc6d7629c82413c499097913b1af116d24cd90f278a9a5daa',
+        // Revisión de Ailton: el deber de conservar copia propia de las
+        // exportaciones pasa del punto 4 al punto 8.
+        '1.7' => '3679d8fee0b925c2d25bff49226c1451043d3807b8c031876bc2277ee1bf4dc5',
     ],
 ];
