@@ -58,15 +58,15 @@ class MapaConConsentimientoTest extends TestCase
     public function test_dice_que_el_mapa_no_se_carga_solo(): void
     {
         $this->assertDice(
-            'El mapa no se carga solo',
-            'hasta que tú lo presionas tu navegador no se conecta con Google',
+            'El mapa no se carga de forma automática',
+            'el navegador no establece conexión con Google hasta que el usuario lo autoriza',
         );
     }
 
     /** «Cómo llegar» es un enlace, y eso no es lo mismo que cargar un mapa. */
     public function test_distingue_el_mapa_insertado_de_los_enlaces_a_google(): void
     {
-        $this->assertDice('son enlaces: solo abren el sitio de Google si tú los tocas');
+        $this->assertDice('son enlaces y solo actúan al pulsarlos');
     }
 
     /**
@@ -80,8 +80,8 @@ class MapaConConsentimientoTest extends TestCase
     public function test_separa_el_mapa_de_la_lista_de_encargados(): void
     {
         $this->assertDice(
-            'El mapa de Google Maps no entra en esa lista',
-            'Google no trata esos datos por cuenta nuestra',
+            'El mapa de Google Maps no constituye un encargo',
+            'FootwearPoint no interviene en esa conexión ni recibe información derivada de ella',
         );
     }
 
@@ -90,8 +90,8 @@ class MapaConConsentimientoTest extends TestCase
     public function test_declara_la_cookie_que_guarda_la_decision(): void
     {
         $this->assertDice(
-            'si permites o no el contenido de terceros',
-            'dura seis meses',
+            'la autorización de contenido de terceros',
+            'con vigencia de seis meses',
         );
     }
 
@@ -141,15 +141,15 @@ class MapaConConsentimientoTest extends TestCase
 
     public function test_explica_como_retirar_el_permiso_sin_escribir_a_nadie(): void
     {
-        $this->assertDice('cambiar tu permiso para el contenido de terceros desde «Preferencias de cookies»');
+        $this->assertDice('la autorización de contenido de terceros puede modificarse desde «Preferencias de cookies»');
     }
 
     // --- La versión -----------------------------------------------------------
 
     public function test_el_aviso_subio_a_la_version_nueva(): void
     {
-        $this->assertSame('1.4', DocumentosLegales::version(DocumentosLegales::AVISO));
-        $this->assertDice('Versión 1.4');
+        $this->assertSame('1.5', DocumentosLegales::version(DocumentosLegales::AVISO));
+        $this->assertDice('Versión '.DocumentosLegales::version(DocumentosLegales::AVISO));
     }
 
     /**

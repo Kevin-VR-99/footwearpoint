@@ -4,8 +4,8 @@
 
     Lo usan la pantalla de aceptar documentos (auth.aceptar-legales) y la
     página pública /aviso-privacidad. Referencia: LFPDPPP (DOF 20/03/2025,
-    última reforma DOF 14/11/2025), arts. 2 fr. XV, 14, 15, 28, 29, 31 y 36,
-    verificados en diputados.gob.mx el 11/11/2026.
+    última reforma DOF 14/11/2025), arts. 2 fr. XV, 14, 15, 19, 20, 28, 29, 31
+    y 36, verificados en diputados.gob.mx el 11/11/2026.
 
     Reglas para editarlo:
     - Solo datos, finalidades y proveedores que existen en el código o en la
@@ -14,6 +14,16 @@
       salen de config/legal.php; si faltan se muestra un texto neutro.
     - Los ids de las secciones llevan el prefijo «aviso-» porque la pantalla
       de aceptar muestra este parcial junto al de términos.
+
+    v1.5 (evaluación Sprint 5):
+    - La dirección IP se trata en un solo lugar, el punto 2, con la tabla de
+      qué registro la guarda y cuál no. Antes se mencionaba suelta en el punto
+      2 y se negaba en el punto 4, y se leía como contradicción.
+    - Fuera «conciliar los pagos» de las finalidades.
+    - Seguridad: apartado concreto y extenso, sin apoyarse en el módulo de
+      auditoría, que está en reestructuración.
+    - Registro: se cambió el tuteo por «usted» y se quitaron las
+      explicaciones de cortesía.
 --}}
 @php
     $correo = config('legal.correo_contacto');
@@ -21,16 +31,16 @@
     $arco = config('legal.contacto_arco');
 
     $secciones = [
-        'aviso-responsable'   => 'Quién es responsable de tus datos',
-        'aviso-datos'         => 'Datos personales que tratamos',
-        'aviso-finalidades'   => 'Para qué usamos tus datos',
-        'aviso-actividad'     => 'Registro de actividad',
+        'aviso-responsable'   => 'Responsables del tratamiento',
+        'aviso-datos'         => 'Datos personales que se tratan',
+        'aviso-finalidades'   => 'Finalidades del tratamiento',
+        'aviso-actividad'     => 'Registro de actividad y conservación',
         'aviso-tienda'        => 'Tienda pública y mapa',
-        'aviso-cookies'       => 'Cookies y datos en tu dispositivo',
-        'aviso-proveedores'   => 'Con quién compartimos datos',
+        'aviso-cookies'       => 'Cookies y datos en su dispositivo',
+        'aviso-proveedores'   => 'Encargados y transferencias',
         'aviso-arco'          => 'Derechos ARCO',
-        'aviso-limitar'       => 'Revocar el consentimiento y limitar el uso',
-        'aviso-seguridad'     => 'Seguridad',
+        'aviso-limitar'       => 'Revocación del consentimiento y limitación de uso',
+        'aviso-seguridad'     => 'Medidas de seguridad',
         'aviso-cambios'       => 'Cambios a este aviso',
         'aviso-autoridad'     => 'Autoridad',
     ];
@@ -39,11 +49,10 @@
 @endphp
 <div class="fp-legal space-y-4 text-slate-700 leading-relaxed">
     <p>
-        Este aviso explica qué datos personales se tratan en <strong>FootwearPoint</strong>, para qué se usan,
-        con quién se comparten y cómo puedes ejercer tus derechos. Se redactó tomando como referencia la
-        Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), publicada en
-        el Diario Oficial de la Federación el 20 de marzo de 2025, con su última reforma del 14 de noviembre
-        de 2025.
+        Aviso de privacidad integral de <strong>FootwearPoint</strong>, emitido conforme a los artículos 15 y 16
+        de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), publicada
+        en el Diario Oficial de la Federación el 20 de marzo de 2025, con última reforma del 14 de noviembre de
+        2025.
     </p>
 
     <nav aria-labelledby="aviso-indice-titulo" class="rounded-xl border border-slate-200 bg-white p-4">
@@ -58,194 +67,260 @@
     </nav>
 
     <h2 id="aviso-responsable" class="fp-legal-titulo">{{ $titulo('aviso-responsable') }}</h2>
-    <p>En FootwearPoint intervienen dos tipos de responsables, y conviene distinguirlos:</p>
+    <p>El tratamiento de datos en la plataforma corresponde a dos responsables distintos:</p>
     <ul class="list-disc pl-5 space-y-1">
         <li>
-            <strong>FootwearPoint</strong> es la plataforma tecnológica: el panel web, la app móvil y las tiendas
-            públicas. No vende calzado. Es responsable de los datos con los que opera la plataforma: las
-            solicitudes de alta y las cuentas de las distribuidoras, el inicio de sesión de todas las cuentas,
-            la aceptación de estos documentos, la seguridad y el registro de actividad.
+            <strong>FootwearPoint</strong>, responsable de los datos con los que opera la plataforma: solicitudes
+            de alta y cuentas de las distribuidoras, inicio de sesión de todas las cuentas, aceptación de los
+            documentos legales, medidas de seguridad y registros de uso.
         </li>
         <li>
-            <strong>Cada distribuidora</strong> es un negocio independiente que vende calzado por catálogo. Es
-            responsable de los datos de sus clientes mayoristas, de sus clientes directos y de su personal, que
-            ella captura y usa en su negocio. FootwearPoint trata esos datos <strong>por cuenta de la
-            distribuidora</strong>, solo para prestarle el servicio, y los mantiene separados de los de las
-            demás distribuidoras.
+            <strong>Cada distribuidora</strong>, que es un negocio independiente, responsable de los datos de sus
+            clientes mayoristas, sus clientes directos y su personal. FootwearPoint trata esos datos como
+            <strong>encargado</strong>, únicamente
+            para prestarle el servicio, bajo sus instrucciones y con separación lógica respecto de las demás
+            distribuidoras.
         </li>
     </ul>
     <p>
-        Si tu duda es sobre cómo una distribuidora usa tus datos, puedes dirigirte a ella o escribirnos y
-        canalizaremos tu solicitud.
+        Las solicitudes relativas a datos capturados por una distribuidora se dirigen a ella. Si se presentan ante
+        FootwearPoint, se canalizan al responsable que corresponda.
     </p>
     <p>
         @if (filled($domicilio))
-            Domicilio de FootwearPoint: {{ $domicilio }}.
+            Domicilio del responsable: {{ $domicilio }}.
         @else
-            Para conocer el domicilio de FootwearPoint o hacer cualquier trámite, escríbenos al correo de contacto.
+            El domicilio del responsable se proporciona a solicitud, por el correo de contacto.
         @endif
         Correo de contacto: <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>.
     </p>
 
     <h2 id="aviso-datos" class="fp-legal-titulo">{{ $titulo('aviso-datos') }}</h2>
-    <p>Según cómo uses la plataforma, se tratan estos datos:</p>
+    <p>Según el tipo de cuenta y el uso de la plataforma, se tratan los datos siguientes:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Cualquier cuenta:</strong> nombre, correo electrónico, teléfono, contraseña (solo se guarda cifrada, con un algoritmo de un solo sentido), rol, permisos, estado de la cuenta y foto de perfil opcional, que puedes subir desde el panel o desde la app.</li>
-        <li><strong>Distribuidoras:</strong> nombre comercial, razón social, RFC, teléfono (y si es de WhatsApp), correo, dirección y horario públicos, logotipo, sucursales con su dirección y teléfono, el plan contratado, la cuenta de Mercado Pago que conectan y, si aceptan transferencias, el banco, la CLABE y el titular de su cuenta.</li>
-        <li><strong>Personal de la distribuidora:</strong> nombre, correo, teléfono, dirección, foto, puesto y permisos dentro del panel.</li>
-        <li><strong>Clientes mayoristas:</strong> nombre, correo, teléfono, foto, número de cliente y las distribuidoras con las que trabajan. En la app pueden anotar el nombre y el teléfono de sus propios clientes, con lo que les venden, para organizar sus pedidos.</li>
-        <li><strong>Clientes directos:</strong> nombre, correo, teléfono, foto, dirección de contacto y las notas que la distribuidora agregue.</li>
-        <li><strong>Operación:</strong> pedidos, anticipos, saldos, pagos, vales, cambios y devoluciones, entregas y recolección en sucursal, y ventas registradas en la sucursal.</li>
-        <li><strong>Pagos:</strong> los pagos en línea se hacen en <strong>Mercado Pago</strong>. FootwearPoint <strong>no recibe ni guarda</strong> números de tarjeta; solo recibe el resultado del pago: identificador, monto, estado y fecha. Si pagas un pedido por transferencia, se guarda el <strong>comprobante</strong> que subes (la imagen o el archivo, su nombre y quién lo subió), que solo pueden ver tú y la distribuidora de ese pedido.</li>
-        <li><strong>Datos técnicos:</strong> el identificador de tu celular para enviarte notificaciones push; la dirección IP y el navegador de tu sesión en el sitio web; la dirección IP, la fecha y la versión con que aceptaste estos documentos; la bitácora de acciones del panel (quién hizo qué, cuándo y desde qué IP), y el registro de actividad (punto 4).</li>
+        <li><strong>Cualquier cuenta:</strong> nombre, correo electrónico, teléfono, contraseña, rol, permisos, estado de la cuenta y fotografía de perfil opcional, que puede cargarse desde el panel o desde la aplicación móvil. La contraseña se almacena con un algoritmo de cifrado unidireccional y no es recuperable, ni siquiera por FootwearPoint.</li>
+        <li><strong>Distribuidoras:</strong> nombre comercial, razón social, RFC, teléfono y si corresponde a WhatsApp, correo, dirección y horario públicos, logotipo, sucursales con dirección y teléfono, plan contratado, cuenta de Mercado Pago vinculada y, cuando aceptan transferencias, banco, CLABE y titular de la cuenta.</li>
+        <li><strong>Personal de la distribuidora:</strong> nombre, correo, teléfono, dirección, fotografía, puesto y permisos.</li>
+        <li><strong>Clientes mayoristas:</strong> nombre, correo, teléfono, fotografía, número de cliente y distribuidoras con las que operan. En la aplicación móvil pueden registrar nombre, teléfono y operaciones de sus propios clientes.</li>
+        <li><strong>Clientes directos:</strong> nombre, correo, teléfono, fotografía, dirección de contacto y las notas que agregue la distribuidora.</li>
+        <li><strong>Operación:</strong> pedidos, anticipos, saldos, pagos, vales, cambios, devoluciones, entregas, recolecciones en sucursal y ventas registradas en sucursal.</li>
+        <li><strong>Pagos:</strong> los pagos en línea se procesan en <strong>Mercado Pago</strong>. FootwearPoint <strong>no recibe ni almacena números de tarjeta</strong>; recibe únicamente el resultado de la operación: identificador, monto, estado y fecha. En los pagos por transferencia se conserva el comprobante cargado, su nombre de archivo y la cuenta que lo cargó, accesible solo para quien lo subió y para la distribuidora del pedido.</li>
     </ul>
+
+    <p class="pt-1"><strong>Datos técnicos y dirección IP.</strong> La plataforma genera cuatro registros técnicos. Solo los tres primeros incluyen dirección IP:</p>
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <caption class="sr-only">Registros técnicos y tratamiento de la dirección IP</caption>
+            <thead>
+                <tr class="border-b border-slate-200 text-fp-sidebar">
+                    <th scope="col" class="py-1.5 pr-4 font-semibold">Registro</th>
+                    <th scope="col" class="py-1.5 pr-4 font-semibold">Contenido</th>
+                    <th scope="col" class="py-1.5 font-semibold">Dirección IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Sesión en el sitio web</td><td class="py-1.5 pr-4">Inicio y cierre de sesión, navegador</td><td class="py-1.5">Sí</td></tr>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Aceptación de documentos legales</td><td class="py-1.5 pr-4">Versión aceptada y fecha</td><td class="py-1.5">Sí</td></tr>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Acciones realizadas en el panel</td><td class="py-1.5 pr-4">Cuenta, acción y fecha</td><td class="py-1.5">Sí</td></tr>
+                <tr><td class="py-1.5 pr-4">Registro de actividad (punto 4)</td><td class="py-1.5 pr-4">Cuenta, día y canal de uso</td><td class="py-1.5"><strong>No</strong></td></tr>
+            </tbody>
+        </table>
+    </div>
     <p>
-        <strong>No tratamos datos personales sensibles</strong> (por ejemplo, de salud, origen étnico, creencias
-        o preferencias). Te pedimos no escribirlos en notas, fotos ni comentarios.
+        Se trata además el identificador del dispositivo móvil, necesario para el envío de notificaciones push.
+        El inicio de sesión desde la aplicación móvil no registra dirección IP.
+    </p>
+
+    <p>
+        <strong>No se tratan datos personales sensibles.</strong> Se solicita no incorporarlos en notas,
+        fotografías ni comentarios dentro de la plataforma.
     </p>
 
     <h2 id="aviso-finalidades" class="fp-legal-titulo">{{ $titulo('aviso-finalidades') }}</h2>
-    <p><strong>Finalidades necesarias para el servicio:</strong></p>
+    <p><strong>Finalidades necesarias para la prestación del servicio:</strong></p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Cuentas:</strong> crear, verificar y administrar tu cuenta, iniciar sesión, cambiar o recuperar tu contraseña y confirmar cambios de correo o teléfono.</li>
-        <li><strong>Pedidos:</strong> registrar pedidos de calzado y darles seguimiento hasta la entrega o la recolección en sucursal, y llevar anticipos, saldos, vales, cambios y devoluciones.</li>
-        <li><strong>Pagos:</strong> cobrar anticipos, saldos y la suscripción de las distribuidoras por medio de Mercado Pago, y conciliar los pagos. Para los pagos por transferencia, mostrar a quien debe pagar un pedido el banco, la CLABE y el titular de su distribuidora, y guardar el comprobante para que ella lo revise. El dinero va directo de tu banco al de la distribuidora: FootwearPoint no lo recibe ni lo custodia.</li>
-        <li><strong>Catálogo:</strong> publicar los productos de cada distribuidora, con sus fotos, precios y tallas, en el panel, la app y su tienda pública.</li>
-        <li><strong>App móvil:</strong> mostrarte tu catálogo, tus pedidos y tus vales, y enviarte avisos por notificación push, por la bandeja de la app y por correo.</li>
-        <li><strong>Soporte:</strong> atender dudas, aclaraciones y solicitudes como las de derechos ARCO.</li>
-        <li><strong>Seguridad y auditoría:</strong> llevar la bitácora de acciones y el registro de actividad, limitar los intentos de acceso y prevenir el uso indebido de la plataforma.</li>
-        <li><strong>Obligaciones legales:</strong> cumplir las que apliquen y atender requerimientos de autoridades competentes.</li>
+        <li><strong>Cuentas:</strong> creación, verificación y administración de la cuenta, inicio de sesión, cambio y recuperación de contraseña y confirmación de cambios de correo o teléfono.</li>
+        <li><strong>Pedidos:</strong> registro y seguimiento de pedidos hasta su entrega o recolección, y control de anticipos, saldos, vales, cambios y devoluciones.</li>
+        <li><strong>Pagos:</strong> cobro de anticipos, saldos y de la mensualidad de las distribuidoras a través de Mercado Pago. En los pagos por transferencia, mostrar a quien debe pagar los datos bancarios de la distribuidora y conservar el comprobante para su verificación. El importe se transfiere directamente del banco del pagador al de la distribuidora; FootwearPoint no lo recibe ni lo custodia.</li>
+        <li><strong>Catálogo:</strong> publicación de los productos de cada distribuidora, con fotografías, precios y tallas, en el panel, la aplicación y su tienda pública.</li>
+        <li><strong>Aplicación móvil:</strong> consulta de catálogo, pedidos y vales, y envío de avisos por notificación push, bandeja de la aplicación y correo electrónico.</li>
+        <li><strong>Atención:</strong> dudas, aclaraciones y solicitudes de derechos ARCO.</li>
+        <li><strong>Seguridad:</strong> prevención de accesos no autorizados y de uso indebido de la plataforma, conforme al punto 10.</li>
+        <li><strong>Obligaciones legales:</strong> cumplimiento de las disposiciones aplicables y atención de requerimientos de autoridad competente.</li>
     </ul>
     <p>
-        <strong>Finalidades secundarias:</strong> hoy FootwearPoint <strong>no</strong> usa tus datos para
-        mercadotecnia, publicidad ni prospección comercial. Si algún día quisiera hacerlo, lo informaría en una
-        nueva versión de este aviso y te pediría tu consentimiento antes.
+        <strong>Finalidades secundarias:</strong> los datos no se utilizan con fines de mercadotecnia, publicidad
+        ni prospección comercial. Cualquier finalidad de esa naturaleza se incorporaría en una nueva versión de
+        este aviso, previo consentimiento del titular.
     </p>
 
     <h2 id="aviso-actividad" class="fp-legal-titulo">{{ $titulo('aviso-actividad') }}</h2>
     <p>
-        Para saber cuánto se usa la plataforma y por qué medio, se guarda <strong>un registro por persona, por
-        día y por canal</strong> (por ejemplo, el panel web o la app). Ese registro <strong>no guarda tu
-        dirección IP</strong> ni lo que hiciste, solo que ese día usaste ese canal.
+        Para medir el volumen de uso de la plataforma se conserva <strong>un registro por cuenta, por día y por
+        canal</strong> (panel web o aplicación móvil). Este registro contiene únicamente esos tres datos:
+        <strong>no incluye dirección IP ni las operaciones realizadas</strong>, conforme a la tabla del punto 2.
     </p>
     <ul class="list-disc pl-5 space-y-1">
-        <li>El registro por persona se conserva <strong>90 días</strong> y después se borra.</li>
-        <li>Antes de borrarlo se calculan <strong>totales mensuales</strong> de uso, que se conservan <strong>24 meses</strong>.</li>
+        <li>El registro por cuenta se conserva <strong>90 días</strong> y posteriormente se elimina.</li>
+        <li>Antes de su eliminación se calculan <strong>totales mensuales agregados</strong> de uso, que se conservan <strong>24 meses</strong>. Los totales no permiten identificar a una persona.</li>
     </ul>
+    <p>
+        Los demás datos se conservan mientras la cuenta esté activa y, después, durante los plazos que exijan las
+        disposiciones aplicables. Las copias de respaldo se conservan <strong>30 días</strong> y se eliminan de
+        forma automática.
+    </p>
 
     <h2 id="aviso-tienda" class="fp-legal-titulo">{{ $titulo('aviso-tienda') }}</h2>
     <p>
-        Cada distribuidora puede tener una tienda pública con su nombre, su dirección, su teléfono o WhatsApp,
-        su horario y sus productos. Esos son datos del negocio que la distribuidora decide publicar.
+        Cada distribuidora puede publicar una tienda con su nombre, dirección, teléfono o WhatsApp, horario y
+        productos. Esa información corresponde al negocio y su publicación la decide la distribuidora.
     </p>
     <p>
-        La tienda puede mostrar un <strong>mapa de Google Maps</strong> con la ubicación de la distribuidora.
-        <strong>El mapa no se carga solo:</strong> en su lugar aparece un aviso con un botón, y hasta que tú lo
-        presionas tu navegador no se conecta con Google. Si lo permites, Google recibe tu dirección IP y puede
-        usar sus propias cookies conforme a su aviso de privacidad. FootwearPoint no recibe datos tuyos a través
-        del mapa. Los botones para ver la ruta o abrir el mapa son enlaces: solo abren el sitio de Google si tú
-        los tocas. Puedes cambiar tu decisión cuando quieras desde «Preferencias de cookies», al pie de la página.
+        La tienda puede incluir un <strong>mapa de Google Maps</strong>. <strong>El mapa no se carga de forma
+        automática:</strong> en su lugar se muestra un aviso con un botón, y el navegador no establece conexión
+        con Google hasta que el usuario lo autoriza. Autorizado el mapa, Google recibe la dirección IP del
+        visitante y puede utilizar sus propias cookies conforme a su aviso de privacidad. FootwearPoint no recibe
+        datos a través del mapa. Los botones de ruta y de apertura en Google son enlaces y solo actúan al
+        pulsarlos. La autorización puede retirarse en cualquier momento desde «Preferencias de cookies», al pie
+        de la página.
     </p>
 
     <h2 id="aviso-cookies" class="fp-legal-titulo">{{ $titulo('aviso-cookies') }}</h2>
     <p>
-        El sitio web usa solo <strong>cookies técnicas</strong>, necesarias para funcionar: la de tu sesión, la de
-        protección contra falsificación de peticiones (CSRF), en el panel de las distribuidoras una para
-        recordar tu inicio de sesión, y una más que guarda <strong>si permites o no el contenido de terceros</strong>,
-        para no volver a preguntártelo cada vez. Esa última dura seis meses y puedes cambiarla desde
-        «Preferencias de cookies», al pie de la página.
-        <strong>No usamos cookies de analítica, de publicidad ni de rastreo.</strong>
-        Si borras las cookies desde tu navegador, tendrás que volver a iniciar sesión y se te volverá a preguntar
-        por el contenido de terceros.
+        El sitio utiliza exclusivamente <strong>cookies técnicas</strong>: la de sesión, la de protección contra
+        falsificación de peticiones (CSRF), una de permanencia de sesión en el panel de las distribuidoras y una
+        que conserva la autorización de contenido de terceros, con vigencia de seis meses, modificable desde
+        «Preferencias de cookies». <strong>No se utilizan cookies de analítica, publicidad ni rastreo.</strong>
+        La eliminación de las cookies desde el navegador obliga a iniciar sesión de nuevo y restablece la
+        pregunta sobre contenido de terceros.
     </p>
     <p>
-        El sitio guarda en tu navegador una copia de los archivos que no cambian (como el logotipo) y de la
-        página de inicio sin datos de nadie, para que cargue más rápido. La app guarda tu sesión cifrada en el
-        almacenamiento seguro de tu celular, y las fotos de los productos en su memoria temporal.
+        El sitio almacena en el navegador una copia de los archivos estáticos y de la página de inicio sin datos
+        personales, con fines de rendimiento. La aplicación móvil almacena la sesión en el almacenamiento seguro
+        del dispositivo y las fotografías de productos en memoria temporal.
     </p>
 
     <h2 id="aviso-proveedores" class="fp-legal-titulo">{{ $titulo('aviso-proveedores') }}</h2>
     <p>
-        <strong>No vendemos ni rentamos tus datos.</strong> Para operar, la plataforma usa proveedores que tratan
-        datos por cuenta nuestra (encargados), y que algunas veces lo hacen fuera de México:
+        <strong>Los datos personales no se venden ni se rentan.</strong> La plataforma se apoya en los siguientes
+        encargados, que tratan datos por cuenta de FootwearPoint y que en algunos casos operan fuera de México:
     </p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Railway:</strong> servidores y base de datos de la plataforma.</li>
-        <li><strong>Cloudflare R2:</strong> almacenamiento de fotos, logotipos, catálogos, exportaciones, respaldos y comprobantes de transferencia.</li>
-        <li><strong>Google:</strong> envío de correos del sistema (Gmail) y de notificaciones push (Firebase Cloud Messaging), que recibe el identificador de tu celular y el texto del aviso.</li>
-        <li><strong>Anthropic:</strong> lectura con inteligencia artificial de los catálogos de fábrica para importar productos. Solo recibe el catálogo y las fotos de los productos, no datos de personas.</li>
+        <li><strong>Railway:</strong> servidores y base de datos.</li>
+        <li><strong>Cloudflare R2:</strong> almacenamiento de fotografías, logotipos, catálogos, exportaciones, respaldos y comprobantes de transferencia.</li>
+        <li><strong>Google:</strong> envío de correo del sistema (Gmail) y de notificaciones push (Firebase Cloud Messaging), que recibe el identificador del dispositivo y el texto del aviso.</li>
+        <li><strong>Anthropic:</strong> lectura asistida de catálogos de fábrica para la importación de productos. Recibe el catálogo y las fotografías de los productos; no recibe datos personales.</li>
     </ul>
     <p>
-        <strong>El mapa de Google Maps no entra en esa lista.</strong> Google no trata esos datos por cuenta
-        nuestra: cuando permites el mapa, tu navegador se conecta directamente con Google y es Google quien
-        recibe tu dirección IP. Nosotros no intervenimos en esa conexión ni recibimos nada de ella. Por eso el
-        mapa solo se carga si tú lo permites, y puedes retirar ese permiso desde «Preferencias de cookies».
+        <strong>El mapa de Google Maps no constituye un encargo.</strong> Al autorizarlo, el navegador del
+        visitante se conecta directamente con Google, que recibe su dirección IP. FootwearPoint no interviene en
+        esa conexión ni recibe información derivada de ella.
     </p>
     <p>
-        Además, para cobrar, el monto y la referencia del pago se comunican a <strong>Mercado Pago</strong>, que
-        trata los datos que tú escribes en su sitio conforme a su propio aviso de privacidad. Esa comunicación, y
-        la que se hace con la distribuidora con la que compras, sirve para cumplir la relación que tienes con
-        ellas y con la plataforma, por lo que no requiere tu consentimiento (artículo 36, fracciones IV y VII,
-        de la LFPDPPP). También se comunicarán datos cuando lo exija una ley o una autoridad competente. No se
-        hacen otras transferencias que requieran tu consentimiento.
-    </p>
-    <p>
-        Cuando compartes un producto o un pedido por WhatsApp, lo haces tú, desde tu propia app de WhatsApp.
+        Para el cobro, el monto y la referencia de la operación se comunican a <strong>Mercado Pago</strong>, que
+        trata los datos capturados en su sitio conforme a su propio aviso de privacidad. Esa comunicación, y la
+        que se realiza con la distribuidora con la que se opera, resultan necesarias para el cumplimiento de la
+        relación jurídica y no requieren consentimiento (artículo 36, fracciones IV y VII, de la LFPDPPP).
+        También se comunicarán datos cuando lo exija una disposición legal o una autoridad competente. No se
+        realizan otras transferencias que requieran consentimiento.
     </p>
 
     <h2 id="aviso-arco" class="fp-legal-titulo">{{ $titulo('aviso-arco') }}</h2>
     <p>
-        Tienes derecho a <strong>Acceder</strong> a tus datos, a <strong>Rectificarlos</strong> si son inexactos,
-        a <strong>Cancelarlos</strong> y a <strong>Oponerte</strong> a su tratamiento. Tu nombre, tu teléfono, tu
-        correo y tu foto puedes consultarlos y corregirlos tú mismo desde tu perfil en el panel o en la app.
+        El titular tiene derecho a <strong>Acceder</strong> a sus datos, <strong>Rectificarlos</strong> cuando
+        sean inexactos o incompletos, <strong>Cancelarlos</strong> y <strong>Oponerse</strong> a su tratamiento.
+        El nombre, el teléfono, el correo y la fotografía pueden consultarse y corregirse directamente desde el
+        perfil, en el panel o en la aplicación.
     </p>
     <p>
-        Para cualquier otro caso, envía tu solicitud a <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>@if (filled($arco)), dirigida a {{ $arco }}@endif.
-        Incluye lo que pide el artículo 28 de la LFPDPPP:
+        Para los demás supuestos, la solicitud se envía a <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>@if (filled($arco)), dirigida a {{ $arco }}@endif,
+        y debe contener lo previsto en el artículo 28 de la LFPDPPP:
     </p>
     <ol class="list-[lower-alpha] pl-5 space-y-1">
-        <li>tu nombre y un medio para responderte, como el correo de tu cuenta;</li>
-        <li>un documento que acredite tu identidad o, si te representa alguien, la identidad y la representación de esa persona;</li>
-        <li>qué derecho quieres ejercer o qué solicitas;</li>
-        <li>la descripción de los datos de que se trata (no hace falta si pides acceso), y</li>
-        <li>cualquier documento que ayude a localizarlos. Si pides una rectificación, indica qué hay que corregir y adjunta lo que lo respalde.</li>
+        <li>nombre del titular y medio para comunicarle la respuesta;</li>
+        <li>documento que acredite su identidad o, en su caso, la identidad y representación de su apoderado;</li>
+        <li>derecho que se ejerce o solicitud concreta;</li>
+        <li>descripción de los datos de que se trate, salvo en las solicitudes de acceso, y</li>
+        <li>cualquier elemento que facilite su localización. Tratándose de rectificación, deberá indicarse la modificación solicitada y aportarse la documentación que la sustente.</li>
     </ol>
     <p>
-        Responderemos dentro de los plazos que fija la LFPDPPP. Si los datos los capturó una distribuidora para
-        su negocio, te diremos si la solicitud le corresponde a ella.
+        La respuesta se emitirá dentro de los plazos previstos en la LFPDPPP. Cuando los datos hayan sido
+        capturados por una distribuidora para su propia operación, se informará al titular que la solicitud
+        corresponde a ese responsable.
     </p>
 
     <h2 id="aviso-limitar" class="fp-legal-titulo">{{ $titulo('aviso-limitar') }}</h2>
     <p>
-        Puedes revocar tu consentimiento, o pedir que limitemos el uso o la divulgación de tus datos, con una
-        solicitud al mismo correo y con los mismos datos del punto anterior. Si debemos conservar algún dato por
-        una obligación legal, no podremos borrarlo de inmediato, y si revocas el consentimiento para una
-        finalidad necesaria, quizá ya no puedas usar la plataforma.
+        El consentimiento puede revocarse, y puede solicitarse la limitación del uso o divulgación de los datos,
+        mediante solicitud al mismo correo y con los mismos requisitos del punto anterior. La conservación de
+        datos exigida por una obligación legal impide su supresión inmediata. La revocación del consentimiento
+        respecto de una finalidad necesaria puede impedir el uso de la plataforma.
     </p>
     <p>
-        Sin escribirnos, puedes apagar las notificaciones push desde los ajustes de tu celular (los avisos
-        seguirán en la bandeja de la app), cambiar tu permiso para el contenido de terceros desde
-        «Preferencias de cookies», al pie de la página, y borrar las cookies desde tu navegador.
+        Sin necesidad de solicitud, las notificaciones push pueden desactivarse desde los ajustes del
+        dispositivo, sin que ello afecte los avisos de la bandeja de la aplicación; la autorización de contenido
+        de terceros puede modificarse desde «Preferencias de cookies», y las cookies pueden eliminarse desde el
+        navegador.
     </p>
 
     <h2 id="aviso-seguridad" class="fp-legal-titulo">{{ $titulo('aviso-seguridad') }}</h2>
     <p>
-        Usamos conexión cifrada (HTTPS), contraseñas cifradas, credenciales de Mercado Pago cifradas, separación
-        de los datos de cada distribuidora, roles y permisos, límite de intentos de acceso, bitácora y respaldos.
-        Quienes trabajan en la plataforma deben guardar confidencialidad.
+        FootwearPoint aplica medidas de seguridad administrativas, técnicas y físicas para proteger los datos
+        personales contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizados, en
+        términos de los artículos 19 y 20 de la LFPDPPP. Las principales son las siguientes.
+    </p>
+
+    <p><strong>Acceso a las cuentas</strong></p>
+    <ul class="list-disc pl-5 space-y-1">
+        <li>Las contraseñas se almacenan con un algoritmo de cifrado unidireccional. No se conservan en texto claro ni pueden descifrarse: cuando el titular las olvida, se restablecen, no se consultan.</li>
+        <li>Se exige una longitud mínima de ocho caracteres con letras y números, y se rechazan las contraseñas de uso común y las secuencias previsibles.</li>
+        <li>Los intentos fallidos de inicio de sesión están limitados por cuenta y por origen. El bloqueo se verifica antes de comprobar la contraseña.</li>
+        <li>El cambio de contraseña revoca las sesiones abiertas en los demás dispositivos.</li>
+        <li>La modificación del correo o del teléfono de una cuenta requiere confirmación mediante un enlace enviado al medio de contacto, de modo que no puede completarla quien no lo controle.</li>
+        <li>El acceso al panel web está reservado al personal de las distribuidoras y a la administración de la plataforma; los clientes mayoristas y directos operan desde la aplicación móvil.</li>
+    </ul>
+
+    <p><strong>Separación y control de la información</strong></p>
+    <ul class="list-disc pl-5 space-y-1">
+        <li>Los datos de cada distribuidora están separados mediante un filtro aplicado en el origen de las consultas, de forma que una distribuidora no accede a la información de otra aunque conozca un identificador ajeno.</li>
+        <li>El acceso dentro de cada distribuidora se rige por roles y permisos asignados por su administrador.</li>
+        <li>Las operaciones que afectan saldos, inventario o entregas se validan en el servidor, con independencia de lo que muestre la interfaz.</li>
+    </ul>
+
+    <p><strong>Transmisión y almacenamiento</strong></p>
+    <ul class="list-disc pl-5 space-y-1">
+        <li>Toda la comunicación con la plataforma se realiza sobre conexión cifrada (HTTPS), con política estricta de transporte seguro.</li>
+        <li>El sitio aplica una política de seguridad de contenido y encabezados que restringen el origen de los recursos, el encuadre de las páginas en sitios de terceros y el acceso del navegador a cámara, micrófono y ubicación.</li>
+        <li>Las credenciales de cobro de las distribuidoras se almacenan cifradas. No se almacenan números de tarjeta en ningún punto de la plataforma.</li>
+        <li>La sesión de la aplicación móvil se guarda en el almacenamiento cifrado del sistema operativo y se transmite en la cabecera de autorización, nunca en la dirección de la petición.</li>
+        <li>Se generan copias de respaldo cifradas, con una conservación de 30 días y eliminación automática posterior.</li>
+    </ul>
+
+    <p><strong>Medidas organizativas</strong></p>
+    <ul class="list-disc pl-5 space-y-1">
+        <li>El personal con acceso a la plataforma está obligado a confidencialidad.</li>
+        <li>Se conservan registros de acceso y de las acciones realizadas en el panel, conforme al punto 2, con la finalidad de detectar accesos indebidos.</li>
+        <li>Los proveedores enumerados en el punto 7 están obligados a tratar los datos únicamente conforme a las instrucciones de FootwearPoint.</li>
+    </ul>
+
+    <p>
+        Ninguna medida de seguridad ofrece protección absoluta. En caso de una vulneración que afecte de forma
+        significativa los derechos patrimoniales o morales de los titulares, FootwearPoint lo informará sin
+        dilación a los titulares afectados, conforme al artículo 20 de la LFPDPPP, para que puedan tomar las
+        medidas correspondientes.
     </p>
 
     <h2 id="aviso-cambios" class="fp-legal-titulo">{{ $titulo('aviso-cambios') }}</h2>
     <p>
-        Cualquier cambio se publicará en <a href="{{ route('aviso-privacidad') }}" class="fp-enlace break-all">{{ route('aviso-privacidad') }}</a>
-        con un número de versión y una fecha nuevos, y te pediremos aceptarlo dentro de la plataforma. Las aceptaciones
-        de versiones anteriores se conservan con su número de versión.
+        Las modificaciones a este aviso se publicarán en <a href="{{ route('aviso-privacidad') }}" class="fp-enlace break-all">{{ route('aviso-privacidad') }}</a>
+        con número de versión y fecha nuevos, y se solicitará su aceptación dentro de la plataforma. Las
+        aceptaciones de versiones anteriores se conservan con el número de versión correspondiente.
     </p>
 
     <h2 id="aviso-autoridad" class="fp-legal-titulo">{{ $titulo('aviso-autoridad') }}</h2>
     <p>
-        Si consideras que tu derecho a la protección de datos personales fue vulnerado, puedes acudir a la
-        autoridad en la materia, que conforme a la LFPDPPP es la
+        El titular que considere vulnerado su derecho a la protección de datos personales puede acudir ante la
+        autoridad competente en la materia, que conforme a la LFPDPPP es la
         <strong>Secretaría Anticorrupción y Buen Gobierno</strong>.
     </p>
 

@@ -38,10 +38,17 @@ class TerminosTG412Test extends TestCase
         }
     }
 
-    public function test_es_la_version_1_5(): void
+    /**
+     * La 1.5 trajo este contenido y la 1.6 lo conserva: la evaluación de
+     * Sprint 5 reescribió el resto del documento sin tocar estas reglas.
+     */
+    public function test_es_la_version_vigente(): void
     {
-        $this->assertSame('1.5', DocumentosLegales::version(DocumentosLegales::TERMINOS));
-        $this->assertDice('Versión 1.5', '29 de noviembre de 2026');
+        $this->assertSame('1.6', DocumentosLegales::version(DocumentosLegales::TERMINOS));
+        $this->assertDice(
+            'Versión '.DocumentosLegales::version(DocumentosLegales::TERMINOS),
+            DocumentosLegales::fecha(DocumentosLegales::TERMINOS),
+        );
     }
 
     /** Cada fila de la tabla dice lo mismo que el plan: precio, líneas y mayoristas. */

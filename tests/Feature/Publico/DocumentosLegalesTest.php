@@ -4,6 +4,7 @@ namespace Tests\Feature\Publico;
 
 use App\Models\AceptacionLegal;
 use App\Models\Usuario;
+use App\Support\DocumentosLegales;
 use App\Support\PropietarioActual;
 use App\Support\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,9 +28,9 @@ class DocumentosLegalesTest extends TestCase
     protected bool $seed = true;
 
     /** Un pedazo de cada documento, para reconocerlo en el HTML. */
-    private const DEL_AVISO = 'No vendemos ni rentamos tus datos.';
+    private const DEL_AVISO = 'Los datos personales no se venden ni se rentan.';
 
-    private const DE_LOS_TERMINOS = 'FootwearPoint no es el vendedor final del calzado';
+    private const DE_LOS_TERMINOS = 'FootwearPoint no interviene en la compraventa del calzado';
 
     protected function setUp(): void
     {
@@ -63,8 +64,10 @@ class DocumentosLegalesTest extends TestCase
             ->assertSee('Aviso de privacidad')
             // TG-402 (A39): sube con cada versión del aviso, igual que se hizo
             // con los términos en TG-339.
-            ->assertSee('Versión 1.4')
-            ->assertSee('21 de noviembre de 2026')
+            // La version y la fecha salen de config/legal.php. Escritas a
+            // mano, esta prueba rompia en cada version publicada.
+            ->assertSee('Versión '.DocumentosLegales::version(DocumentosLegales::AVISO))
+            ->assertSee(DocumentosLegales::fecha(DocumentosLegales::AVISO))
             ->assertSee(self::DEL_AVISO);
     }
 
@@ -75,8 +78,8 @@ class DocumentosLegalesTest extends TestCase
         $this->get(route('terminos'))
             ->assertOk()
             ->assertSee('Términos y condiciones')
-            ->assertSee('Versión 1.5')
-            ->assertSee('29 de noviembre de 2026')
+            ->assertSee('Versión '.DocumentosLegales::version(DocumentosLegales::TERMINOS))
+            ->assertSee(DocumentosLegales::fecha(DocumentosLegales::TERMINOS))
             ->assertSee(self::DE_LOS_TERMINOS);
     }
 
@@ -127,7 +130,7 @@ class DocumentosLegalesTest extends TestCase
             $this->assertDatabaseHas('aceptaciones_legales', [
                 'usuario_id' => $empleado->id,
                 'tipo_documento' => $tipo,
-                'version' => \App\Support\DocumentosLegales::version($tipo),
+                'version' => DocumentosLegales::version($tipo),
             ]);
         }
     }
@@ -203,8 +206,8 @@ class DocumentosLegalesTest extends TestCase
     public function test_el_aviso_1_1_trae_los_apartados_de_la_lfpdppp(): void
     {
         $this->get(route('aviso-privacidad'))->assertOk()
-            ->assertSee('Quién es responsable de tus datos')
-            ->assertSee('Finalidades necesarias para el servicio')
+            ->assertSee('Responsables del tratamiento')
+            ->assertSee('Finalidades necesarias para la prestación del servicio')
             ->assertSee('Finalidades secundarias')
             ->assertSee('Mercado Pago')
             ->assertSee('Railway')
@@ -212,7 +215,7 @@ class DocumentosLegalesTest extends TestCase
             ->assertSee('Firebase')
             ->assertSee('Anthropic')
             ->assertSee('Derechos ARCO')
-            ->assertSee('Revocar el consentimiento')
+            ->assertSee('Revocación del consentimiento')
             ->assertSee('Cookies')
             ->assertSee('Cambios a este aviso')
             ->assertSee('Secretaría Anticorrupción y Buen Gobierno')
@@ -239,8 +242,8 @@ class DocumentosLegalesTest extends TestCase
         ]);
 
         $this->get(route('aviso-privacidad'))->assertOk()
-            ->assertSee('Para conocer el domicilio de FootwearPoint')
-            ->assertDontSee('Domicilio de FootwearPoint:')
+            ->assertSee('El domicilio del responsable se proporciona a solicitud')
+            ->assertDontSee('Domicilio del responsable:')
             ->assertDontSee('dirigida a');
         $this->get(route('terminos'))->assertOk()
             ->assertSee('los tribunales competentes que correspondan conforme a la ley');
@@ -255,7 +258,7 @@ class DocumentosLegalesTest extends TestCase
         ]);
 
         $this->get(route('aviso-privacidad'))->assertOk()
-            ->assertSee('Domicilio de FootwearPoint: Calle Prueba 123, Ciudad de Prueba.')
+            ->assertSee('Domicilio del responsable: Calle Prueba 123, Ciudad de Prueba.')
             ->assertSee('el Equipo de Privacidad');
         $this->get(route('terminos'))->assertOk()
             ->assertSee('los tribunales de Ciudad de Prueba');
@@ -298,7 +301,7 @@ class DocumentosLegalesTest extends TestCase
         $this->assertDatabaseHas('aceptaciones_legales', [
             'usuario_id' => $empleado->id,
             'tipo_documento' => 'aviso_privacidad',
-            'version' => \App\Support\DocumentosLegales::version('aviso_privacidad'),
+            'version' => DocumentosLegales::version(DocumentosLegales::AVISO),
         ]);
     }
 }

@@ -26,7 +26,7 @@ class TerminosTG321Test extends TestCase
 
     private const SECCIONES = [
         'terminos-que-es', 'terminos-cuentas', 'terminos-mensualidad', 'terminos-pagos',
-        'terminos-vencimiento', 'terminos-pedidos', 'terminos-vales', 'terminos-contenido', 'terminos-responsabilidad',
+        'terminos-vencimiento', 'terminos-pedidos', 'terminos-vales', 'terminos-datos', 'terminos-contenido', 'terminos-responsabilidad',
         'terminos-cambios', 'terminos-ley', 'terminos-contacto',
     ];
 
@@ -83,33 +83,33 @@ class TerminosTG321Test extends TestCase
     public function test_explica_los_cuatro_roles_y_que_la_plataforma_no_vende(): void
     {
         $this->assertDice(
-            'La plataforma (FootwearPoint)',
-            'La distribuidora contrata la plataforma',
-            'El cliente mayorista compra calzado a una distribuidora para revenderlo',
-            'El cliente directo compra calzado a una distribuidora para sí mismo',
-            'FootwearPoint no es el vendedor final del calzado',
+            'presta el servicio de software',
+            'La distribuidora contrata el servicio',
+            'El cliente mayorista adquiere calzado de una distribuidora para su reventa',
+            'El cliente directo adquiere calzado de una distribuidora para consumo propio',
+            'FootwearPoint no interviene en la compraventa del calzado',
         );
         $this->assertNoDice('revendedor');
     }
 
     public function test_pide_mayoria_de_edad(): void
     {
-        $this->assertDice('Debes ser mayor de edad (18 años o más)');
+        $this->assertDice('mayor de edad (18 años o más)');
     }
 
     /** El primer mes antes del panel: es lo que hace CobroInicialPendiente. */
     public function test_el_primer_mes_se_paga_antes_de_usar_el_panel(): void
     {
         $this->assertTrue(class_exists(CobroInicialPendiente::class));
-        $this->assertDice('El primer mes se paga antes de usar el panel.');
+        $this->assertDice('El primer mes se paga antes de acceder al panel.');
     }
 
     public function test_renovacion_y_cancelacion_sin_cobros_automaticos(): void
     {
         $this->assertDice(
-            'No hay cobros automáticos',
-            'Para no renovar basta con no pagar el mes siguiente',
-            'Para cancelar el servicio',
+            'No existen cargos recurrentes automáticos',
+            'Para no renovar basta con no cubrir la mensualidad siguiente',
+            'Para dar de baja la distribuidora',
         );
     }
 
@@ -120,12 +120,12 @@ class TerminosTG321Test extends TestCase
 
     public function test_trae_la_clausula_sin_cfdi(): void
     {
-        $this->assertDice('no emite factura electrónica (CFDI) por la mensualidad ni cobra IVA');
+        $this->assertDice('no emite comprobante fiscal digital (CFDI) por la mensualidad ni traslada IVA');
     }
 
     public function test_formas_de_pago_y_que_la_plataforma_no_recibe_el_dinero(): void
     {
-        $this->assertDice('Mercado Pago:', 'Transferencia:', 'En la sucursal:', 'FootwearPoint no recibe ni guarda el dinero');
+        $this->assertDice('Mercado Pago:', 'Transferencia:', 'En sucursal:', 'FootwearPoint no recibe, custodia ni administra el importe');
     }
 
     public function test_licencia_coherente_con_el_archivo_license(): void
@@ -136,24 +136,24 @@ class TerminosTG321Test extends TestCase
         $this->assertDice(
             'todos los derechos reservados',
             'limitada, no exclusiva, intransferible y revocable',
-            'declara que tiene derecho a usarlos',
+            'manifiesta contar con los derechos necesarios',
         );
     }
 
     public function test_reglas_de_la_nota_de_cambio(): void
     {
         $this->assertDice(
-            'Su importe es lo que realmente pagaste por lo que devuelves.',
-            'Puedes devolver solo una parte del pedido',
-            'Solo se usa con la distribuidora que la emitió, en un pedido tuyo, completa y en un solo pedido.',
-            'No se usa en Venta local',
+            'Su importe corresponde a lo efectivamente pagado por el producto devuelto.',
+            'La devolución puede ser parcial, por productos o por piezas',
+            'Solo puede aplicarse con la distribuidora que la emitió, en un pedido del mismo titular, de forma íntegra y en una sola operación.',
+            'No es aplicable en venta local',
         );
     }
 
     /** La vigencia de la nota la define cada distribuidora; el texto no fija un número. */
     public function test_la_vigencia_de_la_nota_la_define_la_distribuidora(): void
     {
-        $this->assertDice('Su vigencia la define tu distribuidora; la fecha de vencimiento aparece en cada nota.');
+        $this->assertDice('La vigencia la determina la distribuidora y se indica en cada nota.');
         $this->assertNoDice('60 días');
     }
 
@@ -161,8 +161,8 @@ class TerminosTG321Test extends TestCase
     public function test_el_sobrante_dice_los_dias_con_que_lo_genera_el_sistema(): void
     {
         $this->assertDice(
-            'Si el pedido cuesta menos que la nota, la nota se usa completa y la diferencia queda en un vale nuevo a tu favor, que vence '
-            .Vale::DIAS_VIGENCIA_TIPIFICADO.' días después de generarse.'
+            'Si el pedido es de menor importe que la nota, esta se aplica en su totalidad y la diferencia se emite como vale nuevo, con vigencia de '
+            .Vale::DIAS_VIGENCIA_TIPIFICADO.' días contados desde su generación.'
         );
     }
 

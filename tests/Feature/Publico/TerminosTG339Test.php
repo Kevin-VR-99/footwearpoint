@@ -3,7 +3,6 @@
 namespace Tests\Feature\Publico;
 
 use App\Services\Suscripcion\CalendarioVencimiento;
-use App\Support\DocumentosLegales;
 use Tests\TestCase;
 
 /**
@@ -39,14 +38,14 @@ class TerminosTG339Test extends TestCase
         $html = $this->get(route('terminos'))->assertOk()->getContent();
         $this->assertStringContainsString('href="#terminos-vencimiento"', $html);
         $this->assertSame(1, substr_count($html, 'id="terminos-vencimiento"'));
-        $this->assertDice('Vencimiento, gracia y cancelación de la mensualidad');
+        $this->assertDice('Vencimiento, gracia, suspensión y cancelación');
     }
 
     public function test_avisos_antes_y_el_dia_del_vencimiento(): void
     {
         $this->assertDice(
-            '3 días y 1 día antes del vencimiento, y el mismo día del vencimiento por correo y en el panel',
-            'Ese día la distribuidora sigue activa.',
+            'tres días y un día antes del vencimiento, y el mismo día del vencimiento por correo y en el panel',
+            'Ese día la distribuidora conserva su operación normal.',
         );
     }
 
@@ -57,7 +56,7 @@ class TerminosTG339Test extends TestCase
 
         $this->assertSame(5, $dias);
         $this->assertDice(
-            "durante los {$dias} días siguientes al vencimiento, la mensualidad queda vencida, pero la distribuidora sigue operando con normalidad",
+            "durante los {$dias} días siguientes al vencimiento la mensualidad se considera vencida, pero la operación continúa con normalidad",
         );
     }
 
@@ -66,8 +65,8 @@ class TerminosTG339Test extends TestCase
     {
         $this->assertSame('aviso', config('suscripcion.vencimiento'));
         $this->assertDice(
-            'a partir del sexto día sin pago, FootwearPoint podrá suspender a la distribuidora',
-            'su personal solo puede entrar a la pantalla de pago del panel hasta que se pague',
+            'a partir del sexto día sin pago, FootwearPoint podrá suspender el acceso',
+            'el personal de la distribuidora solo podrá ingresar a la pantalla de pago',
         );
         $this->assertStringNotContainsString('será suspendida', mb_strtolower($this->texto()));
     }
@@ -76,11 +75,11 @@ class TerminosTG339Test extends TestCase
     {
         $this->assertDice(
             'el nuevo vencimiento es el anterior más un mes',
-            'el nuevo vencimiento es la fecha en que se aplica el pago más un mes',
+            'el nuevo vencimiento es la fecha de aplicación del pago más un mes',
             'del 31 de enero pasa al 28 de febrero, o al 29 si el año es bisiesto',
-            'al aplicarse el pago se reactiva',
-            'no se levanta con un pago',
-            'La app móvil no cobra la mensualidad.',
+            'La aplicación del pago reactiva automáticamente a la distribuidora suspendida por falta de pago.',
+            'no se levantan mediante el pago',
+            'La aplicación móvil no procesa este cobro.',
         );
     }
 
@@ -88,12 +87,17 @@ class TerminosTG339Test extends TestCase
     public function test_cancelacion_sin_reglas_inventadas(): void
     {
         $this->assertDice(
-            'Para no renovar basta con no pagar el mes siguiente',
-            'Hoy no hay un botón para cancelar desde el panel.',
+            'Para no renovar basta con no cubrir la mensualidad siguiente',
+            'Actualmente la baja no puede realizarse desde el panel.',
+            // 1.5: la mensualidad se declara no reembolsable. Antes 'reembols'
+            // estaba prohibida; la regla de fondo sigue siendo la misma, que es
+            // no prometer devoluciones que no hacemos, y por eso se queda
+            // prohibido 'devolvemos la mensualidad'.
+            'no es reembolsable ni prorrateable',
         );
 
         $texto = mb_strtolower($this->texto());
-        foreach (['reembols', 'devolvemos la mensualidad', '76 bis', 'en cumplimiento', 'cumple con'] as $frase) {
+        foreach (['devolvemos la mensualidad', '76 bis', 'en cumplimiento', 'cumple con'] as $frase) {
             $this->assertStringNotContainsString($frase, $texto, "Los términos no deberían decir «{$frase}»");
         }
     }

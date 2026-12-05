@@ -95,7 +95,7 @@ class AvisoPrivacidadTG322Test extends TestCase
 
     public function test_distingue_la_plataforma_de_cada_distribuidora(): void
     {
-        $this->assertDice('es la plataforma tecnológica', 'es un negocio independiente', 'por cuenta de la distribuidora');
+        $this->assertDice('responsable de los datos con los que opera la plataforma', 'es un negocio independiente', 'FootwearPoint trata esos datos como encargado, únicamente para prestarle el servicio');
     }
 
     public function test_habla_de_clientes_mayoristas_y_no_de_revendedores(): void
@@ -111,7 +111,7 @@ class AvisoPrivacidadTG322Test extends TestCase
         $this->assertDice(
             // Personal: teléfono y dirección que pedirá el alta de usuarios.
             'Personal de la distribuidora: nombre, correo, teléfono, dirección',
-            'foto de perfil opcional, que puedes subir desde el panel o desde la app',
+            'fotografía de perfil opcional, que puede cargarse desde el panel o desde la aplicación móvil',
             'cookies técnicas',
             'Google Maps',
         );
@@ -120,9 +120,9 @@ class AvisoPrivacidadTG322Test extends TestCase
     public function test_el_registro_de_actividad_dice_que_guarda_y_cuanto_tiempo(): void
     {
         $this->assertDice(
-            'un registro por persona, por día y por canal',
-            'no guarda tu dirección IP',
-            'se conserva 90 días y después se borra',
+            'un registro por cuenta, por día y por canal',
+            'no incluye dirección IP',
+            'se conserva 90 días y posteriormente se elimina',
             'se conservan 24 meses',
         );
     }
@@ -140,7 +140,7 @@ class AvisoPrivacidadTG322Test extends TestCase
     {
         config(['legal.contacto_arco' => null]);
 
-        $this->assertDice('artículo 28 de la LFPDPPP', 'dentro de los plazos que fija la LFPDPPP');
+        $this->assertDice('artículo 28 de la LFPDPPP', 'dentro de los plazos previstos en la LFPDPPP');
         $this->assertNoDice('20 días', '15 días', 'dirigida a');
     }
 
