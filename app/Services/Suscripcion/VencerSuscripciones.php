@@ -198,7 +198,7 @@ class VencerSuscripciones
     {
         $variables = $this->variables($suscripcion, $dias);
 
-        foreach ($this->destinatarios($distribuidora) as $correo => $nombre) {
+        foreach (self::destinatarios($distribuidora) as $correo => $nombre) {
             try {
                 Mail::to($correo)->send(new AvisoVencimientoSuscripcionMail(
                     nombreDistribuidora: $distribuidora->nombre_comercial,
@@ -226,7 +226,7 @@ class VencerSuscripciones
     }
 
     /** @return array<string, ?string> */
-    private function destinatarios(Distribuidora $distribuidora): array
+    public static function destinatarios(Distribuidora $distribuidora): array
     {
         $administradores = DistribuidoraStaff::with('usuario')
             ->where('distribuidora_id', $distribuidora->id)

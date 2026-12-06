@@ -44,7 +44,7 @@ class TerminosTG412Test extends TestCase
      */
     public function test_es_la_version_vigente(): void
     {
-        $this->assertSame('1.6', DocumentosLegales::version(DocumentosLegales::TERMINOS));
+        $this->assertSame('1.7', DocumentosLegales::version(DocumentosLegales::TERMINOS));
         $this->assertDice(
             'Versión '.DocumentosLegales::version(DocumentosLegales::TERMINOS),
             DocumentosLegales::fecha(DocumentosLegales::TERMINOS),

@@ -22,6 +22,8 @@ return [
         // Evaluación Sprint 5: IP en un solo lugar, fuera «conciliar los
         // pagos», seguridad ampliada sin apoyarse en auditoría.
         '1.5' => '0a8faf01793c6a34d3beb702c47e4dc05e898ac089688a5ac99f98f294ebf07a',
+        // Baja: se borra a los 60 días o tras 12 meses sin pagar.
+        '1.6' => '080cd7ceccdc6debf80b5ec10dc844352fbb1aa2a43abe094f28ee5f564051e9',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',
@@ -35,5 +37,7 @@ return [
         // de la distribuidora, y disponibilidad con límite de responsabilidad.
         // Es 1.6 porque la 1.5 de arriba ya se publicó.
         '1.6' => '8987a2bfadaaf40fc6d7629c82413c499097913b1af116d24cd90f278a9a5daa',
+        // Baja: 60 días (antes 30) y borrado tras 12 meses sin pagar.
+        '1.7' => 'd1ecd685de6dd96a569f4e23105a2ce8ab642f6d233ce465b7471ab32322bace',
     ],
 ];

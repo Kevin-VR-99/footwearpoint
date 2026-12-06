@@ -165,8 +165,10 @@
         <li>Antes de su eliminación se calculan <strong>totales mensuales agregados</strong> de uso, que se conservan <strong>24 meses</strong>. Los totales no permiten identificar a una persona.</li>
     </ul>
     <p>
-        Los demás datos se conservan mientras la cuenta esté activa y, después, durante los plazos que exijan las
-        disposiciones aplicables. Las copias de respaldo se conservan <strong>30 días</strong> y se eliminan de
+        Los demás datos se conservan mientras la cuenta exista. Si una distribuidora solicita su baja, su
+        información se elimina <strong>60 días</strong> después; si deja de cubrir la mensualidad durante
+        <strong>12 meses</strong>, también se elimina, con aviso previo por correo. Solo se conservan los datos que
+        exijan las disposiciones aplicables, como el registro de los pagos de la mensualidad. Las copias de respaldo se conservan <strong>30 días</strong> y se eliminan de
         forma automática.
     </p>
 
