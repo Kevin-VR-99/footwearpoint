@@ -154,7 +154,8 @@ class TerminosTG321Test extends TestCase
     public function test_la_vigencia_de_la_nota_la_define_la_distribuidora(): void
     {
         $this->assertDice('La vigencia la determina la distribuidora y se indica en cada nota.');
-        $this->assertNoDice('60 días');
+        // 1.7 usa «60 días» para la baja (punto 8); aquí solo importa la nota.
+        $this->assertNoDice('vigencia de 60 días');
     }
 
     /** El vale de sobrante es fijo: el número sale de la misma constante que usa el sistema. */

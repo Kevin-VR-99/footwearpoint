@@ -10,6 +10,7 @@ use App\Support\PropietarioActual;
 use App\Support\Tenant;
 use Database\Seeders\AdminGeneralSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -46,6 +47,7 @@ class VerDatosDistribuidoraTest extends TestCase
         $marcas = Marca::count();
         $productos = Producto::count();
         $ramirez->update(['logotipo_url' => 'https://ejemplo.test/logo-ramirez.png']);
+        Mail::fake();
 
         $this->actingAs($this->adminGeneral);
         app(PermissionRegistrar::class)->setPermissionsTeamId(0);
@@ -62,14 +64,22 @@ class VerDatosDistribuidoraTest extends TestCase
             ->assertSee('Logotipo de Calzados Ramírez')
             ->assertSee('Razón social')
             ->assertSee('CRA010101AAA')
-            ->assertSee('Borrar definitivamente')
-            ->assertDontSee('No se puede deshacer')
-            ->call('eliminarDistribuidora');
+            // Términos 1.7: activa, primero se registra su baja.
+            ->assertSee('Registrar baja')
+            ->assertDontSee('Borrar definitivamente')
+            ->call('pedirBorrado')
+            ->call('eliminarDistribuidora')
+            ->assertSet('mensaje', 'Primero registra la baja de la distribuidora.');
 
         $this->assertDatabaseHas('distribuidoras', ['id' => $ramirez->id]);
 
         Livewire::test('admin.distribuidoras-index')
             ->call('verDatos', $ramirez->id)
+            ->call('pedirBaja')
+            ->call('registrarBaja')
+            ->assertSee('Cancelar baja')
+            ->assertSee('Borrar definitivamente')
+            ->assertDontSee('No se puede deshacer')
             ->call('pedirBorrado')
             ->assertSee('No se puede deshacer')
             ->assertSee('El catálogo compartido se queda')

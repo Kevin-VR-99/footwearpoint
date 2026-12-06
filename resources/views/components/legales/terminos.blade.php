@@ -176,6 +176,7 @@
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Para no renovar</strong> basta con no cubrir la mensualidad siguiente. No se genera cargo adicional alguno: la mensualidad vence y se aplica lo previsto en este punto.</li>
         <li>Para dar de baja la distribuidora debe enviarse la solicitud al correo de contacto. Actualmente la baja no puede realizarse desde el panel.</li>
+        <li>Registrada la baja, la cuenta queda suspendida y se confirma por correo la fecha en que se eliminará la información. Hasta esa fecha la baja puede cancelarse por el correo de contacto.</li>
         <li>Antes de cancelar conviene exportar la información conforme al punto 8.</li>
     </ul>
 
@@ -227,7 +228,8 @@
     </p>
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Exportación.</strong> Mientras la cuenta esté activa, la distribuidora puede generar desde el panel exportaciones de sus pedidos y de sus reportes en formato de hoja de cálculo o PDF. Los archivos generados tienen una vigencia de descarga limitada, que se indica en el propio panel.</li>
-        <li><strong>Conservación tras la baja.</strong> Solicitada la baja, la información se conserva durante <strong>30 días naturales</strong>, plazo durante el cual puede requerirse una copia por el correo de contacto. Transcurrido ese plazo, la información se elimina de los sistemas en operación, salvo la que deba conservarse por disposición legal.</li>
+        <li><strong>Conservación tras la baja.</strong> Registrada la baja, la información se conserva durante <strong>60 días naturales</strong>, plazo durante el cual puede requerirse una copia por el correo de contacto. Siete días antes de que concluya se envía un aviso por correo. Transcurrido ese plazo, la información se elimina de forma automática de los sistemas en operación y se notifica por correo, salvo la que deba conservarse por disposición legal, como el registro de los pagos de la mensualidad.</li>
+        <li><strong>Falta de pago prolongada.</strong> Si la mensualidad no se cubre durante <strong>12 meses</strong> contados desde el último día pagado, la información se elimina de la misma forma. Se avisa por correo <strong>30 y 7 días antes</strong>, y cubrir la mensualidad antes de esa fecha evita la eliminación. Mientras no se cumpla ese plazo, la información se conserva aunque la mensualidad esté vencida o la cuenta suspendida.</li>
         <li><strong>Respaldos.</strong> Las copias de respaldo tienen una conservación de 30 días y se eliminan de forma automática. Una baja puede verse reflejada en los respaldos hasta el término de ese plazo.</li>
         <li><strong>Responsabilidad sobre lo capturado.</strong> La distribuidora responde de la licitud y veracidad de los datos que captura y de contar con el consentimiento de sus titulares cuando la ley lo exija.</li>
     </ul>

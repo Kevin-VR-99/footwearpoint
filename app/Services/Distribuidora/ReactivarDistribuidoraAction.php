@@ -37,15 +37,24 @@ class ReactivarDistribuidoraAction
             }
 
             $previos = ['estado' => $actual->estado, 'motivo_suspension' => $actual->motivo_suspension];
+            $nuevos = ['estado' => 'activa', 'motivo_suspension' => null];
 
+            if ($actual->baja_solicitada_at !== null) {
+                $previos['baja_solicitada_at'] = $actual->baja_solicitada_at->toDateString();
+                $nuevos['baja_solicitada_at'] = null;
+            }
+
+            // Reactivar una baja la cancela. Si debe la mensualidad, el
+            // comando diario la vuelve a suspender por falta de pago.
             $actual->update([
                 'estado' => 'activa',
                 'motivo_suspension' => null,
+                'baja_solicitada_at' => null,
             ]);
 
             // TG-334: sin distribuidora; lo ve el admin general.
             app(RegistrarAuditoriaAction::class)->ejecutar('distribuidora.reactivada', 'distribuidora', (int) $actual->id,
-                $previos, ['estado' => 'activa', 'motivo_suspension' => null]);
+                $previos, $nuevos);
 
             return $actual;
         });

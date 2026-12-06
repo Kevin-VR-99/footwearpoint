@@ -40,13 +40,14 @@ class EliminarDistribuidoraAction
 
     public function __construct(private readonly RegistrarAuditoriaAction $auditoria) {}
 
-    public function ejecutar(Distribuidora $distribuidora): string
+    /** @param  string  $motivo  manual (botón del admin general), baja o sin_pago (distribuidoras:depurar) */
+    public function ejecutar(Distribuidora $distribuidora, string $motivo = 'manual'): string
     {
         $nombre = $distribuidora->nombre_comercial;
         $logotipo = $distribuidora->logotipo_url;
         $id = $distribuidora->id;
 
-        DB::transaction(function () use ($id) {
+        DB::transaction(function () use ($id, $motivo) {
             $actual = Distribuidora::query()->lockForUpdate()->findOrFail($id);
             $usuarios = $this->usuariosVinculados($id);
             $revendedores = DB::table('revendedor_distribuidora')
@@ -54,7 +55,7 @@ class EliminarDistribuidoraAction
                 ->pluck('revendedor_id')
                 ->all();
 
-            $this->registrarBorrado($actual, $usuarios, $revendedores);
+            $this->registrarBorrado($actual, $usuarios, $revendedores, $motivo);
 
             foreach (self::ANTES_DE_LA_CASA as $tabla) {
                 $consulta = DB::table($tabla)->where('distribuidora_id', $id);
@@ -89,7 +90,7 @@ class EliminarDistribuidoraAction
      * @param  list<int>  $usuarios
      * @param  list<int>  $revendedores
      */
-    private function registrarBorrado(Distribuidora $actual, array $usuarios, array $revendedores): void
+    private function registrarBorrado(Distribuidora $actual, array $usuarios, array $revendedores, string $motivo): void
     {
         $id = $actual->id;
         $usuario = Auth::user();
@@ -121,7 +122,17 @@ class EliminarDistribuidoraAction
                     'email' => $usuario?->email,
                 ],
                 'borrada_en' => now()->toIso8601String(),
+                'motivo' => $motivo,
                 'conteos' => $conteos,
+                // Los pagos de la mensualidad a FootwearPoint se conservan aquí
+                // aunque se borre la distribuidora (obligación fiscal).
+                'pagos_mensualidad' => DB::table('pagos')
+                    ->where('distribuidora_id', $id)
+                    ->whereNotNull('suscripcion_id')
+                    ->orderBy('id')
+                    ->get(['folio', 'metodo', 'monto', 'estado', 'fecha_pago', 'referencia_externa'])
+                    ->map(fn ($pago) => (array) $pago)
+                    ->all(),
                 'usuarios_vinculados_ids' => $usuarios,
             ],
         );

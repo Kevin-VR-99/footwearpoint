@@ -1,4 +1,4 @@
-{{-- Aviso de vencimiento de la mensualidad. El texto es la plantilla «suscripcion_*» de /admin/correos. --}}
+{{-- Avisos automáticos (mensualidad, baja y borrado). El texto es la plantilla de /admin/correos. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
