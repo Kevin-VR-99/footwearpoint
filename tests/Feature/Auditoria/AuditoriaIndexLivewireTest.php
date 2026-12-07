@@ -87,7 +87,7 @@ class AuditoriaIndexLivewireTest extends TestCase
             'entidad_id' => 1,
             'ip_origen' => '127.0.0.1',
         ]);
-        Auditoria::create([
+        $pago = Auditoria::create([
             'usuario_id' => $admin->id,
             'distribuidora_id' => Tenant::id(),
             'accion' => 'pago.anticipo',
@@ -96,10 +96,13 @@ class AuditoriaIndexLivewireTest extends TestCase
             'ip_origen' => '127.0.0.1',
         ]);
 
-        Livewire::test('auditoria.index')
+        $pantalla = Livewire::test('auditoria.index')
             ->set('filtro_accion', 'pago.anticipo')
             ->assertSee('pago.anticipo')
+            ->call('toggleDetalle', $pago->id)
             ->assertSee('#2')
             ->assertDontSee('>#1</span>');
+
+        $this->assertSame([$pago->id], $pantalla->instance()->registros->pluck('id')->all());
     }
 }

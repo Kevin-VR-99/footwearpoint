@@ -12,7 +12,7 @@
 @php
     use App\Support\Auditoria\EtiquetasAuditoria;
 
-    $columnas = $conDistribuidora ? 7 : 6;
+    $columnas = 5;
 @endphp
 
 {{-- TG-267 (U7): filtros y listado compartidos por la auditoría de la distribuidora y la del admin general. --}}
@@ -80,67 +80,37 @@
     <div class="divide-y divide-slate-100 md:hidden">
         @forelse ($registros as $row)
             @php
-                $area = EtiquetasAuditoria::area($row->accion);
                 $abierto = $detalleId === $row->id;
+                $usuario = $row->usuario ? ($row->usuario->nombreVisible() ?: $row->usuario->email) : 'Sistema';
+                $ip = filled($row->ip_origen) ? $row->ip_origen : 'Sin IP';
             @endphp
             <article class="p-4" wire:key="aud-movil-{{ $row->id }}">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <x-panel.insignia :variante="EtiquetasAuditoria::varianteArea($area)" punto>{{ $area }}</x-panel.insignia>
-                        <h3 class="mt-1.5 text-sm font-semibold text-fp-sidebar">{{ EtiquetasAuditoria::etiqueta($row->accion) }}</h3>
-                        <p class="mt-0.5 font-mono text-[11px] text-slate-500">{{ $row->accion }}</p>
-                    </div>
-                    <div class="shrink-0 text-right tabular-nums">
-                        <p class="text-xs font-medium text-slate-700">{{ optional($row->created_at)->format('d/m/Y') ?? '—' }}</p>
-                        @if ($row->created_at)
-                            <p class="text-[11px] text-fp-text-muted">{{ $row->created_at->format('H:i:s') }}</p>
-                        @endif
-                    </div>
-                </div>
-
-                <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-                    <div>
-                        <dt class="text-fp-text-muted">Usuario</dt>
-                        <dd class="font-medium text-slate-800">{{ $row->usuario?->nombreVisible() ?? '—' }}</dd>
-                        @if ($row->usuario?->email)
-                            <dd class="truncate text-slate-500">{{ $row->usuario->email }}</dd>
-                        @endif
+                <div wire:click="toggleDetalle({{ $row->id }})" class="cursor-pointer">
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="text-sm font-semibold text-fp-sidebar">{{ EtiquetasAuditoria::etiqueta($row->accion) }}</h3>
+                        <span class="shrink-0 text-right text-xs tabular-nums text-slate-600">
+                            {{ EtiquetasAuditoria::fechaCorta($row->created_at) }}
+                        </span>
                     </div>
 
-                    @if ($conDistribuidora)
+                    <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
                         <div>
-                            <dt class="text-fp-text-muted">Distribuidora</dt>
-                            <dd class="mt-0.5">
-                                @if ($row->distribuidora_id)
-                                    <span class="font-medium text-slate-700" data-distribuidora-auditoria>{{ $row->distribuidora?->nombre_comercial ?: $row->distribuidora?->razon_social }}</span>
-                                @else
-                                    <x-panel.insignia variante="neutral">Plataforma</x-panel.insignia>
-                                @endif
-                            </dd>
+                            <dt class="text-fp-text-muted">Usuario</dt>
+                            <dd class="font-medium text-slate-800">{{ $usuario }}</dd>
                         </div>
-                    @endif
 
-                    <div>
-                        <dt class="text-fp-text-muted">Entidad</dt>
-                        <dd class="font-medium text-slate-700">
-                            {{ EtiquetasAuditoria::entidad($row->entidad_tipo) }}
-                            @if ($row->entidad_id)
-                                <span class="text-slate-500">#{{ $row->entidad_id }}</span>
-                            @endif
-                        </dd>
+                        <div>
+                            <dt class="text-fp-text-muted">IP</dt>
+                            <dd class="tabular-nums text-slate-600">{{ $ip }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-3 flex justify-end">
+                        <button type="button" wire:click.stop="toggleDetalle({{ $row->id }})"
+                            class="fp-accion fp-accion-primaria" aria-expanded="{{ $abierto ? 'true' : 'false' }}">
+                            {{ $abierto ? 'Ocultar' : 'Ver detalle' }}
+                        </button>
                     </div>
-
-                    <div>
-                        <dt class="text-fp-text-muted">IP</dt>
-                        <dd class="tabular-nums text-slate-600">{{ $row->ip_origen ?? '—' }}</dd>
-                    </div>
-                </dl>
-
-                <div class="mt-3 flex justify-end">
-                    <button type="button" wire:click="toggleDetalle({{ $row->id }})"
-                        class="fp-accion fp-accion-primaria" aria-expanded="{{ $abierto ? 'true' : 'false' }}">
-                        {{ $abierto ? 'Ocultar' : 'Detalle' }}
-                    </button>
                 </div>
 
                 @if ($abierto)
@@ -159,13 +129,9 @@
         <table class="fp-tabla min-w-full text-sm">
             <thead class="bg-fp-page text-left text-[11px] uppercase tracking-wide text-slate-600">
                 <tr>
-                    <th class="px-4 py-3 font-medium">Fecha</th>
+                    <th class="px-4 py-3 font-medium">Fecha y hora</th>
                     <th class="px-4 py-3 font-medium">Usuario</th>
-                    @if ($conDistribuidora)
-                        <th class="px-4 py-3 font-medium">Distribuidora</th>
-                    @endif
                     <th class="px-4 py-3 font-medium">Acción</th>
-                    <th class="px-4 py-3 font-medium">Entidad</th>
                     <th class="px-4 py-3 font-medium">IP</th>
                     <th class="px-4 py-3 font-medium"><span class="sr-only">Detalle</span></th>
                 </tr>
@@ -173,47 +139,27 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse ($registros as $row)
                     @php
-                        $area = EtiquetasAuditoria::area($row->accion);
                         $abierto = $detalleId === $row->id;
+                        $usuario = $row->usuario ? ($row->usuario->nombreVisible() ?: $row->usuario->email) : 'Sistema';
+                        $ip = filled($row->ip_origen) ? $row->ip_origen : 'Sin IP';
                     @endphp
-                    <tr class="hover:bg-slate-50/80" wire:key="aud-{{ $row->id }}">
-                        <td class="whitespace-nowrap px-4 py-3 tabular-nums">
-                            <div class="font-medium text-slate-800">{{ optional($row->created_at)->format('d/m/Y') ?? '—' }}</div>
-                            @if ($row->created_at)
-                                <div class="text-xs text-fp-text-muted">{{ $row->created_at->format('H:i:s') }}</div>
-                            @endif
+                    <tr wire:click="toggleDetalle({{ $row->id }})" class="cursor-pointer hover:bg-slate-50/80" wire:key="aud-{{ $row->id }}">
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-800 tabular-nums">
+                            {{ EtiquetasAuditoria::fechaCorta($row->created_at) }}
                         </td>
-                        <td class="px-4 py-3">
-                            <div class="font-medium text-slate-800">{{ $row->usuario?->nombreVisible() ?? '—' }}</div>
-                            @if ($row->usuario?->email)
-                                <div class="text-xs text-slate-500">{{ $row->usuario->email }}</div>
-                            @endif
+                        <td class="px-4 py-3 font-medium text-slate-800">
+                            {{ $usuario }}
                         </td>
-                        @if ($conDistribuidora)
-                            <td class="px-4 py-3">
-                                @if ($row->distribuidora_id)
-                                    <span class="text-slate-700" data-distribuidora-auditoria>{{ $row->distribuidora?->nombre_comercial ?: $row->distribuidora?->razon_social }}</span>
-                                @else
-                                    <x-panel.insignia variante="neutral">Plataforma</x-panel.insignia>
-                                @endif
-                            </td>
-                        @endif
-                        <td class="px-4 py-3">
-                            <x-panel.insignia :variante="EtiquetasAuditoria::varianteArea($area)" punto>{{ $area }}</x-panel.insignia>
-                            <div class="mt-1 font-medium text-fp-sidebar">{{ EtiquetasAuditoria::etiqueta($row->accion) }}</div>
-                            <div class="mt-0.5 font-mono text-[11px] text-slate-500">{{ $row->accion }}</div>
+                        <td class="px-4 py-3 font-medium text-fp-sidebar">
+                            {{ EtiquetasAuditoria::etiqueta($row->accion) }}
                         </td>
-                        <td class="px-4 py-3 text-slate-700">
-                            {{ EtiquetasAuditoria::entidad($row->entidad_tipo) }}
-                            @if ($row->entidad_id)
-                                <span class="text-slate-500">#{{ $row->entidad_id }}</span>
-                            @endif
+                        <td class="whitespace-nowrap px-4 py-3 text-xs tabular-nums text-slate-500">
+                            {{ $ip }}
                         </td>
-                        <td class="px-4 py-3 text-xs tabular-nums text-slate-500">{{ $row->ip_origen ?? '—' }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
-                            <button type="button" wire:click="toggleDetalle({{ $row->id }})"
+                            <button type="button" wire:click.stop="toggleDetalle({{ $row->id }})"
                                 class="fp-accion fp-accion-primaria" aria-expanded="{{ $abierto ? 'true' : 'false' }}">
-                                {{ $abierto ? 'Ocultar' : 'Detalle' }}
+                                {{ $abierto ? 'Ocultar' : 'Ver detalle' }}
                             </button>
                         </td>
                     </tr>

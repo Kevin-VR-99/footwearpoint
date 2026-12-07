@@ -236,8 +236,18 @@ class SesionesEnAuditoriaTest extends TestCase
         }
 
         $this->get(route('admin.auditoria'))->assertOk()
+            ->assertSee($otraAdmin->nombreVisible());
+
+        $sesionRamirez = Auditoria::withoutGlobalScopes()
+            ->where('usuario_id', $empleado->id)
+            ->where('accion', RegistrarSesionAction::INICIO_PANEL)
+            ->latest('id')
+            ->firstOrFail();
+
+        Livewire::test('admin.auditoria')
+            ->call('toggleDetalle', $sesionRamirez->id)
             ->assertSee('Calzados Ramírez')
-            ->assertSee($otraAdmin->email);
+            ->assertSee($empleado->email);
     }
 
     /** El admin general no empieza a ver el resto de la auditoría de cada distribuidora. */

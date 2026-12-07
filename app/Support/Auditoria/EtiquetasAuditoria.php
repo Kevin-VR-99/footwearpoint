@@ -2,8 +2,15 @@
 
 namespace App\Support\Auditoria;
 
+use App\Models\Auditoria;
+use App\Models\ClienteDirecto;
+use App\Models\Revendedor;
+use App\Models\Usuario;
+use App\Services\Auditoria\RegistrarAuditoriaAction;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -458,5 +465,205 @@ final class EtiquetasAuditoria
     public static function areasDe(Collection $acciones): Collection
     {
         return $acciones->map(fn ($accion) => self::area($accion))->unique()->sort()->values();
+    }
+
+    public static function fechaCorta(mixed $fecha): string
+    {
+        $cdmx = self::aCdmx($fecha);
+
+        return $cdmx !== null ? $cdmx->isoFormat('DD/MM/YYYY h:mm a') : '—';
+    }
+
+    public static function fechaCompleta(mixed $fecha): string
+    {
+        $cdmx = self::aCdmx($fecha);
+
+        if ($cdmx === null) {
+            return '—';
+        }
+
+        $articulo = $cdmx->format('g') === '1' ? 'a la' : 'a las';
+
+        return $cdmx->isoFormat('dddd D [de] MMMM [de] YYYY').' '.$articulo.' '.$cdmx->isoFormat('h:mm a').' (hora CDMX)';
+    }
+
+    public static function rolUsuario(Auditoria $auditoria): ?string
+    {
+        if ($auditoria->usuario_id === null) {
+            return null;
+        }
+
+        $roles = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->where('model_has_roles.model_type', (new Usuario)->getMorphClass())
+            ->where('model_has_roles.model_id', $auditoria->usuario_id)
+            ->get(['roles.name', 'model_has_roles.team_id']);
+
+        $rol = $auditoria->distribuidora_id !== null
+            ? $roles->firstWhere('team_id', (int) $auditoria->distribuidora_id)?->name
+            : null;
+
+        $rol ??= $roles->firstWhere('team_id', 0)?->name ?? $roles->first()?->name;
+
+        if ($rol !== null) {
+            return match ($rol) {
+                'admin_general' => 'admin general',
+                'admin_distribuidora' => 'admin de distribuidora',
+                'empleado' => 'empleado',
+                default => str_replace('_', ' ', $rol),
+            };
+        }
+
+        $contacto = $auditoria->usuario?->contacto();
+
+        return match (true) {
+            $contacto instanceof Revendedor => 'mayorista',
+            $contacto instanceof ClienteDirecto => 'cliente directo',
+            default => null,
+        };
+    }
+
+    public static function descripcion(Auditoria $auditoria): string
+    {
+        if ($auditoria->usuario === null) {
+            $actor = 'El sistema (tarea automática)';
+        } else {
+            $nombre = $auditoria->usuario->nombreVisible() ?: ($auditoria->usuario->email ?: 'Usuario #'.$auditoria->usuario_id);
+            $rol = self::rolUsuario($auditoria);
+            $actor = $rol !== null ? "{$nombre} ({$rol})" : $nombre;
+        }
+
+        $previos = RegistrarAuditoriaAction::limpiar($auditoria->datos_previos);
+        $nuevos = RegistrarAuditoriaAction::limpiar($auditoria->datos_nuevos);
+        $detalle = self::filasDetalle($previos, $nuevos);
+
+        $accion = $auditoria->accion;
+        $esCreacion = (bool) preg_match('/(?:^|[._])(cread[oa]|creada_automaticamente|agregad[oa])$/', $accion);
+        $esEliminacion = (bool) preg_match('/(?:^|[._])(eliminad[oa](?:_definitivamente)?|borrad[oa](?:_definitivamente)?)$/', $accion);
+        $esEdicion = ! $esCreacion && ! $esEliminacion && (
+            $detalle['modo'] === 'cambio'
+            || (bool) preg_match('/(?:^|[._])(actualizad[oa]s?|modificad[oa]|cambiado)$/', $accion)
+        );
+
+        $objeto = self::objetoEntidad($auditoria, $previos ?? [], $nuevos ?? []);
+
+        $accionTexto = match (true) {
+            $esCreacion && $objeto !== '' => "creó {$objeto}",
+            $esEliminacion && $objeto !== '' => "eliminó {$objeto}",
+            $esEdicion && $objeto !== '' => "editó {$objeto}",
+            $objeto !== '' => 'registró «'.self::etiqueta($accion)."» sobre {$objeto}",
+            default => 'registró «'.self::etiqueta($accion).'»',
+        };
+
+        $fechaTexto = $auditoria->created_at !== null
+            ? 'el '.self::fechaCompleta($auditoria->created_at)
+            : 'en fecha no registrada';
+
+        $ipTexto = filled($auditoria->ip_origen)
+            ? 'desde la IP '.$auditoria->ip_origen
+            : 'sin IP (proceso interno)';
+
+        $texto = "{$actor} {$accionTexto} {$fechaTexto}, {$ipTexto}.";
+
+        if ($esEdicion && $detalle['modo'] === 'cambio') {
+            $cambiados = array_values(array_map(
+                fn (array $fila) => $fila['campo'],
+                array_filter($detalle['filas'], fn (array $fila) => $fila['cambio'])
+            ));
+
+            $total = count($cambiados);
+
+            if ($total > 0) {
+                $lista = $total === 1
+                    ? $cambiados[0]
+                    : implode(', ', array_slice($cambiados, 0, -1)).' y '.$cambiados[$total - 1];
+                $palabra = $total === 1 ? 'campo' : 'campos';
+                $texto .= " Cambió {$total} {$palabra}: {$lista}.";
+            }
+        }
+
+        return $texto;
+    }
+
+    private static function aCdmx(mixed $fecha): ?CarbonInterface
+    {
+        if ($fecha === null || $fecha === '') {
+            return null;
+        }
+
+        try {
+            $carbon = $fecha instanceof CarbonInterface ? $fecha->copy() : Carbon::parse($fecha);
+
+            return $carbon->timezone('America/Mexico_City')->locale('es');
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private static function objetoEntidad(Auditoria $auditoria, array $previos, array $nuevos): string
+    {
+        if ($auditoria->entidad_tipo === null || $auditoria->entidad_tipo === '') {
+            return '';
+        }
+
+        $nombreEntidad = mb_strtolower(self::entidad($auditoria->entidad_tipo));
+        $partes = [self::articuloEntidad($auditoria->entidad_tipo).' '.$nombreEntidad];
+
+        $referencia = null;
+        if ($auditoria->entidad_tipo === 'plantilla_correo') {
+            $clave = $nuevos['clave'] ?? $previos['clave'] ?? null;
+            if (is_string($clave) && $clave !== '') {
+                $referencia = config("correos.plantillas.{$clave}.nombre") ?? Str::ucfirst(str_replace('_', ' ', $clave));
+            }
+        } else {
+            $candidato = $nuevos['nombre_comercial'] ?? $nuevos['nombre'] ?? $previos['nombre_comercial'] ?? $previos['nombre'] ?? null;
+            if (is_string($candidato) && trim($candidato) !== '') {
+                $referencia = trim($candidato);
+            }
+        }
+
+        if ($referencia !== null) {
+            $partes[] = "«{$referencia}»";
+        }
+
+        if ($auditoria->entidad_id !== null) {
+            $partes[] = '#'.$auditoria->entidad_id;
+        }
+
+        return implode(' ', $partes);
+    }
+
+    private static function articuloEntidad(string $entidadTipo): string
+    {
+        if ($entidadTipo === 'ajustes_plataforma') {
+            return 'los';
+        }
+
+        $femeninos = [
+            'actividad',
+            'caja_sesion',
+            'campana',
+            'categoria_directorio',
+            'categoria_producto',
+            'configuracion_ciclo',
+            'configuracion_distribuidora',
+            'disponibilidad_variante_campana',
+            'distribuidora',
+            'distribuidora_linea',
+            'importacion_catalogo',
+            'linea',
+            'marca',
+            'plantilla_correo',
+            'producto_campana',
+            'producto_imagen',
+            'revendedor_distribuidora',
+            'solicitud_cambio',
+            'suscripcion',
+            'temporada',
+            'variante',
+            'venta_directa',
+        ];
+
+        return in_array($entidadTipo, $femeninos, true) ? 'la' : 'el';
     }
 }
