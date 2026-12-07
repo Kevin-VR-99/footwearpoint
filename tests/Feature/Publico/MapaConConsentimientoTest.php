@@ -148,9 +148,10 @@ class MapaConConsentimientoTest extends TestCase
 
     public function test_el_aviso_subio_a_la_version_nueva(): void
     {
-        // 1.7: el contenido del mapa y las cookies no cambió; la revisión de
-        // Ailton tocó el punto 4, los artículos y el punto de seguridad.
-        $this->assertSame('1.7', DocumentosLegales::version(DocumentosLegales::AVISO));
+        // 1.8: el contenido del mapa y las cookies no cambió; la revisión de
+        // Ailton tocó el punto 4, los artículos, el punto de seguridad y la
+        // limpieza de patrones de IA.
+        $this->assertSame('1.8', DocumentosLegales::version(DocumentosLegales::AVISO));
         $this->assertDice('Versión '.DocumentosLegales::version(DocumentosLegales::AVISO));
     }
 

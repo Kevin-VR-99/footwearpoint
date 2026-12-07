@@ -10,7 +10,8 @@ use App\Support\Tenant;
  * TG-333 (K35) — Inicios y cierres de sesión en la auditoría.
  *
  * Es por persona y sirve para seguridad; no tiene nada que ver con el
- * registro de actividad de A43 (actividad_diaria), que es anónimo y cuenta uso.
+ * registro de uso de A43 (actividad_diaria), que TG-274 eliminó por no tener
+ * ya ninguna pantalla que lo leyera.
  *
  * Qué se guarda (lo que ya declara el aviso de privacidad 1.3):
  *  - quién, qué y cuándo (usuario, acción y fecha);

@@ -198,11 +198,16 @@ Railway está en **UTC**; la Ciudad de México va en UTC-6 todo el año.
 
 | Servicio | Start command | Schedule (UTC) | Ciudad de México |
 |---|---|---|---|
-| `footwearpoint-limpiar-actividad` | `php artisan actividad:limpiar` | `0 10 * * *` | 4:00 |
+| `footwearpoint-limpiar-auditorias` | `php artisan auditorias:limpiar` | `0 10 * * *` | 4:00 |
 | `footwearpoint-limpiar-tokens` | `php artisan sanctum:prune-expired --hours=24` | `30 10 * * *` | 4:30 |
 | `footwearpoint-vencer-suscripcion` | `php artisan suscripciones:vencer` | `20 14 * * *` | 8:20 |
 | `footwearpoint-depurar-distribuidoras` | `php artisan distribuidoras:depurar` | `40 14 * * *` | 8:40 |
 
+- **TG-274: hay que renombrar el servicio que ya existe.** `footwearpoint-limpiar-actividad` corría
+  `actividad:limpiar`, que se eliminó con el registro de uso; si se deja, el cron falla todas las noches.
+  Cambia su start command por `php artisan auditorias:limpiar` y, si se puede, su nombre. El nuevo borra
+  los registros de auditoría de más de 12 meses, que es el plazo que declara el punto 4 del aviso de
+  privacidad: si no corre, las direcciones IP se guardan más tiempo del que dice el documento.
 - `footwearpoint-limpiar-tokens` es el de la sección E; `footwearpoint-vencer-suscripcion`, el de la J.
 - Ninguno está en `routes/console.php`.
 
