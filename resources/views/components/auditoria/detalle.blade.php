@@ -15,6 +15,7 @@
         default => ['antes' => 'Antes', 'despues' => 'Después'],
     };
     $rol = EtiquetasAuditoria::rolUsuario($registro);
+    $canal = EtiquetasAuditoria::canalSesion($registro);
 @endphp
 
 <div x-data="{ tecnico: false }" data-detalle-auditoria="{{ $registro->id }}" class="space-y-4">
@@ -83,10 +84,18 @@
                 <dt class="text-fp-text-muted">IP</dt>
                 <dd class="mt-0.5 font-medium tabular-nums text-slate-800">{{ filled($registro->ip_origen) ? $registro->ip_origen : 'Sin IP' }}</dd>
             </div>
+
+            @if ($canal !== null)
+                <div>
+                    <dt class="text-fp-text-muted">Canal</dt>
+                    <dd class="mt-0.5 font-medium text-slate-800">{{ $canal }}</dd>
+                </div>
+            @endif
         </dl>
     </section>
 
-    {{-- c. Cambios realizados --}}
+    {{-- c. Cambios realizados (no aplica a sesiones: el canal va arriba) --}}
+    @if (! str_starts_with((string) $registro->accion, 'sesion.'))
     <section>
         <h4 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Cambios realizados</h4>
         @if ($detalle['modo'] === 'ninguno')
@@ -159,6 +168,7 @@
             </div>
         @endif
     </section>
+    @endif
 
     {{-- d. ¿Dónde se guarda? y e. ¿De dónde sale la IP? (solo admin general) --}}
     @if ($conDistribuidora)
