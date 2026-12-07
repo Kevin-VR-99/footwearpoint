@@ -16,8 +16,11 @@ use Throwable;
  * privacidad no le ponía plazo. Los 12 meses son los que declara el punto 4 del
  * aviso, y AvisoPrivacidadTG322Test amarra los dos números.
  *
- * NO TOCA aceptaciones_legales. Esa IP es la prueba de que una persona aceptó
- * una versión concreta: borrarla deja a FootwearPoint sin con qué demostrarlo.
+ * DEJA DOS COSAS EN PIE. El registro de pagos de una distribuidora ya borrada,
+ * que vive dentro de una fila de auditoría (ver ACCION_QUE_NO_SE_BORRA) y se
+ * conserva por obligación fiscal. Y la tabla aceptaciones_legales, que no toca:
+ * esa IP es la prueba de que una persona aceptó una versión concreta, y
+ * borrarla deja a FootwearPoint sin con qué demostrarlo.
  *
  * SE PUEDE REPETIR. Correrlo dos veces el mismo día borra lo mismo la primera
  * vez y nada la segunda, que es lo que hace falta en un cron que se reintenta.
@@ -29,6 +32,17 @@ class LimpiarAuditorias extends Command
 {
     /** Los mismos que dice el punto 4 del aviso de privacidad. */
     public const MESES_DE_CONSERVACION = 12;
+
+    /**
+     * La unica fila de auditoria que NO se borra con el plazo general.
+     *
+     * EliminarDistribuidoraAction guarda dentro de ella, en
+     * datos_nuevos.pagos_mensualidad, el registro de los pagos de la
+     * mensualidad de una distribuidora ya borrada. Es el unico sitio donde
+     * queda, se conserva por obligacion fiscal, y el punto 4 del aviso promete
+     * conservarlo: borrarlo a los 12 meses incumpliria las dos cosas.
+     */
+    public const ACCION_QUE_NO_SE_BORRA = 'distribuidora.borrada_definitivamente';
 
     /** Por tandas para no pedirle a la base un DELETE enorme de un golpe. */
     private const TANDA = 1000;
@@ -49,6 +63,7 @@ class LimpiarAuditorias extends Command
                 // plataforma, y no puede depender de quien tenga sesion.
                 $tanda = Auditoria::withoutGlobalScopes()
                     ->where('created_at', '<', $corte)
+                    ->where('accion', '!=', self::ACCION_QUE_NO_SE_BORRA)
                     ->limit(self::TANDA)
                     ->delete();
 

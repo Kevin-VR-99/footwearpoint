@@ -90,6 +90,29 @@ class LimpiarAuditoriasTest extends TestCase
         $this->assertSame($despuesDeLaPrimera, $this->auditorias());
     }
 
+    /**
+     * El registro fiscal de los pagos vive dentro de una fila de auditoría.
+     *
+     * EliminarDistribuidoraAction guarda en esa fila los pagos de la
+     * mensualidad de una distribuidora ya borrada, y es el único sitio donde
+     * quedan. El punto 4 del aviso promete conservarlos; la purga general los
+     * borraría a los 12 meses junto con todo lo demás.
+     */
+    public function test_no_borra_el_registro_de_pagos_de_una_distribuidora_borrada(): void
+    {
+        DB::table('auditorias')->delete();
+
+        $this->auditoriaDeHace(36, LimpiarAuditorias::ACCION_QUE_NO_SE_BORRA);
+        $this->auditoriaDeHace(36, 'otra.cosa_vieja');
+
+        $this->artisan('auditorias:limpiar')->assertSuccessful();
+
+        $this->assertSame(
+            [LimpiarAuditorias::ACCION_QUE_NO_SE_BORRA],
+            Auditoria::withoutGlobalScopes()->pluck('accion')->all()
+        );
+    }
+
     /** El plazo del comando es el que declara el punto 4 del aviso. */
     public function test_el_plazo_es_de_doce_meses(): void
     {
