@@ -101,20 +101,26 @@ artículo 76 Bis de la LFPC. Desde el 27/11 muestran el domicilio del
 responsable en Ocosingo, quién atiende las solicitudes ARCO y los tribunales
 competentes. Para operar comercialmente se revisarían con un abogado.
 
-**5. ¿Por qué licencia propietaria y no MIT?**
+**5. ¿Qué tipo de licencia tiene?**
 
-El proyecto traía «MIT» heredado de la plantilla de Laravel; nadie lo había
-decidido. El equipo confirmó el 25/10/2026 que es software propietario, con
-todos los derechos reservados. Por eso hay un archivo LICENSE y composer.json
-dice «proprietary». Las bibliotecas de código abierto que usamos conservan su
-propia licencia.
+Software propietario, con todos los derechos reservados. La web se ofrece como
+servicio por suscripción mensual (SaaS) y la app se distribuye sin costo
+(freeware); en los dos casos el uso se rige por los términos, que hacen de
+contrato de licencia de usuario final. El proyecto traía «MIT» heredado de la
+plantilla de Laravel; el equipo confirmó el 25/10/2026 que es propietario, por
+eso hay un archivo LICENSE y composer.json dice «proprietary». Las bibliotecas
+de código abierto (Laravel, Livewire, Tailwind y Vite con MIT; Flutter con BSD
+de 3 cláusulas) conservan su propia licencia. Desde los términos 1.9 esto está
+escrito en el punto 9.
 
-**6. ¿Por qué la auditoría guarda la IP en el panel y no en la app?**
+**6. ¿Dónde se guarda la IP?**
 
-Porque solo guardamos lo que el aviso de privacidad declara. El aviso cubre la
-bitácora del panel, «quién hizo qué, cuándo y desde qué IP», y no declara la IP
-para la app. El navegador no se guarda en ningún caso. Si algún día hiciera
-falta, primero se cambia el aviso y se pide aceptarlo.
+En la auditoría: inicios y cierres de sesión del panel, y las acciones hechas
+desde el panel o desde la app (por ejemplo un pago o un cambio de perfil). El
+inicio y cierre de sesión en la app no guardan IP. También en la aceptación de
+los documentos y, hasta 90 días, en los límites de intentos (inicio de sesión,
+restablecer contraseña y solicitud de alta). La auditoría se borra a los 12
+meses. Todo eso lo declara el aviso 1.9, en los puntos 2 y 4.
 
 **7. ¿Cómo evitan que un dato sensible termine en la auditoría?**
 

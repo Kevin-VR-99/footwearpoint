@@ -80,7 +80,7 @@ class MapaConConsentimientoTest extends TestCase
     public function test_separa_el_mapa_de_la_lista_de_encargados(): void
     {
         $this->assertDice(
-            'El mapa de Google Maps no constituye un encargo',
+            'Google Maps no es un encargado',
             'FootwearPoint no interviene en esa conexión ni recibe información derivada de ella',
         );
     }
@@ -150,8 +150,9 @@ class MapaConConsentimientoTest extends TestCase
     {
         // 1.8: el contenido del mapa y las cookies no cambió; la revisión de
         // Ailton tocó el punto 4, los artículos, el punto de seguridad y la
-        // limpieza de patrones de IA.
-        $this->assertSame('1.8', DocumentosLegales::version(DocumentosLegales::AVISO));
+        // limpieza de patrones de IA. 1.9: el mapa sigue igual; cambia la
+        // forma de decir que Google Maps no es encargado.
+        $this->assertSame('1.9', DocumentosLegales::version(DocumentosLegales::AVISO));
         $this->assertDice('Versión '.DocumentosLegales::version(DocumentosLegales::AVISO));
     }
 

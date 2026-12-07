@@ -242,8 +242,9 @@ class TransferenciaYOpenpayTest extends TestCase
         $this->get(route('aviso-privacidad'))
             ->assertOk()
             ->assertSee('banco, CLABE y titular de la cuenta')
-            // TG-322: redacción del aviso 1.3.
-            ->assertSee('FootwearPoint no lo recibe ni lo custodia');
+            // Aviso 1.9: que el importe no se recibe lo dicen los términos;
+            // el aviso habla del dato, el comprobante.
+            ->assertSee('De los pagos por transferencia se conserva el comprobante cargado');
 
         $this->get(route('terminos'))
             ->assertOk()

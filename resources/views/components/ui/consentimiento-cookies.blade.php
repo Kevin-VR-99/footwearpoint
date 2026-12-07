@@ -33,10 +33,10 @@
                  único tercero es el mapa, no hay analítica ni publicidad.
                  Prometer menos de lo que se hace es mentir igual. --}}
             <p class="mt-1 text-xs leading-relaxed text-slate-700">
-                Este sitio usa solo <strong>cookies técnicas</strong>, las que hacen falta para que funcione: tu sesión y
-                lo que elijas aquí. No hay analítica ni publicidad.
+                Este sitio usa solo <strong>cookies técnicas</strong>, las que hacen falta para que funcione: la sesión y
+                la preferencia que se elija aquí. No hay analítica ni publicidad.
                 La tienda de cada distribuidora puede mostrar un <strong>mapa de Google</strong>, que es un tercero:
-                solo se carga si tú lo permites.
+                solo se carga si se autoriza.
                 <a href="{{ route('aviso-privacidad') }}" class="fp-enlace font-medium text-fp-primary">Aviso de privacidad</a>
             </p>
         </div>
