@@ -278,4 +278,58 @@ class AuditoriaDetalleYListaTest extends TestCase
         $descCierre = EtiquetasAuditoria::descripcion($cierre);
         $this->assertStringContainsString('cerró sesión en el panel', $descCierre);
     }
+
+    public function test_detalle_de_sesion_muestra_canal_y_oculta_cambios(): void
+    {
+        $admin = $this->comoAdminGeneral();
+        $fecha = Carbon::create(2026, 12, 6, 22, 15, 0, 'America/Mexico_City');
+
+        $inicioPanel = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'sesion.inicio_panel',
+            'entidad_tipo' => 'usuario',
+            'entidad_id' => $admin->id,
+            'datos_nuevos' => ['canal' => 'panel'],
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        Livewire::test('admin.auditoria')
+            ->call('toggleDetalle', $inicioPanel->id)
+            ->assertSee('Canal')
+            ->assertSee('Panel web')
+            ->assertDontSee('Cambios realizados')
+            ->assertSee('Ver JSON técnico');
+
+        $inicioApp = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'sesion.inicio_app',
+            'entidad_tipo' => 'usuario',
+            'entidad_id' => $admin->id,
+            'datos_nuevos' => ['canal' => 'app'],
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        Livewire::test('admin.auditoria')
+            ->call('toggleDetalle', $inicioApp->id)
+            ->assertSee('Canal')
+            ->assertSee('App móvil')
+            ->assertDontSee('Cambios realizados');
+
+        $edicion = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'correos.plantilla_actualizada',
+            'entidad_tipo' => 'plantilla_correo',
+            'entidad_id' => 4,
+            'datos_previos' => ['asunto' => 'Antes'],
+            'datos_nuevos' => ['asunto' => 'Después'],
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        Livewire::test('admin.auditoria')
+            ->call('toggleDetalle', $edicion->id)
+            ->assertSee('Cambios realizados')
+            ->assertDontSee('Canal')
+            ->assertDontSee('Panel web')
+            ->assertDontSee('App móvil');
+    }
 }

@@ -523,6 +523,25 @@ final class EtiquetasAuditoria
         };
     }
 
+    public static function canalSesion(Auditoria $auditoria): ?string
+    {
+        if (! str_starts_with((string) $auditoria->accion, 'sesion.')) {
+            return null;
+        }
+
+        $canal = RegistrarAuditoriaAction::limpiar($auditoria->datos_nuevos)['canal'] ?? null;
+
+        if (! is_string($canal) || $canal === '') {
+            return null;
+        }
+
+        return match ($canal) {
+            'panel' => 'Panel web',
+            'app' => 'App móvil',
+            default => $canal,
+        };
+    }
+
     public static function descripcion(Auditoria $auditoria): string
     {
         if ($auditoria->usuario === null) {
