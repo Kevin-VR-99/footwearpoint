@@ -203,11 +203,12 @@ Railway está en **UTC**; la Ciudad de México va en UTC-6 todo el año.
 | `footwearpoint-vencer-suscripcion` | `php artisan suscripciones:vencer` | `20 14 * * *` | 8:20 |
 | `footwearpoint-depurar-distribuidoras` | `php artisan distribuidoras:depurar` | `40 14 * * *` | 8:40 |
 
-- **TG-274: hay que renombrar el servicio que ya existe.** `footwearpoint-limpiar-actividad` corría
-  `actividad:limpiar`, que se eliminó con el registro de uso; si se deja, el cron falla todas las noches.
-  Cambia su start command por `php artisan auditorias:limpiar` y, si se puede, su nombre. El nuevo borra
-  los registros de auditoría de más de 12 meses, que es el plazo que declara el punto 4 del aviso de
-  privacidad: si no corre, las direcciones IP se guardan más tiempo del que dice el documento.
+- **TG-274: `footwearpoint-limpiar-auditorias` es el servicio de siempre, renombrado.** Antes se llamaba
+  `footwearpoint-limpiar-actividad` y corría `actividad:limpiar`, que se eliminó con el registro de uso.
+  El start command y el nombre **ya se cambiaron en Railway** (6-dic-2026); el horario y la restart policy
+  se quedaron como estaban. Empieza a funcionar en cuanto se despliegue el merge que trae el comando:
+  hasta entonces falla, porque `auditorias:limpiar` todavía no existe en la imagen desplegada. Si no corre,
+  las direcciones IP se guardan más tiempo de los 12 meses que declara el punto 4 del aviso de privacidad.
 - `footwearpoint-limpiar-tokens` es el de la sección E; `footwearpoint-vencer-suscripcion`, el de la J.
 - Ninguno está en `routes/console.php`.
 
