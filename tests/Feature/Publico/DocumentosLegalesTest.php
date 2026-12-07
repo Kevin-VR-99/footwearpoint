@@ -148,6 +148,22 @@ class DocumentosLegalesTest extends TestCase
         $this->assertSame(0, AceptacionLegal::where('usuario_id', $empleado->id)->count());
     }
 
+    /** El mensaje se ve en pantalla y nombra solo el documento que no se marcó. */
+    public function test_marcar_solo_uno_dice_en_pantalla_cual_falta(): void
+    {
+        $this->actingAs($this->empleado());
+
+        Livewire::test('auth.aceptar-legales')
+            ->set('aviso', true)
+            ->call('aceptar')
+            ->assertSee('Falta aceptar los términos y condiciones');
+
+        Livewire::test('auth.aceptar-legales')
+            ->set('terminos', true)
+            ->call('aceptar')
+            ->assertSee('Falta aceptar el aviso de privacidad');
+    }
+
     public function test_si_solo_falta_un_documento_se_puede_aceptar_ese(): void
     {
         $empleado = $this->empleado();

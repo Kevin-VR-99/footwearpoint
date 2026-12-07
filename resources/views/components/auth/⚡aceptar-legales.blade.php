@@ -41,7 +41,7 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
         }
 
         if ($faltan !== []) {
-            $this->addError($casillaDe[$faltan[0]], $this->mensajeDocumentosFaltantes($requeridos));
+            $this->addError($casillaDe[$faltan[0]], $this->mensajeDocumentosFaltantes($faltan));
             return;
         }
 
@@ -68,16 +68,16 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
     }
 
 
-    /** @param  list<string>  $requeridos */
-    private function mensajeDocumentosFaltantes(array $requeridos): string
+    /** @param  list<string>  $faltan  Solo los que no marcó: así no pide otra vez el que ya marcó. */
+    private function mensajeDocumentosFaltantes(array $faltan): string
     {
-        if (count($requeridos) === 2) {
+        if (count($faltan) === 2) {
             return 'Debes aceptar el aviso de privacidad y los términos y condiciones.';
         }
 
-        return $requeridos[0] === DocumentosLegales::AVISO
-            ? 'Debes aceptar el aviso de privacidad.'
-            : 'Debes aceptar los términos y condiciones.';
+        return $faltan[0] === DocumentosLegales::AVISO
+            ? 'Falta aceptar el aviso de privacidad: marca su casilla para continuar.'
+            : 'Falta aceptar los términos y condiciones: marca su casilla para continuar.';
     }
 
     /**
@@ -151,9 +151,6 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
                 </div>
             </details>
         </div>
-        @error('aviso')
-            <p class="text-sm text-fp-danger">{{ $message }}</p>
-        @enderror
 
         {{-- Términos y condiciones --}}
         <div class="rounded-lg border border-slate-200 overflow-hidden">
@@ -187,6 +184,13 @@ new #[Layout('layouts.guest')] #[Title('Documentos legales — FootwearPoint')] 
                 </div>
             </details>
         </div>
+
+        {{-- Junto al botón, para que se vea: antes el de los términos no se mostraba. --}}
+        @foreach (['aviso', 'terminos'] as $casilla)
+            @error($casilla)
+                <p class="rounded-lg bg-fp-danger-soft px-3 py-2 text-sm text-fp-danger" role="alert" data-legales-falta>{{ $message }}</p>
+            @enderror
+        @endforeach
 
         <button type="submit"
                 class="fp-btn fp-btn-oscuro w-full py-2.5"
