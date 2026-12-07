@@ -1,4 +1,4 @@
-@props(['registro'])
+@props(['registro', 'conDistribuidora' => false])
 
 @php
     use App\Services\Auditoria\RegistrarAuditoriaAction;
@@ -160,22 +160,24 @@
         @endif
     </section>
 
-    {{-- d. ¿Dónde se guarda? y e. ¿De dónde sale la IP? --}}
-    <div class="grid gap-3 md:grid-cols-2">
-        <section class="rounded-xl border border-slate-200/80 bg-white p-3.5">
-            <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">¿Dónde se guarda?</h4>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600">
-                Se guarda en la tabla auditorias de la base de datos, como el registro #{{ $registro->id }}. El antes y el después quedan en formato JSON, en las columnas datos_previos y datos_nuevos. No se guardan contraseñas, tokens ni llaves de Mercado Pago; de la CLABE solo quedan los últimos 4 dígitos.
-            </p>
-        </section>
+    {{-- d. ¿Dónde se guarda? y e. ¿De dónde sale la IP? (solo admin general) --}}
+    @if ($conDistribuidora)
+        <div class="grid gap-3 md:grid-cols-2">
+            <section class="rounded-xl border border-slate-200/80 bg-white p-3.5">
+                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">¿Dónde se guarda?</h4>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                    Se guarda en la tabla auditorias de la base de datos, como el registro #{{ $registro->id }}. El antes y el después quedan en formato JSON, en las columnas datos_previos y datos_nuevos. No se guardan contraseñas, tokens ni llaves de Mercado Pago; de la CLABE solo quedan los últimos 4 dígitos.
+                </p>
+            </section>
 
-        <section class="rounded-xl border border-slate-200/80 bg-white p-3.5">
-            <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">¿De dónde sale la IP?</h4>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600">
-                Es la de la petición web, que llega por el proxy de Railway. Las tareas automáticas y los comandos programados no tienen IP.
-            </p>
-        </section>
-    </div>
+            <section class="rounded-xl border border-slate-200/80 bg-white p-3.5">
+                <h4 class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">¿De dónde sale la IP?</h4>
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                    Es la de la petición web, que llega por el proxy de Railway. Las tareas automáticas y los comandos programados no tienen IP.
+                </p>
+            </section>
+        </div>
+    @endif
 
     {{-- f. Ver JSON técnico --}}
     @if ($tieneJson)

@@ -4,8 +4,10 @@ namespace Tests\Feature\Auditoria;
 
 use App\Models\Auditoria;
 use App\Models\Usuario;
+use App\Support\Auditoria\EtiquetasAuditoria;
 use App\Support\PropietarioActual;
 use App\Support\Tenant;
+use Database\Seeders\DemoDistribuidoraSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -199,5 +201,81 @@ class AuditoriaDetalleYListaTest extends TestCase
             ->call('toggleDetalle', $eliminacion->id)
             ->assertSee($admin->nombreVisible().' (admin general) eliminó el producto «Tenis Urbano» #33 el domingo 6 de diciembre de 2026 a las 10:15 p. m. (hora CDMX), desde la IP 189.203.10.20.')
             ->assertDontSee('Cambió');
+    }
+
+    public function test_auditoria_de_distribuidora_oculta_secciones_tecnicas_de_base_e_ip(): void
+    {
+        $adminDist = Usuario::where('email', DemoDistribuidoraSeeder::ADMIN)->firstOrFail();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($adminDist);
+        Tenant::olvidarCache();
+        PropietarioActual::olvidarCache();
+        app(PermissionRegistrar::class)->setPermissionsTeamId(Tenant::id());
+
+        $registro = $this->crearRegistro([
+            'usuario_id' => $adminDist->id,
+            'distribuidora_id' => Tenant::id(),
+            'accion' => 'pedido.cambio_estado',
+            'entidad_tipo' => 'pedido',
+            'entidad_id' => 77,
+            'datos_previos' => ['estado' => 'colocado'],
+            'datos_nuevos' => ['estado' => 'listo_entrega'],
+            'ip_origen' => '189.203.11.22',
+        ], Carbon::create(2026, 12, 6, 22, 15, 0, 'America/Mexico_City'));
+
+        Livewire::test('auditoria.index')
+            ->call('toggleDetalle', $registro->id)
+            ->assertSee('¿Qué pasó?')
+            ->assertSee('Datos del movimiento')
+            ->assertSee('Cambios realizados')
+            ->assertDontSee('¿Dónde se guarda?')
+            ->assertDontSee('¿De dónde sale la IP?')
+            ->assertDontSee('tabla auditorias')
+            ->assertDontSee('datos_previos')
+            ->assertDontSee('Railway');
+    }
+
+    public function test_descripcion_para_acciones_no_edicion_y_sesiones(): void
+    {
+        $admin = $this->comoAdminGeneral();
+        $fecha = Carbon::create(2026, 12, 6, 22, 15, 0, 'America/Mexico_City');
+
+        $aprobada = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'distribuidora.aprobada',
+            'entidad_tipo' => 'distribuidora',
+            'entidad_id' => 5,
+            'datos_previos' => ['estado' => 'pendiente'],
+            'datos_nuevos' => ['estado' => 'activa'],
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        $inicio = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'sesion.inicio_panel',
+            'entidad_tipo' => 'usuario',
+            'entidad_id' => $admin->id,
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        $cierre = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'sesion.cierre_panel',
+            'entidad_tipo' => 'usuario',
+            'entidad_id' => $admin->id,
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        $descAprobada = EtiquetasAuditoria::descripcion($aprobada);
+        $this->assertStringNotContainsString('editó', $descAprobada);
+        $this->assertStringContainsString('registró «Distribuidora aprobada» sobre la distribuidora #5', $descAprobada);
+        $this->assertStringContainsString('Cambió 1 campo: Estado.', $descAprobada);
+
+        $descInicio = EtiquetasAuditoria::descripcion($inicio);
+        $this->assertStringContainsString('inició sesión en el panel', $descInicio);
+        $this->assertStringNotContainsString('registró «Inicio de sesión (panel)»', $descInicio);
+
+        $descCierre = EtiquetasAuditoria::descripcion($cierre);
+        $this->assertStringContainsString('cerró sesión en el panel', $descCierre);
     }
 }

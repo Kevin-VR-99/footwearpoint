@@ -115,7 +115,7 @@
 
                 @if ($abierto)
                     <div class="fp-desvanecer mt-3 rounded-xl border border-slate-200/80 bg-fp-page/70 p-3">
-                        <x-auditoria.detalle :registro="$row" />
+                        <x-auditoria.detalle :registro="$row" :con-distribuidora="$conDistribuidora" />
                     </div>
                 @endif
             </article>
@@ -166,7 +166,7 @@
                     @if ($abierto)
                         <tr class="fp-desvanecer bg-fp-page/70" wire:key="aud-det-{{ $row->id }}">
                             <td colspan="{{ $columnas }}" class="px-5 py-4">
-                                <x-auditoria.detalle :registro="$row" />
+                                <x-auditoria.detalle :registro="$row" :con-distribuidora="$conDistribuidora" />
                             </td>
                         </tr>
                     @endif

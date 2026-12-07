@@ -538,22 +538,32 @@ final class EtiquetasAuditoria
         $detalle = self::filasDetalle($previos, $nuevos);
 
         $accion = $auditoria->accion;
+        $esSesion = str_starts_with($accion, 'sesion.');
         $esCreacion = (bool) preg_match('/(?:^|[._])(cread[oa]|creada_automaticamente|agregad[oa])$/', $accion);
         $esEliminacion = (bool) preg_match('/(?:^|[._])(eliminad[oa](?:_definitivamente)?|borrad[oa](?:_definitivamente)?)$/', $accion);
-        $esEdicion = ! $esCreacion && ! $esEliminacion && (
-            $detalle['modo'] === 'cambio'
-            || (bool) preg_match('/(?:^|[._])(actualizad[oa]s?|modificad[oa]|cambiado)$/', $accion)
-        );
+        $esEdicion = ! $esSesion && ! $esCreacion && ! $esEliminacion
+            && (bool) preg_match('/(?:^|[._])(actualizad[oa]s?|modificad[oa]|cambiado)$/', $accion);
 
         $objeto = self::objetoEntidad($auditoria, $previos ?? [], $nuevos ?? []);
 
-        $accionTexto = match (true) {
-            $esCreacion && $objeto !== '' => "creó {$objeto}",
-            $esEliminacion && $objeto !== '' => "eliminó {$objeto}",
-            $esEdicion && $objeto !== '' => "editó {$objeto}",
-            $objeto !== '' => 'registró «'.self::etiqueta($accion)."» sobre {$objeto}",
-            default => 'registró «'.self::etiqueta($accion).'»',
-        };
+        if ($esSesion) {
+            $accionTexto = match ($accion) {
+                'sesion.inicio_panel' => 'inició sesión en el panel',
+                'sesion.inicio_recordado' => 'inició sesión en el panel (recordado)',
+                'sesion.cierre_panel' => 'cerró sesión en el panel',
+                'sesion.inicio_app' => 'inició sesión en la app',
+                'sesion.cierre_app' => 'cerró sesión en la app',
+                default => 'registró «'.self::etiqueta($accion).'»',
+            };
+        } else {
+            $accionTexto = match (true) {
+                $esCreacion && $objeto !== '' => "creó {$objeto}",
+                $esEliminacion && $objeto !== '' => "eliminó {$objeto}",
+                $esEdicion && $objeto !== '' => "editó {$objeto}",
+                $objeto !== '' => 'registró «'.self::etiqueta($accion)."» sobre {$objeto}",
+                default => 'registró «'.self::etiqueta($accion).'»',
+            };
+        }
 
         $fechaTexto = $auditoria->created_at !== null
             ? 'el '.self::fechaCompleta($auditoria->created_at)
@@ -565,7 +575,7 @@ final class EtiquetasAuditoria
 
         $texto = "{$actor} {$accionTexto} {$fechaTexto}, {$ipTexto}.";
 
-        if ($esEdicion && $detalle['modo'] === 'cambio') {
+        if (! $esCreacion && ! $esEliminacion && $detalle['modo'] === 'cambio') {
             $cambiados = array_values(array_map(
                 fn (array $fila) => $fila['campo'],
                 array_filter($detalle['filas'], fn (array $fila) => $fila['cambio'])
