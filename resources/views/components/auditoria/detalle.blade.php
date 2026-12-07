@@ -8,7 +8,6 @@
     $previos = RegistrarAuditoriaAction::limpiar($registro->datos_previos);
     $nuevos = RegistrarAuditoriaAction::limpiar($registro->datos_nuevos);
     $detalle = EtiquetasAuditoria::filasDetalle($previos, $nuevos);
-    $tieneJson = ! empty($previos) || ! empty($nuevos);
     $columnas = match ($detalle['modo']) {
         'alta' => ['despues' => 'Después'],
         'baja' => ['antes' => 'Antes'],
@@ -54,15 +53,17 @@
                 </dd>
             </div>
 
-            <div>
-                <dt class="text-fp-text-muted">Sobre qué fue</dt>
-                <dd class="mt-0.5 font-medium text-slate-800">
-                    {{ EtiquetasAuditoria::entidad($registro->entidad_tipo) }}
-                    @if ($registro->entidad_id !== null)
-                        <span class="text-slate-500">#{{ $registro->entidad_id }}</span>
-                    @endif
-                </dd>
-            </div>
+            @if (! str_starts_with((string) $registro->accion, 'sesion.'))
+                <div>
+                    <dt class="text-fp-text-muted">Sobre qué fue</dt>
+                    <dd class="mt-0.5 font-medium text-slate-800">
+                        {{ EtiquetasAuditoria::entidad($registro->entidad_tipo) }}
+                        @if ($registro->entidad_id !== null)
+                            <span class="text-slate-500">#{{ $registro->entidad_id }}</span>
+                        @endif
+                    </dd>
+                </div>
+            @endif
 
             <div>
                 <dt class="text-fp-text-muted">Distribuidora</dt>
@@ -189,25 +190,16 @@
         </div>
     @endif
 
-    {{-- f. Ver JSON técnico --}}
-    @if ($tieneJson)
-        <div>
-            <button type="button" @click="tecnico = !tecnico"
-                class="fp-enlace rounded text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-fp-primary/40"
-                :aria-expanded="tecnico.toString()">
-                <span x-text="tecnico ? 'Ocultar JSON técnico' : 'Ver JSON técnico'">Ver JSON técnico</span>
-            </button>
+    {{-- f. Ver JSON técnico: el registro completo, armado al renderizar --}}
+    <div>
+        <button type="button" @click="tecnico = !tecnico"
+            class="fp-enlace rounded text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-fp-primary/40"
+            :aria-expanded="tecnico.toString()">
+            <span x-text="tecnico ? 'Ocultar JSON técnico' : 'Ver JSON técnico'">Ver JSON técnico</span>
+        </button>
 
-            <div x-show="tecnico" x-cloak class="mt-3 grid gap-3 md:grid-cols-2">
-                <div>
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Antes</p>
-                    <pre class="overflow-x-auto rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">{{ $previos ? json_encode($previos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : '—' }}</pre>
-                </div>
-                <div>
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Después</p>
-                    <pre class="overflow-x-auto rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">{{ $nuevos ? json_encode($nuevos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : '—' }}</pre>
-                </div>
-            </div>
+        <div x-show="tecnico" x-cloak class="mt-3">
+            <pre class="overflow-x-auto rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-700">{{ EtiquetasAuditoria::jsonCompleto($registro) }}</pre>
         </div>
-    @endif
+    </div>
 </div>
