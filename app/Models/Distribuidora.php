@@ -27,6 +27,9 @@ class Distribuidora extends Model
     /** Suspensión del comando diario, al terminar la gracia sin pagar la mensualidad. */
     public const MOTIVO_FALTA_PAGO = 'falta_pago';
 
+    /** Baja registrada por el admin general: a los 60 días se borra sola. */
+    public const MOTIVO_BAJA = 'baja';
+
     protected $fillable = [
         'nombre_comercial',
         'razon_social',
@@ -49,6 +52,7 @@ class Distribuidora extends Model
         'fecha_aprobacion',
         'motivo_rechazo',
         'motivo_suspension',
+        'baja_solicitada_at',
     ];
 
     protected $casts = [
@@ -57,6 +61,7 @@ class Distribuidora extends Model
         'telefono_es_whatsapp' => 'boolean',
         'fecha_solicitud' => 'datetime',
         'fecha_aprobacion' => 'datetime',
+        'baja_solicitada_at' => 'date',
     ];
 
     /** TG-196 / TG-220: false si está pendiente, suspendida o rechazada. */

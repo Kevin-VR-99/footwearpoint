@@ -46,6 +46,11 @@ class DatosSolicitudDistribuidoraAction
             'fecha_solicitud'     => $distribuidora->fecha_solicitud?->toIso8601String(),
             'fecha_aprobacion'    => $distribuidora->fecha_aprobacion?->toIso8601String(),
             'motivo_rechazo'      => $distribuidora->motivo_rechazo,
+            // Términos 1.7: con baja registrada, el día en que se borra sola.
+            'baja_solicitada_at'  => $distribuidora->baja_solicitada_at?->toDateString(),
+            'fecha_borrado'       => $distribuidora->baja_solicitada_at
+                ? DepurarDistribuidoras::fechaBorradoPorBaja($distribuidora)->toDateString()
+                : null,
             'administradores'     => $administradores->map(fn (DistribuidoraStaff $staff) => [
                 'nombre' => $staff->usuario?->nombre,
                 'email'  => $staff->usuario?->email,

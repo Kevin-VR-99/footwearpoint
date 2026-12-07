@@ -62,19 +62,15 @@ php artisan suscripciones:vencer --suspender --dry-run
 
 ## Cron
 
-No está creado. Cuando se decida activarlo, es un servicio cron aparte, igual
-que el de recolección vencida, con el mismo repositorio y las mismas variables
-que la app.
+Existe en Railway: `footwearpoint-vencer-suscripcion`, con el mismo repositorio
+y las mismas variables que la app, schedule `20 14 * * *` (8:20 de la Ciudad de
+México; Railway usa UTC), start command `php artisan suscripciones:vencer` y
+restart policy Never.
 
-1. En Railway: **New** → **Empty Service**, nombre `footwearpoint-vencer-suscripcion`.
-2. Conectar el mismo repositorio.
-3. Variables: las mismas de la app. Dejar `SUSCRIPCION_VENCIMIENTO` sin definir
-   mientras solo se quiera avisar. Ponerla en `suspender` solo al activar el corte.
-4. **Settings** → **Cron Schedule**: `20 14 * * *` (8:20 de la Ciudad de México;
-   Railway usa UTC).
-5. **Start Command**: `php artisan suscripciones:vencer`
-   (o `php artisan suscripciones:vencer --suspender` si el corte va en el comando
-   y no en la variable).
-6. Restart policy: Never.
+Desde el 6-dic-2026 tiene `SUSCRIPCION_VENCIMIENTO=suspender`: al sexto día sin
+pago suspende por falta de pago. Para volver a solo avisar, se borra esa
+variable del servicio.
 
-El servicio no se crea con este cambio.
+Después corre `footwearpoint-depurar-distribuidoras` (8:40), que borra las
+distribuidoras con baja de hace 60 días o con 12 meses sin pagar
+(`docs/railway-produccion.md`, sección J).

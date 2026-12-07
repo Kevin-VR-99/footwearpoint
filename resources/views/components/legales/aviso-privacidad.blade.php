@@ -175,7 +175,10 @@
     <h2 id="aviso-conservacion" class="fp-legal-titulo">{{ $titulo('aviso-conservacion') }}</h2>
     <p>Cada dato se conserva únicamente el tiempo necesario para la finalidad que lo justifica:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Datos de la cuenta y de la operación:</strong> mientras la cuenta esté activa. Solicitada la baja de una distribuidora se conservan <strong>30 días naturales</strong>, plazo en el que puede pedirse una copia por el correo de contacto, y después se eliminan de los sistemas en operación, salvo lo que deba conservarse por disposición legal.</li>
+        <li><strong>Datos de la cuenta y de la operación:</strong> mientras la cuenta exista.</li>
+        <li><strong>Tras la baja de una distribuidora:</strong> su información se elimina <strong>60 días</strong> después de registrada la baja. En ese plazo puede pedirse una copia por el correo de contacto, y antes de que concluya se avisa por correo.</li>
+        <li><strong>Por falta de pago prolongada:</strong> si la mensualidad no se cubre durante <strong>12 meses</strong>, la información también se elimina, con aviso previo por correo. Cubrir la mensualidad antes de esa fecha evita la eliminación.</li>
+        <li><strong>En los dos casos</strong> solo se conservan los datos que exijan las disposiciones aplicables, como el registro de los pagos de la mensualidad.</li>
         <li><strong>Registro de uso:</strong> para medir el volumen de operación de la plataforma se conserva <strong>un registro por cuenta, por día y por canal</strong> (panel web o aplicación móvil). Contiene únicamente esos tres datos: <strong>no incluye dirección IP ni las operaciones realizadas</strong>, conforme a la tabla del punto 2. Cada registro se conserva <strong>90 días</strong> y posteriormente se elimina.</li>
         <li><strong>Totales de uso:</strong> antes de eliminar el registro anterior se calculan <strong>totales mensuales agregados</strong>, que se conservan <strong>24 meses</strong>. Los totales no permiten identificar a una persona.</li>
         <li><strong>Copias de respaldo:</strong> se conservan <strong>30 días</strong> y se eliminan de forma automática.</li>

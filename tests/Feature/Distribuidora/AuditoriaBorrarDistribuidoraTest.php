@@ -10,6 +10,7 @@ use App\Support\Tenant;
 use Database\Seeders\AdminGeneralSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -38,11 +39,14 @@ class AuditoriaBorrarDistribuidoraTest extends TestCase
         $pedidos = DB::table('pedidos')->where('distribuidora_id', $ramirez->id)->count();
         $sucursales = DB::table('sucursales')->where('distribuidora_id', $ramirez->id)->count();
 
+        Mail::fake();
         $this->actingAs($admin);
         app(PermissionRegistrar::class)->setPermissionsTeamId(0);
 
         Livewire::test('admin.distribuidoras-index')
             ->call('verDatos', $ramirez->id)
+            ->call('pedirBaja')
+            ->call('registrarBaja')
             ->call('pedirBorrado')
             ->call('eliminarDistribuidora');
 
@@ -63,5 +67,7 @@ class AuditoriaBorrarDistribuidoraTest extends TestCase
         $this->assertSame($pedidos, $registro->datos_previos['conteos']['pedidos']);
         $this->assertSame($sucursales, $registro->datos_previos['conteos']['sucursales']);
         $this->assertArrayHasKey('usuarios_vinculados', $registro->datos_previos['conteos']);
+        $this->assertSame('manual', $registro->datos_previos['motivo']);
+        $this->assertIsArray($registro->datos_previos['pagos_mensualidad']);
     }
 }

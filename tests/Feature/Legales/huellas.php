@@ -22,9 +22,12 @@ return [
         // Evaluación Sprint 5: IP en un solo lugar, fuera «conciliar los
         // pagos», seguridad ampliada sin apoyarse en auditoría.
         '1.5' => '0a8faf01793c6a34d3beb702c47e4dc05e898ac089688a5ac99f98f294ebf07a',
-        // Revisión de Ailton: el punto 4 pasa a ser solo conservación, fuera
-        // los números de artículo y el límite de intentos descrito completo.
-        '1.6' => '23c6b157c8906a91afad981b99b35959cd63b96fe1475fe21cdbecbd58e94642',
+        // Baja: se borra a los 60 días o tras 12 meses sin pagar.
+        '1.6' => '080cd7ceccdc6debf80b5ec10dc844352fbb1aa2a43abe094f28ee5f564051e9',
+        // Revisión de Ailton: el punto 4 pasa a ser solo conservación (con los
+        // plazos de la 1.6 dentro), fuera los números de artículo y el límite
+        // de intentos descrito completo.
+        '1.7' => '2527fa8e5271e9bea0f7923620321ba07f127746df8becefa619731696be7c57',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',
@@ -38,8 +41,10 @@ return [
         // de la distribuidora, y disponibilidad con límite de responsabilidad.
         // Es 1.6 porque la 1.5 de arriba ya se publicó.
         '1.6' => '8987a2bfadaaf40fc6d7629c82413c499097913b1af116d24cd90f278a9a5daa',
+        // Baja: 60 días (antes 30) y borrado tras 12 meses sin pagar.
+        '1.7' => 'd1ecd685de6dd96a569f4e23105a2ce8ab642f6d233ce465b7471ab32322bace',
         // Revisión de Ailton: el deber de conservar copia propia de las
         // exportaciones pasa del punto 4 al punto 8.
-        '1.7' => '3679d8fee0b925c2d25bff49226c1451043d3807b8c031876bc2277ee1bf4dc5',
+        '1.8' => 'f9e643e9c5cf34dc81286f01d43931c6756e0f6fde8595a94a0e5500172a1178',
     ],
 ];

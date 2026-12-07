@@ -28,7 +28,11 @@ $vencimiento = $distribuidora + [
     'dias_gracia' => ['Días de gracia configurados', '5'],
 ];
 
-$pieVencimiento = "\n\nPuedes pagarla desde el panel, en Configuración, pestaña Suscripción.";
+$borrado = $distribuidora + [
+    'fecha_borrado' => ['Día en que se borra la información (dd/mm/aaaa)', '04/02/2027'],
+];
+
+$pieVencimiento ="\n\nPuedes pagarla desde el panel, en Configuración, pestaña Suscripción.";
 
 return [
 
@@ -93,6 +97,40 @@ return [
             'cuerpo' => "**{distribuidora}** fue reactivada en FootwearPoint.\n\nTu personal y tus clientes (mayoristas y directos) ya pueden volver a usar el panel y la app.\n\n{enlace_entrar}",
             'variables' => $distribuidora,
             'bloques' => ['enlace_entrar' => 'Enlace «Entrar a FootwearPoint»'],
+        ],
+
+        // Baja y borrado de la información (términos, punto 8)
+        'baja_registrada' => [
+            'grupo' => 'Baja y borrado de la información',
+            'nombre' => 'Baja registrada',
+            'cuando' => 'Cuando el admin general registra la baja de una distribuidora.',
+            'asunto' => 'Registramos la baja de «{distribuidora}»',
+            'cuerpo' => "Registramos la baja de **{distribuidora}** en FootwearPoint. Desde hoy la cuenta queda suspendida: ni tu personal ni tus clientes pueden usar el panel ni la app.\n\nTu información se conserva hasta el **{fecha_borrado}**. Hasta ese día puedes pedir una copia o cancelar la baja escribiendo a FootwearPoint. Después se borra de forma definitiva.",
+            'variables' => $borrado,
+        ],
+        'borrado_proximo_baja' => [
+            'grupo' => 'Baja y borrado de la información',
+            'nombre' => 'Aviso antes de borrar por baja',
+            'cuando' => '7 días antes de borrar una distribuidora que pidió su baja.',
+            'asunto' => 'La información de «{distribuidora}» se borrará el {fecha_borrado}',
+            'cuerpo' => "Por la baja que solicitaste, la información de **{distribuidora}** se borrará de forma definitiva el **{fecha_borrado}**.\n\nSi necesitas una copia o quieres cancelar la baja, escribe a FootwearPoint antes de esa fecha.",
+            'variables' => $borrado,
+        ],
+        'borrado_proximo_inactividad' => [
+            'grupo' => 'Baja y borrado de la información',
+            'nombre' => 'Aviso antes de borrar por falta de pago',
+            'cuando' => '30 y 7 días antes de borrar una distribuidora que lleva casi 12 meses sin pagar la mensualidad.',
+            'asunto' => 'La información de «{distribuidora}» se borrará el {fecha_borrado}',
+            'cuerpo' => "La mensualidad de **{distribuidora}** no se paga desde el {fecha_vencimiento}. Si no se paga antes del **{fecha_borrado}**, ese día su información se borrará de forma definitiva.\n\nPara conservarla, paga la mensualidad desde el panel, en Configuración, pestaña Suscripción, o escribe a FootwearPoint.",
+            'variables' => $borrado + ['fecha_vencimiento' => ['Último día pagado (dd/mm/aaaa)', '15/12/2025']],
+        ],
+        'distribuidora_borrada' => [
+            'grupo' => 'Baja y borrado de la información',
+            'nombre' => 'Información borrada',
+            'cuando' => 'Cuando se borra sola una distribuidora: 60 días después de su baja o tras 12 meses sin pagar.',
+            'asunto' => 'La información de «{distribuidora}» fue borrada',
+            'cuerpo' => "La información de **{distribuidora}** fue borrada de FootwearPoint {motivo_borrado}. Ya no es posible recuperarla.\n\nLas copias de respaldo se eliminan solas en un plazo de 30 días.",
+            'variables' => $distribuidora + ['motivo_borrado' => ['Por qué se borró', 'porque se cumplieron 60 días desde su baja']],
         ],
 
         // Mensualidad

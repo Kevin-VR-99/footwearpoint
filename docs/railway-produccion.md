@@ -165,8 +165,14 @@ Verificación: `curl -I https://footwearpoint.app/build/assets/app-XXXX.css` tra
 ## J. Vencimiento de la mensualidad
 
 El servicio `footwearpoint-vencer-suscripcion` ya existe (sección K) y corre
-`php artisan suscripciones:vencer` sin `--suspender`: solo avisa y no suspende.
-El paso a modo suspender está en `docs/vencimiento-suscripcion.md`.
+`php artisan suscripciones:vencer`. Desde el 6-dic-2026 tiene
+`SUSCRIPCION_VENCIMIENTO=suspender`: al sexto día sin pago suspende sola.
+Más detalle en `docs/vencimiento-suscripcion.md`.
+
+**Borrado automático (términos 1.7).** `footwearpoint-depurar-distribuidoras` corre
+`php artisan distribuidoras:depurar`: borra las distribuidoras con baja de hace 60 días o
+con 12 meses sin pagar, y manda los avisos por correo antes y al borrar. Necesita `MAIL_*`.
+Para ver qué haría sin cambiar nada: `php artisan distribuidoras:depurar --dry-run`.
 
 ## K. Discos privados y crons (TG-411, nov-2026)
 
@@ -195,6 +201,7 @@ Railway está en **UTC**; la Ciudad de México va en UTC-6 todo el año.
 | `footwearpoint-limpiar-actividad` | `php artisan actividad:limpiar` | `0 10 * * *` | 4:00 |
 | `footwearpoint-limpiar-tokens` | `php artisan sanctum:prune-expired --hours=24` | `30 10 * * *` | 4:30 |
 | `footwearpoint-vencer-suscripcion` | `php artisan suscripciones:vencer` | `20 14 * * *` | 8:20 |
+| `footwearpoint-depurar-distribuidoras` | `php artisan distribuidoras:depurar` | `40 14 * * *` | 8:40 |
 
 - `footwearpoint-limpiar-tokens` es el de la sección E; `footwearpoint-vencer-suscripcion`, el de la J.
 - Ninguno está en `routes/console.php`.

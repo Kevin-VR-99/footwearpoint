@@ -15,6 +15,7 @@ use App\Services\Distribuidora\CrearDistribuidoraAction;
 use App\Services\Distribuidora\DatosSolicitudDistribuidoraAction;
 use App\Services\Distribuidora\EliminarDistribuidoraAction;
 use App\Services\Distribuidora\ReactivarDistribuidoraAction;
+use App\Services\Distribuidora\RegistrarBajaDistribuidoraAction;
 use App\Services\Distribuidora\RechazarDistribuidoraAction;
 use App\Services\Distribuidora\SuspenderDistribuidoraAction;
 use App\Services\Suscripcion\AsignarSuscripcionAction;
@@ -84,6 +85,8 @@ new #[Layout('layouts.admin')] #[Title('Distribuidoras — Admin')] class extend
     public ?int $distribuidoraDetalleId = null;
 
     public bool $confirmarBorrado = false;
+
+    public bool $confirmarBaja = false;
 
     // Rechazar con motivo (TG-195)
     public ?int $distribuidoraRechazoId = null;
@@ -379,6 +382,7 @@ new #[Layout('layouts.admin')] #[Title('Distribuidoras — Admin')] class extend
         $this->mostrarSuscripcion = false;
         $this->mostrandoFormularioCrear = false;
         $this->confirmarBorrado = false;
+        $this->confirmarBaja = false;
         $this->distribuidoraDetalleId = $distribuidora->id;
         $this->mensaje = '';
     }
@@ -387,6 +391,47 @@ new #[Layout('layouts.admin')] #[Title('Distribuidoras — Admin')] class extend
     {
         $this->distribuidoraDetalleId = null;
         $this->confirmarBorrado = false;
+        $this->confirmarBaja = false;
+    }
+
+    /** Pide confirmación de la baja dentro del mismo modal. */
+    public function pedirBaja(): void
+    {
+        $this->exigirAdminGeneral();
+        $this->confirmarBaja = $this->distribuidoraDetalleId !== null;
+    }
+
+    public function olvidarBaja(): void
+    {
+        $this->confirmarBaja = false;
+    }
+
+    /** Términos 1.7: la baja suspende la cuenta y la borra sola a los 60 días. */
+    public function registrarBaja(): void
+    {
+        $this->exigirAdminGeneral();
+
+        if ($this->distribuidoraDetalleId === null || ! $this->confirmarBaja) {
+            return;
+        }
+
+        $this->confirmarBaja = false;
+
+        try {
+            $distribuidora = app(RegistrarBajaDistribuidoraAction::class)->ejecutar(
+                Distribuidora::findOrFail($this->distribuidoraDetalleId)
+            );
+        } catch (OperacionInvalidaException $e) {
+            $this->mensaje = $e->getMessage();
+
+            return;
+        } catch (\Throwable $e) {
+            $this->mensaje = MensajeError::paraUsuario($e, 'No se pudo registrar la baja. Intenta de nuevo.');
+
+            return;
+        }
+
+        $this->mensaje = "Baja de «{$distribuidora->nombre_comercial}» registrada. Su información se borra sola en 60 días.";
     }
 
     /** Pide confirmación dentro del mismo modal. Todavía no borra. */
@@ -412,6 +457,15 @@ new #[Layout('layouts.admin')] #[Title('Distribuidoras — Admin')] class extend
         $this->exigirAdminGeneral();
 
         if ($this->distribuidoraDetalleId === null || ! $this->confirmarBorrado) {
+            return;
+        }
+
+        // Términos 1.7: una distribuidora que operó solo se borra a mano si ya pidió su baja.
+        $aBorrar = Distribuidora::find($this->distribuidoraDetalleId);
+        if ($aBorrar !== null && in_array($aBorrar->estado, ['activa', 'suspendida'], true) && $aBorrar->baja_solicitada_at === null) {
+            $this->confirmarBorrado = false;
+            $this->mensaje = 'Primero registra la baja de la distribuidora.';
+
             return;
         }
 
@@ -1100,6 +1154,13 @@ new #[Layout('layouts.admin')] #[Title('Distribuidoras — Admin')] class extend
             @endif
 
             <div class="mt-6 border-t border-slate-100 pt-5">
+                @if ($detalle['baja_solicitada_at'])
+                    <p class="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950" data-baja-registrada>
+                        Baja registrada el {{ \Illuminate\Support\Carbon::parse($detalle['baja_solicitada_at'])->format('d/m/Y') }}.
+                        Su información se borra sola el <strong>{{ \Illuminate\Support\Carbon::parse($detalle['fecha_borrado'])->format('d/m/Y') }}</strong>.
+                        Para cancelar la baja, usa «Cancelar baja».
+                    </p>
+                @endif
                 @if ($confirmarBorrado)
                     <div class="fp-aparecer rounded-2xl border border-fp-danger/30 bg-fp-danger-soft p-4">
                         <p class="text-sm text-fp-sidebar">Esto borra «{{ $detalle['nombre_comercial'] }}» y todo lo que es solo suyo: pedidos, ventas, clientes, personal y sucursales. El catálogo compartido se queda. No se puede deshacer.</p>
@@ -1108,9 +1169,26 @@ new #[Layout('layouts.admin')] #[Title('Distribuidoras — Admin')] class extend
                             <button type="button" wire:click="eliminarDistribuidora" class="fp-btn fp-btn-peligro" data-borrar-distribuidora>Borrar definitivamente</button>
                         </div>
                     </div>
+                @elseif ($confirmarBaja)
+                    <div class="fp-aparecer rounded-2xl border border-amber-300 bg-amber-50 p-4">
+                        <p class="text-sm text-fp-sidebar">«{{ $detalle['nombre_comercial'] }}» queda suspendida desde hoy y su información se borra sola en 60 días. Se avisa por correo a sus administradores. Mientras tanto puedes cancelar la baja.</p>
+                        <div class="mt-4 flex flex-wrap justify-end gap-2">
+                            <button type="button" wire:click="olvidarBaja" class="fp-btn fp-btn-secundario">Cancelar</button>
+                            <button type="button" wire:click="registrarBaja" class="fp-btn fp-btn-peligro" data-registrar-baja>Registrar baja</button>
+                        </div>
+                    </div>
                 @else
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <button type="button" wire:click="pedirBorrado" class="fp-btn fp-btn-peligro" data-borrar-distribuidora>Borrar definitivamente</button>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($detalle['baja_solicitada_at'])
+                                <button type="button" wire:click="reactivar({{ $detalle['id'] }})" class="fp-btn fp-btn-secundario" data-cancelar-baja>Cancelar baja</button>
+                            @elseif (in_array($detalle['estado'], ['activa', 'suspendida'], true))
+                                <button type="button" wire:click="pedirBaja" class="fp-btn fp-btn-peligro" data-registrar-baja>Registrar baja</button>
+                            @endif
+                            @if ($detalle['baja_solicitada_at'] || ! in_array($detalle['estado'], ['activa', 'suspendida'], true))
+                                <button type="button" wire:click="pedirBorrado" class="fp-btn fp-btn-peligro" data-borrar-distribuidora>Borrar definitivamente</button>
+                            @endif
+                        </div>
                         <button type="button" wire:click="cerrarDatos" class="fp-btn fp-btn-secundario">Cerrar</button>
                     </div>
                 @endif
