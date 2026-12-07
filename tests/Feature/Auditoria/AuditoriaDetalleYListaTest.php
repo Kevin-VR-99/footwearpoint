@@ -231,8 +231,8 @@ class AuditoriaDetalleYListaTest extends TestCase
             ->assertDontSee('¿Dónde se guarda?')
             ->assertDontSee('¿De dónde sale la IP?')
             ->assertDontSee('tabla auditorias')
-            ->assertDontSee('datos_previos')
-            ->assertDontSee('Railway');
+            ->assertDontSee('Railway')
+            ->assertSee('Ver JSON técnico');
     }
 
     public function test_descripcion_para_acciones_no_edicion_y_sesiones(): void
@@ -298,6 +298,7 @@ class AuditoriaDetalleYListaTest extends TestCase
             ->assertSee('Canal')
             ->assertSee('Panel web')
             ->assertDontSee('Cambios realizados')
+            ->assertDontSee('Sobre qué fue')
             ->assertSee('Ver JSON técnico');
 
         $inicioApp = $this->crearRegistro([
@@ -328,8 +329,69 @@ class AuditoriaDetalleYListaTest extends TestCase
         Livewire::test('admin.auditoria')
             ->call('toggleDetalle', $edicion->id)
             ->assertSee('Cambios realizados')
+            ->assertSee('Sobre qué fue')
             ->assertDontSee('Canal')
             ->assertDontSee('Panel web')
             ->assertDontSee('App móvil');
+    }
+
+    public function test_json_tecnico_muestra_el_registro_completo_sin_secretos_y_escapado(): void
+    {
+        $admin = $this->comoAdminGeneral();
+        $fecha = Carbon::create(2026, 12, 6, 22, 15, 0, 'America/Mexico_City');
+
+        $edicion = $this->crearRegistro([
+            'usuario_id' => $admin->id,
+            'accion' => 'correos.plantilla_actualizada',
+            'entidad_tipo' => 'plantilla_correo',
+            'entidad_id' => 4,
+            'datos_previos' => [
+                'asunto' => 'Antes <script>alert(1)</script>',
+                'password' => 'hunter2',
+                'token' => 'SECRETO-NO-DEBE-VERSE',
+                'mp_access_token' => 'APP_USR-secreto',
+                'clabe' => '012180001234567897',
+            ],
+            'datos_nuevos' => ['asunto' => 'Después'],
+            'ip_origen' => '189.203.10.20',
+        ], $fecha);
+
+        $pantalla = Livewire::test('admin.auditoria')
+            ->call('toggleDetalle', $edicion->id)
+            ->assertSee('Ver JSON técnico')
+            ->assertSee('"usuario"')
+            ->assertSee('"accion"')
+            ->assertSee('"ip_origen"')
+            ->assertSee('"fecha"')
+            ->assertSee('2026-12-06 22:15:00')
+            ->assertSee('America/Mexico_City')
+            ->assertDontSee('hunter2')
+            ->assertDontSee('SECRETO-NO-DEBE-VERSE')
+            ->assertDontSee('APP_USR-secreto')
+            ->assertDontSee('<script>alert(1)</script>', false);
+
+        $html = $pantalla->html();
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+
+        $sistema = $this->crearRegistro([
+            'usuario_id' => null,
+            'accion' => 'auditoria.registros_limpiados',
+            'entidad_tipo' => 'auditoria',
+            'entidad_id' => null,
+            'ip_origen' => null,
+        ], $fecha);
+
+        $json = EtiquetasAuditoria::jsonCompleto($sistema->fresh());
+        $datos = json_decode($json, true);
+        $this->assertIsArray($datos);
+        $this->assertArrayHasKey('usuario', $datos);
+        $this->assertArrayHasKey('accion', $datos);
+        $this->assertArrayHasKey('ip_origen', $datos);
+        $this->assertArrayHasKey('fecha', $datos);
+        $this->assertNull($datos['usuario']);
+        $this->assertNull($datos['ip_origen']);
+        $this->assertSame('2026-12-06 22:15:00', $datos['fecha']);
+        $this->assertSame('America/Mexico_City', $datos['zona_horaria']);
     }
 }

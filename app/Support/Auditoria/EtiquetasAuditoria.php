@@ -542,6 +542,51 @@ final class EtiquetasAuditoria
         };
     }
 
+    public static function jsonCompleto(Auditoria $auditoria): string
+    {
+        $usuario = null;
+        if ($auditoria->usuario !== null) {
+            $usuario = [
+                'id' => $auditoria->usuario->id,
+                'nombre' => $auditoria->usuario->nombreVisible() ?: null,
+                'correo' => $auditoria->usuario->email,
+                'rol' => self::rolUsuario($auditoria),
+            ];
+        }
+
+        $distribuidora = null;
+        if ($auditoria->distribuidora_id !== null) {
+            $distribuidora = [
+                'id' => (int) $auditoria->distribuidora_id,
+                'nombre' => $auditoria->distribuidora?->nombre_comercial
+                    ?: ($auditoria->distribuidora?->razon_social ?: null),
+            ];
+        }
+
+        $fecha = $auditoria->created_at !== null
+            ? $auditoria->created_at->copy()->timezone('America/Mexico_City')->format('Y-m-d H:i:s')
+            : null;
+
+        $payload = [
+            'id' => $auditoria->id,
+            'fecha' => $fecha,
+            'zona_horaria' => 'America/Mexico_City',
+            'usuario' => $usuario,
+            'distribuidora' => $distribuidora,
+            'accion' => $auditoria->accion,
+            'accion_etiqueta' => self::etiqueta($auditoria->accion),
+            'entidad' => [
+                'tipo' => $auditoria->entidad_tipo,
+                'id' => $auditoria->entidad_id,
+            ],
+            'ip_origen' => filled($auditoria->ip_origen) ? $auditoria->ip_origen : null,
+            'datos_previos' => RegistrarAuditoriaAction::limpiar($auditoria->datos_previos),
+            'datos_nuevos' => RegistrarAuditoriaAction::limpiar($auditoria->datos_nuevos),
+        ];
+
+        return json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
     public static function descripcion(Auditoria $auditoria): string
     {
         if ($auditoria->usuario === null) {
