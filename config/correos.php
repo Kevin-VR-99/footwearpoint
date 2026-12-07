@@ -260,6 +260,18 @@ return [
             'variables' => $minutos,
             'bloques' => $boton,
         ],
+        'intentos_de_acceso' => [
+            'grupo' => 'Cuentas y acceso',
+            'nombre' => 'Intentos fallidos de inicio de sesión',
+            'cuando' => 'A la cuenta cuando alguien agota los intentos de su contraseña y el acceso desde ese equipo queda bloqueado.',
+            'asunto' => 'Alguien intentó entrar a tu cuenta de FootwearPoint',
+            'cuerpo' => "Se escribió mal la contraseña de tu cuenta de FootwearPoint {intentos} veces seguidas. Por seguridad, el acceso desde ese equipo quedó bloqueado durante {espera}.\n\n**¿Eras tú?** Si no recuerdas tu contraseña, usa «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión y ponte una nueva. El bloqueo no impide restablecerla, y al entrar bien se quita solo.\n\n**¿No eras tú?** Entonces alguien está probando contraseñas en tu cuenta. Cambia la tuya en cuanto puedas y escríbenos a {correo_contacto} para revisarlo. Mientras el bloqueo siga, esa persona no puede seguir intentando, y cada vez que lo vuelva a intentar la espera será más larga.",
+            'variables' => [
+                'intentos' => ['Intentos permitidos antes de bloquear', '5'],
+                'espera' => ['Cuánto dura el bloqueo', '5 minutos'],
+                'correo_contacto' => ['Correo de contacto de FootwearPoint', 'footwearpoint.mx@gmail.com'],
+            ],
+        ],
         'confirmar_correo_nuevo' => [
             'grupo' => 'Cuentas y acceso',
             'nombre' => 'Confirmar correo nuevo',

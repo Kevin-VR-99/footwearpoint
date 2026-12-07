@@ -39,12 +39,13 @@ class TerminosTG412Test extends TestCase
     }
 
     /**
-     * La 1.5 trajo este contenido y la 1.6 lo conserva: la evaluación de
-     * Sprint 5 reescribió el resto del documento sin tocar estas reglas.
+     * La 1.5 trajo este contenido y las versiones que siguen lo conservan: la
+     * evaluación de Sprint 5 reescribió el resto del documento y la revisión
+     * de Ailton movió el deber de exportar al punto 8, sin tocar estas reglas.
      */
     public function test_es_la_version_vigente(): void
     {
-        $this->assertSame('1.7', DocumentosLegales::version(DocumentosLegales::TERMINOS));
+        $this->assertSame('1.8', DocumentosLegales::version(DocumentosLegales::TERMINOS));
         $this->assertDice(
             'Versión '.DocumentosLegales::version(DocumentosLegales::TERMINOS),
             DocumentosLegales::fecha(DocumentosLegales::TERMINOS),

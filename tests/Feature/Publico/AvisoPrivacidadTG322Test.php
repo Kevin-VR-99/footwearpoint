@@ -23,7 +23,7 @@ class AvisoPrivacidadTG322Test extends TestCase
     protected bool $seed = true;
 
     private const SECCIONES = [
-        'aviso-responsable', 'aviso-datos', 'aviso-finalidades', 'aviso-actividad',
+        'aviso-responsable', 'aviso-datos', 'aviso-finalidades', 'aviso-conservacion',
         'aviso-tienda', 'aviso-cookies', 'aviso-proveedores', 'aviso-arco',
         'aviso-limitar', 'aviso-seguridad', 'aviso-cambios', 'aviso-autoridad',
     ];
@@ -117,7 +117,7 @@ class AvisoPrivacidadTG322Test extends TestCase
         );
     }
 
-    public function test_el_registro_de_actividad_dice_que_guarda_y_cuanto_tiempo(): void
+    public function test_el_registro_de_uso_dice_que_guarda_y_cuanto_tiempo(): void
     {
         $this->assertDice(
             'un registro por cuenta, por día y por canal',
@@ -140,7 +140,7 @@ class AvisoPrivacidadTG322Test extends TestCase
     {
         config(['legal.contacto_arco' => null]);
 
-        $this->assertDice('artículo 28 de la LFPDPPP', 'dentro de los plazos previstos en la LFPDPPP');
+        $this->assertDice('debe contener, conforme a la LFPDPPP', 'dentro de los plazos previstos en la LFPDPPP');
         $this->assertNoDice('20 días', '15 días', 'dirigida a');
     }
 

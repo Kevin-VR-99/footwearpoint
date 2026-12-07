@@ -167,6 +167,22 @@ class TerminosTG321Test extends TestCase
         );
     }
 
+    /**
+     * La prueba de arriba compara el documento contra la constante, así que si
+     * la constante cambia las dos cosas se mueven juntas y sigue pasando. Pero
+     * el texto PUBLICADO cambiaría sin que cambie el archivo, y la huella de la
+     * versión se calcula sobre el archivo: no lo notaría. Quien aceptó esta
+     * versión leyó estos días.
+     *
+     * Si hay que cambiar la vigencia: cámbiala, sube la versión de los términos
+     * en config/legal.php, registra la huella nueva en
+     * tests/Feature/Legales/huellas.php y actualiza este número.
+     */
+    public function test_la_vigencia_del_vale_es_la_de_la_version_publicada(): void
+    {
+        $this->assertSame(90, Vale::DIAS_VIGENCIA_TIPIFICADO);
+    }
+
     public function test_no_afirma_que_cumple_la_ley(): void
     {
         $this->assertNoDice('en cumplimiento', 'cumple con', 'certificad', '76 Bis');
