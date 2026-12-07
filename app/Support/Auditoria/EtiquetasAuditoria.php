@@ -182,7 +182,10 @@ final class EtiquetasAuditoria
         'importacion_catalogo.relleno_en_lote' => 'Campo completado en lote',
         'importacion_catalogo.colores_asignados' => 'Colores del catálogo asignados',
         'importacion_catalogo.aprobada'   => 'Importación de catálogo aprobada',
-        // Mantenimiento
+        // Mantenimiento. TG-274 quito el registro de uso y con el este
+        // comando, pero la etiqueta se queda: en produccion hay filas de
+        // auditoria con esta accion, y sin ella se verian como 'actividad.
+        // limpieza' en crudo hasta que la purga de 12 meses se las lleve.
         'actividad.limpieza'              => 'Limpieza de registros de actividad',
     ];
 

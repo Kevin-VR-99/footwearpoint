@@ -15,11 +15,33 @@
     - Los ids de las secciones llevan el prefijo «aviso-» porque la pantalla
       de aceptar muestra este parcial junto al de términos.
 
-    v1.6 (revisión de Ailton, 5-dic):
-    - Fuera el punto «Registro de actividad»: el punto 4 es ahora solo
-      «Conservación de los datos», con el registro de uso declarado como una
-      línea más de la lista de plazos. El dato sigue declarado porque el
-      sistema lo guarda de verdad (ActividadDiaria y MarcarActividad).
+    v1.8 (revisión de Ailton):
+    - Fuera el registro de uso, de la tabla del punto 2 y de los plazos del
+      punto 4. Ya no se declara porque ya no se recoge: Métricas, la única
+      pantalla que lo leía, se eliminó, y un dato que nadie consulta no se
+      puede justificar. El middleware MarcarActividad y las dos tablas se
+      fueron con él.
+    - El registro de sesiones y de acciones del panel, que sí incluye IP,
+      estrena plazo: 12 meses, los mismos que borra auditorias:limpiar. Antes
+      no lo borraba nadie y el punto 4 no le ponía plazo, así que «¿cuánto
+      guardan las IP?» no tenía respuesta. La aceptación legal queda fuera de
+      esa purga a propósito: es la prueba de quién aceptó qué versión.
+    - Fuera los patrones de IA que señalaron los evaluadores: el documento ya
+      no le narra al lector lo que la tabla dice («cuatro registros… los tres
+      primeros»), ni le explica lo que implica un cifrado irreversible o una
+      confirmación por correo, ni justifica sus decisiones de diseño. El
+      motivo de que no haya bloqueo permanente (si lo hubiera, cualquiera
+      dejaría una cuenta inaccesible desde su propia red fallando adrede)
+      vive en LimiteIntentosLogin, no aquí. Se conserva «Entre ellas» en el
+      punto 10: avisa que la lista de medidas no es exhaustiva, y eso sí
+      protege.
+    v1.7: lo de abajo, que se publicó con los patrones de IA todavía dentro;
+    por eso la limpieza va como 1.8 y no se reescribe su huella.
+    - El punto 4 deja de ser «Registro de actividad» y es solo «Conservación
+      de los datos»: una lista de plazos, con los de la 1.6 dentro. El
+      registro de uso sigue declarado porque el sistema lo guarda de verdad
+      (ActividadDiaria y el middleware MarcarActividad, que sigue enganchado
+      a «web» y a «api» aunque Métricas ya no tenga ruta).
     - Sin números de artículo en el texto visible. La ley se nombra (LFPDPPP)
       y el contenido del artículo se explica, pero no se cita su número: así
       no se discute el número en lugar del fondo. El mapa de artículos se
@@ -32,6 +54,9 @@
       (cuántos, cuánto bloquea, qué pasa si se vuelve a fallar y el aviso por
       correo), conforme a App\Services\Auth\LimiteIntentosLogin. Lo cuida
       AvisoSeguridadTG274Test.
+
+    v1.6 (PR #385, Kevin): la información se borra 60 días después de la baja
+    o tras 12 meses sin pagar. Esos plazos se conservan tal cual.
 
     v1.5 (evaluación Sprint 5):
     - La dirección IP se trata en un solo lugar, el punto 2, con la tabla de
@@ -90,7 +115,7 @@
         <li>
             <strong>FootwearPoint</strong>, responsable de los datos con los que opera la plataforma: solicitudes
             de alta y cuentas de las distribuidoras, inicio de sesión de todas las cuentas, aceptación de los
-            documentos legales, medidas de seguridad y registros de uso.
+            documentos legales y medidas de seguridad.
         </li>
         <li>
             <strong>Cada distribuidora</strong>, que es un negocio independiente, responsable de los datos de sus
@@ -125,7 +150,7 @@
         <li><strong>Pagos:</strong> los pagos en línea se procesan en <strong>Mercado Pago</strong>. FootwearPoint <strong>no recibe ni almacena números de tarjeta</strong>; recibe únicamente el resultado de la operación: identificador, monto, estado y fecha. En los pagos por transferencia se conserva el comprobante cargado, su nombre de archivo y la cuenta que lo cargó, accesible solo para quien lo subió y para la distribuidora del pedido.</li>
     </ul>
 
-    <p class="pt-1"><strong>Datos técnicos y dirección IP.</strong> La plataforma genera cuatro registros técnicos. Solo los tres primeros incluyen dirección IP:</p>
+    <p class="pt-1"><strong>Datos técnicos y dirección IP.</strong> Registros que genera la plataforma:</p>
     <div class="overflow-x-auto">
         <table class="min-w-full text-left text-sm">
             <caption class="sr-only">Registros técnicos y tratamiento de la dirección IP</caption>
@@ -139,13 +164,12 @@
             <tbody>
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Sesión en el sitio web</td><td class="py-1.5 pr-4">Inicio y cierre de sesión, navegador</td><td class="py-1.5">Sí</td></tr>
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Aceptación de documentos legales</td><td class="py-1.5 pr-4">Versión aceptada y fecha</td><td class="py-1.5">Sí</td></tr>
-                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Acciones realizadas en el panel</td><td class="py-1.5 pr-4">Cuenta, acción y fecha</td><td class="py-1.5">Sí</td></tr>
-                <tr><td class="py-1.5 pr-4">Registro de uso (punto 4)</td><td class="py-1.5 pr-4">Cuenta, día y canal de uso</td><td class="py-1.5"><strong>No</strong></td></tr>
+                <tr><td class="py-1.5 pr-4">Acciones realizadas en el panel</td><td class="py-1.5 pr-4">Cuenta, acción y fecha</td><td class="py-1.5">Sí</td></tr>
             </tbody>
         </table>
     </div>
     <p>
-        Se trata además el identificador del dispositivo móvil, necesario para el envío de notificaciones push.
+        Se trata también el identificador del dispositivo móvil, para el envío de notificaciones push.
         El inicio de sesión desde la aplicación móvil no registra dirección IP.
     </p>
 
@@ -173,14 +197,14 @@
     </p>
 
     <h2 id="aviso-conservacion" class="fp-legal-titulo">{{ $titulo('aviso-conservacion') }}</h2>
-    <p>Cada dato se conserva únicamente el tiempo necesario para la finalidad que lo justifica:</p>
+    <p>Plazos de conservación:</p>
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Datos de la cuenta y de la operación:</strong> mientras la cuenta exista.</li>
         <li><strong>Tras la baja de una distribuidora:</strong> su información se elimina <strong>60 días</strong> después de registrada la baja. En ese plazo puede pedirse una copia por el correo de contacto, y antes de que concluya se avisa por correo.</li>
         <li><strong>Por falta de pago prolongada:</strong> si la mensualidad no se cubre durante <strong>12 meses</strong>, la información también se elimina, con aviso previo por correo. Cubrir la mensualidad antes de esa fecha evita la eliminación.</li>
         <li><strong>En los dos casos</strong> solo se conservan los datos que exijan las disposiciones aplicables, como el registro de los pagos de la mensualidad.</li>
-        <li><strong>Registro de uso:</strong> para medir el volumen de operación de la plataforma se conserva <strong>un registro por cuenta, por día y por canal</strong> (panel web o aplicación móvil). Contiene únicamente esos tres datos: <strong>no incluye dirección IP ni las operaciones realizadas</strong>, conforme a la tabla del punto 2. Cada registro se conserva <strong>90 días</strong> y posteriormente se elimina.</li>
-        <li><strong>Totales de uso:</strong> antes de eliminar el registro anterior se calculan <strong>totales mensuales agregados</strong>, que se conservan <strong>24 meses</strong>. Los totales no permiten identificar a una persona.</li>
+        <li><strong>Registro de sesiones y de acciones en el panel:</strong> incluye la dirección IP y se conserva <strong>12 meses</strong>, contados desde cada registro. Cumplido el plazo se elimina de forma automática.</li>
+        <li><strong>Registro de aceptación de este aviso y de los Términos y condiciones:</strong> se conserva mientras la cuenta exista y, tras su eliminación, el tiempo que exijan las disposiciones aplicables. Es la constancia de qué versión aceptó cada titular y en qué fecha.</li>
         <li><strong>Copias de respaldo:</strong> se conservan <strong>30 días</strong> y se eliminan de forma automática.</li>
     </ul>
 
@@ -281,36 +305,33 @@
     <p>
         FootwearPoint aplica medidas de seguridad administrativas, técnicas y físicas para proteger los datos
         personales contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizados,
-        conforme a la LFPDPPP. Las principales son las siguientes.
+        conforme a la LFPDPPP. Entre ellas:
     </p>
 
     <p><strong>Acceso a las cuentas</strong></p>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Las contraseñas se almacenan con un algoritmo de cifrado unidireccional. No se conservan en texto claro ni pueden descifrarse: cuando el titular las olvida, se restablecen, no se consultan.</li>
+        <li>Las contraseñas se almacenan con un algoritmo de cifrado unidireccional. No se conservan en texto claro ni pueden descifrarse.</li>
         <li>Se exige una longitud mínima de ocho caracteres con letras y números, y se rechazan las contraseñas de uso común y las secuencias previsibles.</li>
         <li>
             <strong>Límite de intentos.</strong> Se permiten <strong>cinco</strong> intentos fallidos de inicio de
             sesión por cuenta y origen de conexión. Al quinto, el acceso a esa cuenta desde ese origen queda
-            bloqueado <strong>cinco minutos</strong>, igual en el panel web que en la aplicación móvil. El bloqueo
-            se verifica antes de comprobar la contraseña, de modo que durante la espera no se entra ni con la
-            contraseña correcta.
+            bloqueado <strong>cinco minutos</strong>, igual en el panel web que en la aplicación móvil. Durante
+            la espera no se entra ni con la contraseña correcta.
         </li>
         <li>
             <strong>La espera aumenta con cada bloqueo.</strong> Si al terminar la espera se vuelven a agotar los
             cinco intentos, el bloqueo siguiente dura más: <strong>cinco minutos, treinta minutos, doce horas, un
             día, siete días y treinta días</strong>; de ahí en adelante se mantiene en treinta días por cada
             bloqueo posterior. La serie vuelve a empezar con un inicio de sesión correcto, o cuando pasan
-            <strong>noventa días</strong> sin bloqueos nuevos. No existe bloqueo permanente, porque lo contrario
-            permitiría dejar una cuenta inaccesible desde su propia red fallando a propósito.
+            <strong>noventa días</strong> sin bloqueos nuevos. No existe bloqueo permanente.
         </li>
         <li>
             <strong>Aviso al titular.</strong> Cada vez que empieza un bloqueo se envía un correo a la cuenta
-            afectada, con cuántos intentos se agotaron y cuánto dura la espera, para que su titular pueda cambiar
-            la contraseña o comunicarse con FootwearPoint cuando no reconozca esos intentos. El bloqueo no impide
-            restablecer la contraseña desde «¿Olvidaste tu contraseña?».
+            afectada, con cuántos intentos se agotaron y cuánto dura la espera. El bloqueo no impide restablecer
+            la contraseña desde «¿Olvidaste tu contraseña?».
         </li>
         <li>El cambio de contraseña revoca las sesiones abiertas en los demás dispositivos.</li>
-        <li>La modificación del correo o del teléfono de una cuenta requiere confirmación mediante un enlace enviado al medio de contacto, de modo que no puede completarla quien no lo controle.</li>
+        <li>La modificación del correo o del teléfono de una cuenta requiere confirmación mediante un enlace enviado al medio de contacto.</li>
         <li>El acceso al panel web está reservado al personal de las distribuidoras y a la administración de la plataforma; los clientes mayoristas y directos operan desde la aplicación móvil.</li>
     </ul>
 

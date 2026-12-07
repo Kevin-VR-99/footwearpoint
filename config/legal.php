@@ -31,6 +31,10 @@ return [
     'documentos' => [
         'aviso_privacidad' => [
             'nombre' => 'Aviso de privacidad',
+            // 1.8 (revision de Ailton): fuera los patrones de IA que
+            // senalaron los evaluadores. El documento ya no le narra al lector
+            // lo que su propia tabla dice, ni le explica lo que implica un
+            // cifrado irreversible, ni justifica sus decisiones de diseno.
             // 1.7 (revision de Ailton): fuera el punto «Registro de
             // actividad», que pasa a ser solo «Conservacion de los datos», con
             // los plazos de borrado de la 1.6 dentro de la lista. El registro
@@ -46,7 +50,7 @@ return [
             // modulo de auditoria. Antes, TG-402 (A39): el mapa de Google solo
             // con permiso, la cookie del consentimiento y los comprobantes en
             // R2 (TG-411).
-            'version' => '1.7',
+            'version' => '1.8',
             'fecha_actualizacion' => '6 de diciembre de 2026',
             'ruta' => 'aviso-privacidad',
             'vista' => 'components/legales/aviso-privacidad.blade.php',

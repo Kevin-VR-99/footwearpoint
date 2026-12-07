@@ -28,6 +28,10 @@ return [
         // plazos de la 1.6 dentro), fuera los números de artículo y el límite
         // de intentos descrito completo.
         '1.7' => '2527fa8e5271e9bea0f7923620321ba07f127746df8becefa619731696be7c57',
+        // Fuera los patrones de IA que señalaron los evaluadores, fuera el
+        // registro de uso (ya no se recoge) y el registro de sesiones y
+        // acciones estrena plazo de 12 meses.
+        '1.8' => 'f834715354ee8f13797db90511fb0c8f28cad24fd78d4d3e88931d91b0dfd7e4',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',

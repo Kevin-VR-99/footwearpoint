@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Publico;
 
+use App\Console\Commands\LimpiarAuditorias;
 use App\Models\Usuario;
 use App\Support\PropietarioActual;
 use App\Support\Tenant;
@@ -117,14 +118,42 @@ class AvisoPrivacidadTG322Test extends TestCase
         );
     }
 
-    public function test_el_registro_de_uso_dice_que_guarda_y_cuanto_tiempo(): void
+    /**
+     * TG-274: el registro de uso ya no se declara porque ya no se recoge.
+     *
+     * Métricas, lo único que lo leía, se eliminó. Si alguien vuelve a
+     * engancharlo sin pasar por aquí, el aviso quedaría callando un dato que
+     * sí se guarda, que es exactamente al revés de como tiene que fallar.
+     */
+    public function test_ya_no_declara_el_registro_de_uso(): void
+    {
+        $this->assertNoDice(
+            'un registro por cuenta, por día y por canal',
+            'Registro de uso',
+            'totales mensuales agregados',
+        );
+
+        $this->assertFalse(
+            class_exists('App\Http\Middleware\MarcarActividad'),
+            'Volvió el registro de uso: hay que declararlo otra vez en el punto 4.'
+        );
+    }
+
+    /**
+     * El plazo del punto 4 es el que de verdad borra el cron.
+     *
+     * El aviso promete 12 meses para las IP. Quien cambie la constante sin
+     * cambiar el documento deja al aviso prometiendo un plazo que el sistema
+     * no cumple, y eso no se nota mirando ninguna pantalla.
+     */
+    public function test_el_plazo_de_las_ip_es_el_que_borra_el_comando(): void
     {
         $this->assertDice(
-            'un registro por cuenta, por día y por canal',
-            'no incluye dirección IP',
-            'se conserva 90 días y posteriormente se elimina',
-            'se conservan 24 meses',
+            'Registro de sesiones y de acciones en el panel',
+            'incluye la dirección IP y se conserva 12 meses',
         );
+
+        $this->assertSame(12, LimpiarAuditorias::MESES_DE_CONSERVACION);
     }
 
     /** Solo proveedores comprobados en el código o en config. */
