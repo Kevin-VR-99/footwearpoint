@@ -54,6 +54,25 @@ class AvisoSeguridadTG274Test extends TestCase
     }
 
     /**
+     * La auditoría guarda la IP también de lo que se hace desde la app, y el
+     * límite de intentos guarda cuenta e IP hasta 90 días. Antes el aviso
+     * decía solo «en el panel» y que la app no registraba IP.
+     */
+    public function test_declara_la_ip_de_la_app_y_de_los_limites_de_intentos(): void
+    {
+        $texto = $this->texto();
+
+        foreach ([
+            'Acciones realizadas en el panel o en la aplicación',
+            'a más tardar '.intdiv(LimiteIntentosLogin::SEGUNDOS_DE_MEMORIA, 24 * 3600).' días después del último bloqueo',
+        ] as $frase) {
+            $this->assertStringContainsString($frase, $texto, "El aviso debería decir «{$frase}»");
+        }
+
+        $this->assertStringNotContainsString('no registra dirección IP', $texto);
+    }
+
+    /**
      * La memoria de la racha tiene que durar mas que el bloqueo mas largo: si
      * durara lo mismo, al cumplirlo la racha ya habria caducado y el intento
      * siguiente volveria a castigarse con los cinco minutos del principio.

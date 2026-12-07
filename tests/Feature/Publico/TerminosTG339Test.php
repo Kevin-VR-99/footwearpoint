@@ -76,7 +76,7 @@ class TerminosTG339Test extends TestCase
         $this->assertDice(
             'el nuevo vencimiento es el anterior más un mes',
             'el nuevo vencimiento es la fecha de aplicación del pago más un mes',
-            'del 31 de enero pasa al 28 de febrero, o al 29 si el año es bisiesto',
+            'Si el mes siguiente no tiene ese día, el vencimiento es el último día de ese mes.',
             'La aplicación del pago reactiva automáticamente a la distribuidora suspendida por falta de pago.',
             'no se levantan mediante el pago',
             'La aplicación móvil no procesa este cobro.',

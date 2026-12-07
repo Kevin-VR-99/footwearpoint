@@ -24,6 +24,17 @@
     - Los ids de las secciones llevan el prefijo «terminos-» porque la
       pantalla de aceptar muestra este parcial junto al del aviso.
 
+    v1.9 (revisión antes de volver a presentar el documento):
+    - El punto 9 nombra el tipo de licencia: software propietario, la web
+      como servicio por suscripción (SaaS), la app sin costo (freeware) y
+      estos términos como contrato de licencia de usuario final; las
+      bibliotecas de código abierto conservan la suya.
+    - Menos definiciones: fuera el cuadro que definía «línea» (queda una
+      frase en el punto 3, donde se usa), la definición de vale, el «es
+      decir» de la venta local y el ejemplo del año bisiesto.
+    - Fuera la repetición de que el importe no se recibe ni custodia en las
+      exclusiones (ya lo dice el punto 5) y las negritas dentro de frases.
+
     v1.8 (revisión de Ailton): se quitó del punto 4 la línea que recomendaba
     exportar antes de cancelar, y el deber de conservar copia propia pasó al
     punto 8, donde se habla de exportar. Tenía que quedar enunciado en alguna
@@ -92,7 +103,7 @@
     <p>
         FootwearPoint es una plataforma de software como servicio para distribuidoras de calzado por catálogo.
         Permite administrar el catálogo, los pedidos a fábrica, los anticipos y saldos, los vales, los cambios y
-        la recolección en sucursal. <strong>FootwearPoint no interviene en la compraventa del calzado</strong>:
+        la recolección en sucursal. FootwearPoint no interviene en la compraventa del calzado:
         no compra, no vende, no entrega y no cobra el producto.
     </p>
     <ul class="list-disc pl-5 space-y-1">
@@ -105,24 +116,21 @@
         La compraventa del calzado se celebra entre la distribuidora y su cliente. FootwearPoint no es parte de
         esa relación ni responde por su cumplimiento.
     </p>
-    <p class="rounded-lg border border-slate-200 bg-white p-3">
-        <strong>Línea.</strong> Para efectos de estos términos, una <strong>línea</strong> es el catálogo de una
-        marca o fabricante de calzado (por ejemplo Impuls, Cklass o Andrea) que la distribuidora habilita para
-        vender a través de la plataforma. Las líneas son comunes a todo el sistema y las da de alta la
-        administración de FootwearPoint; cada distribuidora elige cuáles opera. El número de líneas incluidas es
-        la unidad que determina el plan contratado, conforme al punto 3.
-    </p>
 
     <h2 id="terminos-cuentas" class="fp-legal-titulo">{{ $titulo('terminos-cuentas') }}</h2>
     <ul class="list-disc pl-5 space-y-1">
-        <li>El titular de la cuenta debe ser <strong>mayor de edad (18 años o más)</strong> y tener capacidad legal. Quien registra una distribuidora manifiesta contar con facultades para obligarla.</li>
+        <li>El titular de la cuenta debe ser mayor de edad (18 años o más) y tener capacidad legal. Quien registra una distribuidora manifiesta contar con facultades para obligarla.</li>
         <li>Los datos proporcionados deben ser veraces y mantenerse actualizados. Las credenciales son personales e intransferibles, y el titular responde de las operaciones realizadas con su cuenta.</li>
         <li>El administrador de la distribuidora es responsable de las cuentas de su personal, de los permisos que les asigna y de darlas de baja cuando corresponda.</li>
         <li>Queda prohibido emplear la plataforma con fines ilícitos, suplantar identidades, intentar acceder a información de otra distribuidora, vulnerar sus medidas de seguridad, extraer datos de forma masiva o afectar su funcionamiento.</li>
     </ul>
 
     <h2 id="terminos-mensualidad" class="fp-legal-titulo">{{ $titulo('terminos-mensualidad') }}</h2>
-    <p>La mensualidad se cubre en pesos mexicanos (MXN) conforme al plan contratado:</p>
+    <p>
+        La mensualidad se cubre en pesos mexicanos (MXN). Cada plan incluye un número de líneas, que son los
+        catálogos de marca o fabricante (por ejemplo Impuls, Cklass o Andrea) que la distribuidora vende en la
+        plataforma y que elige de entre los que da de alta FootwearPoint.
+    </p>
     <div class="overflow-x-auto">
         <table class="min-w-full text-left text-sm">
             <caption class="sr-only">Planes de la mensualidad</caption>
@@ -142,30 +150,30 @@
         </table>
     </div>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Cada línea adicional a las incluidas en el plan tiene un costo de <strong>$150 MXN</strong> mensuales y se cobra al momento de habilitarla.</li>
-        <li>Cada cliente mayorista activo adicional a los incluidos cuesta <strong>$10 MXN</strong> al mes. Antes de agregarlo, la plataforma avisa el costo y solo lo agrega si la distribuidora acepta el cargo; desde ahí se suma a su mensualidad. Si después lo desactiva, deja de pagarlo a partir de la siguiente mensualidad. Los clientes mayoristas que una distribuidora ya tenía por encima de su plan cuando se puso este límite se conservan sin costo.</li>
-        <li><strong>El primer mes se paga antes de acceder al panel.</strong> Mientras no se registre el pago, el administrador solo puede ingresar a la pantalla de pago.</li>
-        <li>Cada pago cubre un mes. <strong>No existen cargos recurrentes automáticos</strong>: la renovación la realiza el administrador desde el panel, a través de Mercado Pago.</li>
+        <li>Cada línea adicional a las incluidas en el plan tiene un costo de $150 MXN mensuales y se cobra al momento de habilitarla.</li>
+        <li>Cada cliente mayorista activo adicional a los incluidos cuesta $10 MXN al mes. Antes de agregarlo, la plataforma avisa el costo y solo lo agrega si la distribuidora acepta el cargo; desde ahí se suma a su mensualidad. Si después lo desactiva, deja de pagarlo a partir de la siguiente mensualidad. Los clientes mayoristas que una distribuidora ya tenía por encima de su plan cuando se puso este límite se conservan sin costo.</li>
+        <li>El primer mes se paga antes de acceder al panel. Mientras no se registre el pago, el administrador solo puede ingresar a la pantalla de pago.</li>
+        <li>Cada pago cubre un mes. No existen cargos recurrentes automáticos: la renovación la realiza el administrador desde el panel, a través de Mercado Pago.</li>
         <li>Las modificaciones de precio se comunicarán por la plataforma o por correo electrónico antes de su entrada en vigor y surtirán efectos a partir de la mensualidad siguiente. La distribuidora que no esté de acuerdo puede no renovar, conforme al punto 4.</li>
-        <li>La mensualidad corresponde al acceso al servicio durante el periodo contratado y <strong>no es reembolsable ni prorrateable</strong>, incluso si la distribuidora deja de utilizar la plataforma antes del vencimiento. Lo anterior no aplica a los cobros efectuados por error, que se devuelven en su totalidad.</li>
+        <li>La mensualidad corresponde al acceso al servicio durante el periodo contratado y no es reembolsable ni prorrateable, incluso si la distribuidora deja de utilizar la plataforma antes del vencimiento. Lo anterior no aplica a los cobros efectuados por error, que se devuelven en su totalidad.</li>
         <li><strong>Facturación:</strong> FootwearPoint no emite comprobante fiscal digital (CFDI) por la mensualidad ni traslada IVA sobre ella. Cualquier cambio se comunicará mediante una nueva versión de estos términos antes de aplicarse.</li>
     </ul>
 
     <h2 id="terminos-vencimiento" class="fp-legal-titulo">{{ $titulo('terminos-vencimiento') }}</h2>
     <p>
-        La mensualidad se encuentra cubierta hasta el <strong>día de vencimiento</strong> indicado en el panel,
+        La mensualidad se encuentra cubierta hasta el día de vencimiento indicado en el panel,
         que corresponde al último día pagado. Los plazos se computan en días naturales, con horario de la Ciudad
         de México.
     </p>
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Avisos previos:</strong> se notifica por correo al administrador tres días y un día antes del vencimiento, y el mismo día del vencimiento por correo y en el panel. Ese día la distribuidora conserva su operación normal.</li>
-        <li><strong>Periodo de gracia:</strong> durante los <strong>5 días</strong> siguientes al vencimiento la mensualidad se considera vencida, pero <strong>la operación continúa con normalidad</strong>. Cada uno de esos días se emite un aviso en el panel y por correo.</li>
-        <li><strong>Suspensión por falta de pago:</strong> a partir del <strong>sexto día</strong> sin pago, FootwearPoint <strong>podrá suspender</strong> el acceso. De hacerlo, lo notificará por correo y el personal de la distribuidora solo podrá ingresar a la pantalla de pago.</li>
+        <li><strong>Periodo de gracia:</strong> durante los 5 días siguientes al vencimiento la mensualidad se considera vencida, pero la operación continúa con normalidad. Cada uno de esos días se emite un aviso en el panel y por correo.</li>
+        <li><strong>Suspensión por falta de pago:</strong> a partir del sexto día sin pago, FootwearPoint podrá suspender el acceso. De hacerlo, lo notificará por correo y el personal de la distribuidora solo podrá ingresar a la pantalla de pago.</li>
         <li><strong>Pago dentro del periodo de gracia</strong> o antes del vencimiento: el nuevo vencimiento es el anterior más un mes, sin pérdida de días.</li>
         <li><strong>Pago posterior al quinto día de gracia</strong>, o encontrándose suspendida por falta de pago: el nuevo vencimiento es la fecha de aplicación del pago más un mes.</li>
-        <li>Cuando el mes siguiente tenga menos días, el vencimiento se fija en su último día natural: del 31 de enero pasa al 28 de febrero, o al 29 si el año es bisiesto.</li>
-        <li>La aplicación del pago <strong>reactiva automáticamente</strong> a la distribuidora suspendida por falta de pago.</li>
-        <li>La mensualidad se paga exclusivamente en el <strong>panel web</strong>. La aplicación móvil no procesa este cobro.</li>
+        <li>Si el mes siguiente no tiene ese día, el vencimiento es el último día de ese mes.</li>
+        <li>La aplicación del pago reactiva automáticamente a la distribuidora suspendida por falta de pago.</li>
+        <li>La mensualidad se paga exclusivamente en el panel web. La aplicación móvil no procesa este cobro.</li>
     </ul>
     <p><strong>Suspensión por causas distintas de la falta de pago.</strong> FootwearPoint podrá suspender o restringir el acceso, con aviso previo salvo que la urgencia no lo permita, cuando:</p>
     <ul class="list-disc pl-5 space-y-1">
@@ -175,7 +183,7 @@
         <li>se detecte un uso que, por su volumen o naturaleza, degrade el servicio para las demás distribuidoras.</li>
     </ul>
     <p>
-        Estas suspensiones <strong>no se levantan mediante el pago</strong> de la mensualidad y se resuelven una
+        Estas suspensiones no se levantan mediante el pago de la mensualidad y se resuelven una
         vez atendida la causa que las originó. FootwearPoint informará el motivo y lo que se requiere para
         restablecer el servicio.
     </p>
@@ -190,11 +198,11 @@
     <p>Cada distribuidora determina las formas de pago que acepta. En la plataforma pueden ser:</p>
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Mercado Pago:</strong> la operación se realiza en Mercado Pago, con abono a la cuenta de la distribuidora y conforme a los términos de ese proveedor. FootwearPoint no accede ni almacena datos de tarjetas.</li>
-        <li><strong>Transferencia:</strong> el importe se transfiere del banco del pagador a la cuenta de la distribuidora, cuya CLABE se muestra en el pedido. El comprobante puede cargarse en la plataforma. <strong>El pago surte efectos cuando la distribuidora lo confirma</strong>; la carga del comprobante no acredita por sí sola el pago.</li>
+        <li><strong>Transferencia:</strong> el importe se transfiere del banco del pagador a la cuenta de la distribuidora, cuya CLABE se muestra en el pedido. El comprobante puede cargarse en la plataforma. El pago surte efectos cuando la distribuidora lo confirma; la carga del comprobante no acredita por sí sola el pago.</li>
         <li><strong>En sucursal:</strong> el pago se entrega directamente a la distribuidora, que lo registra en la plataforma.</li>
     </ul>
     <p>
-        En todos los casos <strong>FootwearPoint no recibe, custodia ni administra el importe</strong> de los
+        En todos los casos FootwearPoint no recibe, custodia ni administra el importe de los
         pedidos, y no actúa como agente de cobro. Las aclaraciones sobre un pago, un pedido, un cambio o una
         devolución se atienden con la distribuidora correspondiente.
     </p>
@@ -210,18 +218,18 @@
 
     <h2 id="terminos-vales" class="fp-legal-titulo">{{ $titulo('terminos-vales') }}</h2>
     <p>
-        Un vale es un saldo a favor del cliente frente a una distribuidora determinada. El cambio puede
-        solicitarse dentro del plazo que fije la distribuidora y, cuando procede, se entrega como vale.
+        El cambio puede solicitarse dentro del plazo que fije la distribuidora y, cuando procede, se entrega
+        como vale a favor del cliente.
     </p>
-    <p>La devolución de producto de un pedido ya entregado da lugar a una <strong>nota de cambio</strong>, sujeta a lo siguiente:</p>
+    <p>La devolución de producto de un pedido ya entregado da lugar a una nota de cambio, sujeta a lo siguiente:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Su importe corresponde a <strong>lo efectivamente pagado</strong> por el producto devuelto.</li>
+        <li>Su importe corresponde a lo efectivamente pagado por el producto devuelto.</li>
         <li>La devolución puede ser parcial, por productos o por piezas.</li>
-        <li><strong>La vigencia la determina la distribuidora</strong> y se indica en cada nota.</li>
-        <li>Solo puede aplicarse con <strong>la distribuidora que la emitió</strong>, en un pedido del mismo titular, <strong>de forma íntegra y en una sola operación</strong>.</li>
-        <li>Si el pedido es de menor importe que la nota, esta se aplica en su totalidad y la diferencia se emite como <strong>vale nuevo</strong>, con vigencia de <strong>{{ \App\Models\Vale::DIAS_VIGENCIA_TIPIFICADO }} días</strong> contados desde su generación.</li>
-        <li><strong>No es aplicable en venta local</strong>, es decir, en las ventas registradas directamente en sucursal.</li>
-        <li>Los vales <strong>no son canjeables por efectivo</strong> ni transferibles a otra persona o distribuidora.</li>
+        <li>La vigencia la determina la distribuidora y se indica en cada nota.</li>
+        <li>Solo puede aplicarse con la distribuidora que la emitió, en un pedido del mismo titular, de forma íntegra y en una sola operación.</li>
+        <li>Si el pedido es de menor importe que la nota, esta se aplica en su totalidad y la diferencia se emite como vale nuevo, con vigencia de {{ \App\Models\Vale::DIAS_VIGENCIA_TIPIFICADO }} días contados desde su generación.</li>
+        <li>No es aplicable en las ventas registradas directamente en sucursal.</li>
+        <li>Los vales no son canjeables por efectivo ni transferibles a otra persona o distribuidora.</li>
     </ul>
 
     <h2 id="terminos-datos" class="fp-legal-titulo">{{ $titulo('terminos-datos') }}</h2>
@@ -233,22 +241,28 @@
         fines propios distintos de la operación de la plataforma ni los comparte con otras distribuidoras.
     </p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Exportación.</strong> Mientras la cuenta esté activa, la distribuidora puede generar desde el panel exportaciones de sus pedidos y de sus reportes en formato de hoja de cálculo o PDF. Los archivos generados tienen una vigencia de descarga limitada, que se indica en el propio panel. <strong>Conservar una copia propia de esas exportaciones corresponde a la distribuidora</strong>: la plataforma no sustituye su respaldo, y se recomienda descargarlas antes de dejar de usar el servicio.</li>
-        <li><strong>Conservación tras la baja.</strong> Registrada la baja, la información se conserva durante <strong>60 días naturales</strong>, plazo durante el cual puede requerirse una copia por el correo de contacto. Siete días antes de que concluya se envía un aviso por correo. Transcurrido ese plazo, la información se elimina de forma automática de los sistemas en operación y se notifica por correo, salvo la que deba conservarse por disposición legal, como el registro de los pagos de la mensualidad.</li>
-        <li><strong>Falta de pago prolongada.</strong> Si la mensualidad no se cubre durante <strong>12 meses</strong> contados desde el último día pagado, la información se elimina de la misma forma. Se avisa por correo <strong>30 y 7 días antes</strong>, y cubrir la mensualidad antes de esa fecha evita la eliminación. Mientras no se cumpla ese plazo, la información se conserva aunque la mensualidad esté vencida o la cuenta suspendida.</li>
+        <li><strong>Exportación.</strong> Mientras la cuenta esté activa, la distribuidora puede generar desde el panel exportaciones de sus pedidos y de sus reportes en formato de hoja de cálculo o PDF. Los archivos generados tienen una vigencia de descarga limitada, que se indica en el propio panel. Conservar una copia propia de esas exportaciones corresponde a la distribuidora: la plataforma no sustituye su respaldo, y se recomienda descargarlas antes de dejar de usar el servicio.</li>
+        <li><strong>Conservación tras la baja.</strong> Registrada la baja, la información se conserva durante 60 días naturales, plazo durante el cual puede requerirse una copia por el correo de contacto. Siete días antes de que concluya se envía un aviso por correo. Transcurrido ese plazo, la información se elimina de forma automática de los sistemas en operación y se notifica por correo, salvo la que deba conservarse por disposición legal, como el registro de los pagos de la mensualidad.</li>
+        <li><strong>Falta de pago prolongada.</strong> Si la mensualidad no se cubre durante 12 meses contados desde el último día pagado, la información se elimina de la misma forma. Se avisa por correo 30 y 7 días antes, y cubrir la mensualidad antes de esa fecha evita la eliminación. Mientras no se cumpla ese plazo, la información se conserva aunque la mensualidad esté vencida o la cuenta suspendida.</li>
         <li><strong>Respaldos.</strong> Las copias de respaldo tienen una conservación de 30 días y se eliminan de forma automática. Una baja puede verse reflejada en los respaldos hasta el término de ese plazo.</li>
         <li><strong>Responsabilidad sobre lo capturado.</strong> La distribuidora responde de la licitud y veracidad de los datos que captura y de contar con el consentimiento de sus titulares cuando la ley lo exija.</li>
     </ul>
 
     <h2 id="terminos-contenido" class="fp-legal-titulo">{{ $titulo('terminos-contenido') }}</h2>
     <p>
-        El software, el diseño, la marca, la documentación y el contenido original de FootwearPoint son propiedad
-        de sus autores, con <strong>todos los derechos reservados</strong>. No se trata de software de código
-        abierto.
+        <strong>Tipo de licencia:</strong> FootwearPoint es software propietario, con todos los derechos reservados
+        de sus autores sobre el software, el diseño, la marca, la documentación y el contenido original. La
+        plataforma web se ofrece como servicio por suscripción mensual (SaaS) y la aplicación móvil se distribuye
+        sin costo (freeware); en ambos casos el uso se rige por estos términos, que hacen las veces de contrato de
+        licencia de usuario final.
     </p>
     <p>
-        Durante la vigencia de la cuenta se otorga una licencia de uso <strong>limitada, no exclusiva,
-        intransferible y revocable</strong> para utilizar la plataforma como servicio. Esa licencia no transmite
+        Las bibliotecas de código abierto con las que está construida, como Laravel, Livewire, Tailwind CSS y Vite
+        (licencia MIT) y Flutter (licencia BSD de 3 cláusulas), conservan su propia licencia.
+    </p>
+    <p>
+        Durante la vigencia de la cuenta se otorga una licencia de uso limitada, no exclusiva, intransferible y
+        revocable para utilizar la plataforma. Esa licencia no transmite
         titularidad alguna sobre el software. Sin autorización previa y por escrito queda prohibido copiar,
         publicar o modificar el código, crear obras derivadas, realizar ingeniería inversa, descompilarlo,
         distribuirlo, sublicenciarlo, comercializarlo, arrendarlo o suprimir los avisos de autoría.
@@ -281,20 +295,20 @@
     <p>
         <strong>Exclusiones.</strong> FootwearPoint no responde por el calzado ni por los acuerdos entre la
         distribuidora y sus clientes; por la calidad, existencia o tiempos del fabricante; por los importes de
-        los pedidos, que no recibe ni custodia; por el uso que la distribuidora dé a las cuentas de su personal,
+        los pedidos; por el uso que la distribuidora dé a las cuentas de su personal,
         ni por las decisiones comerciales que adopte a partir de la información de la plataforma.
     </p>
     <p>
         <strong>Límite de responsabilidad frente a la distribuidora.</strong> En la relación entre FootwearPoint y
         la distribuidora, y hasta donde lo permita la legislación aplicable, la responsabilidad total de
         FootwearPoint por cualquier reclamación relacionada con el servicio no excederá del importe de las
-        mensualidades efectivamente pagadas por esa distribuidora durante los <strong>tres meses</strong>
+        mensualidades efectivamente pagadas por esa distribuidora durante los tres meses
         anteriores al hecho que la motive. No se responderá por daños indirectos, lucro cesante, pérdida de
         oportunidades comerciales ni por la pérdida de información cuando la distribuidora no haya conservado sus
         propias exportaciones conforme al punto 8.
     </p>
     <p>
-        Este límite <strong>no es oponible a quien tenga el carácter de consumidor</strong> en términos de la Ley
+        Este límite no es oponible a quien tenga el carácter de consumidor en términos de la Ley
         Federal de Protección al Consumidor, ni comprende el dolo o la culpa grave.
     </p>
     <p>

@@ -31,6 +31,9 @@ return [
     'documentos' => [
         'aviso_privacidad' => [
             'nombre' => 'Aviso de privacidad',
+            // 1.9: se declara la IP de las acciones hechas desde la app y la de
+            // los limites de intentos (hasta 90 dias); respaldos cifrados por
+            // el proveedor; menos explicaciones. Detalle en la vista.
             // 1.8 (revision de Ailton): fuera los patrones de IA que
             // senalaron los evaluadores. El documento ya no le narra al lector
             // lo que su propia tabla dice, ni le explica lo que implica un
@@ -50,13 +53,14 @@ return [
             // modulo de auditoria. Antes, TG-402 (A39): el mapa de Google solo
             // con permiso, la cookie del consentimiento y los comprobantes en
             // R2 (TG-411).
-            'version' => '1.8',
-            'fecha_actualizacion' => '6 de diciembre de 2026',
+            'version' => '1.9',
+            'fecha_actualizacion' => '7 de diciembre de 2026',
             'ruta' => 'aviso-privacidad',
             'vista' => 'components/legales/aviso-privacidad.blade.php',
         ],
         'terminos_condiciones' => [
             'nombre' => 'Términos y condiciones',
+            // 1.9: el punto 9 nombra el tipo de licencia; menos definiciones.
             // 1.8 (revision de Ailton): el deber de conservar copia propia
             // de las exportaciones pasa del punto 4 al punto 8, donde se habla
             // de exportar; el limite de responsabilidad del punto 10 se apoya
@@ -72,8 +76,8 @@ return [
             // mayoristas incluidos por plan y su cargo extra, que se conserva.
             // Antes, TG-339 (K41): vencimiento, gracia y cancelacion de la
             // mensualidad.
-            'version' => '1.8',
-            'fecha_actualizacion' => '6 de diciembre de 2026',
+            'version' => '1.9',
+            'fecha_actualizacion' => '7 de diciembre de 2026',
             'ruta' => 'terminos',
             'vista' => 'components/legales/terminos.blade.php',
         ],

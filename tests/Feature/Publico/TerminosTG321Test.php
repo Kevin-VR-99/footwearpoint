@@ -137,7 +137,16 @@ class TerminosTG321Test extends TestCase
             'todos los derechos reservados',
             'limitada, no exclusiva, intransferible y revocable',
             'manifiesta contar con los derechos necesarios',
+            // Lo que pidió el comité: el tipo de licencia con su nombre.
+            'Tipo de licencia: FootwearPoint es software propietario',
+            'servicio por suscripción mensual (SaaS)',
+            'sin costo (freeware)',
+            'contrato de licencia de usuario final',
         );
+
+        // LICENSE remite a la sección por su nombre; si se renombra, que se note.
+        $this->assertStringContainsString('"Software, contenido y fotografías"', $licencia);
+        $this->assertDice('Software, contenido y fotografías');
     }
 
     public function test_reglas_de_la_nota_de_cambio(): void
@@ -146,7 +155,7 @@ class TerminosTG321Test extends TestCase
             'Su importe corresponde a lo efectivamente pagado por el producto devuelto.',
             'La devolución puede ser parcial, por productos o por piezas',
             'Solo puede aplicarse con la distribuidora que la emitió, en un pedido del mismo titular, de forma íntegra y en una sola operación.',
-            'No es aplicable en venta local',
+            'No es aplicable en las ventas registradas directamente en sucursal.',
         );
     }
 

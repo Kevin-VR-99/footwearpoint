@@ -32,6 +32,9 @@ return [
         // registro de uso (ya no se recoge) y el registro de sesiones y
         // acciones estrena plazo de 12 meses.
         '1.8' => 'f834715354ee8f13797db90511fb0c8f28cad24fd78d4d3e88931d91b0dfd7e4',
+        // La IP de las acciones desde la app y la de los límites de intentos,
+        // respaldos cifrados por el proveedor y menos explicaciones.
+        '1.9' => '14d8d1a21a9a0fad3243933f41e8f33ca073dc46c6711f8f28884098c0b6a580',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',
@@ -50,5 +53,7 @@ return [
         // Revisión de Ailton: el deber de conservar copia propia de las
         // exportaciones pasa del punto 4 al punto 8.
         '1.8' => 'f9e643e9c5cf34dc81286f01d43931c6756e0f6fde8595a94a0e5500172a1178',
+        // Tipo de licencia en el punto 9 y menos definiciones.
+        '1.9' => 'eef49bc20b48e7b295100435513c9e437198f2dce394f21dc87e8740270b68bc',
     ],
 ];

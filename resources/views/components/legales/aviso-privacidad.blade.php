@@ -15,6 +15,21 @@
     - Los ids de las secciones llevan el prefijo «aviso-» porque la pantalla
       de aceptar muestra este parcial junto al de términos.
 
+    v1.9 (revisión antes de volver a presentar el documento):
+    - La IP de las acciones hechas desde la aplicación se declara: la
+      auditoría la guarda igual que en el panel (pagos, cambios de perfil,
+      solicitudes de cambio). Antes la tabla solo decía «en el panel».
+    - Los límites de intentos (inicio de sesión, restablecer contraseña y
+      solicitud de alta) guardan cuenta e IP en caché hasta 90 días
+      (LimiteIntentosLogin::SEGUNDOS_DE_MEMORIA). Se declaran con su plazo y
+      sale la frase «el inicio de sesión desde la app no registra IP», que
+      era falsa para los intentos fallidos.
+    - Respaldos: el sistema los comprime pero no los cifra; los cifra el
+      proveedor (R2). Se dice así.
+    - Menos explicación: fuera la definición de cada derecho ARCO, la
+      contraseña explicada dos veces, el razonamiento de por qué el mapa no
+      es encargo, las cabeceras HTTP y la mayoría de las negritas.
+
     v1.8 (revisión de Ailton):
     - Fuera el registro de uso, de la tabla del punto 2 y de los plazos del
       punto 4. Ya no se declara porque ya no se recoge: Métricas, la única
@@ -120,9 +135,8 @@
         <li>
             <strong>Cada distribuidora</strong>, que es un negocio independiente, responsable de los datos de sus
             clientes mayoristas, sus clientes directos y su personal. FootwearPoint trata esos datos como
-            <strong>encargado</strong>, únicamente
-            para prestarle el servicio, bajo sus instrucciones y con separación lógica respecto de las demás
-            distribuidoras.
+            encargado, únicamente para prestarle el servicio, bajo sus instrucciones y separados de los de las
+            demás distribuidoras.
         </li>
     </ul>
     <p>
@@ -141,16 +155,16 @@
     <h2 id="aviso-datos" class="fp-legal-titulo">{{ $titulo('aviso-datos') }}</h2>
     <p>Según el tipo de cuenta y el uso de la plataforma, se tratan los datos siguientes:</p>
     <ul class="list-disc pl-5 space-y-1">
-        <li><strong>Cualquier cuenta:</strong> nombre, correo electrónico, teléfono, contraseña, rol, permisos, estado de la cuenta y fotografía de perfil opcional, que puede cargarse desde el panel o desde la aplicación móvil. La contraseña se almacena con un algoritmo de cifrado unidireccional y no es recuperable, ni siquiera por FootwearPoint.</li>
+        <li><strong>Cualquier cuenta:</strong> nombre, correo electrónico, teléfono, contraseña, rol, permisos, estado de la cuenta y fotografía de perfil opcional, que puede cargarse desde el panel o desde la aplicación móvil.</li>
         <li><strong>Distribuidoras:</strong> nombre comercial, razón social, RFC, teléfono y si corresponde a WhatsApp, correo, dirección y horario públicos, logotipo, sucursales con dirección y teléfono, plan contratado, cuenta de Mercado Pago vinculada y, cuando aceptan transferencias, banco, CLABE y titular de la cuenta.</li>
         <li><strong>Personal de la distribuidora:</strong> nombre, correo, teléfono, dirección, fotografía, puesto y permisos.</li>
         <li><strong>Clientes mayoristas:</strong> nombre, correo, teléfono, fotografía, número de cliente y distribuidoras con las que operan. En la aplicación móvil pueden registrar nombre, teléfono y operaciones de sus propios clientes.</li>
         <li><strong>Clientes directos:</strong> nombre, correo, teléfono, fotografía, dirección de contacto y las notas que agregue la distribuidora.</li>
         <li><strong>Operación:</strong> pedidos, anticipos, saldos, pagos, vales, cambios, devoluciones, entregas, recolecciones en sucursal y ventas registradas en sucursal.</li>
-        <li><strong>Pagos:</strong> los pagos en línea se procesan en <strong>Mercado Pago</strong>. FootwearPoint <strong>no recibe ni almacena números de tarjeta</strong>; recibe únicamente el resultado de la operación: identificador, monto, estado y fecha. En los pagos por transferencia se conserva el comprobante cargado, su nombre de archivo y la cuenta que lo cargó, accesible solo para quien lo subió y para la distribuidora del pedido.</li>
+        <li><strong>Pagos:</strong> los pagos en línea se procesan en Mercado Pago. FootwearPoint no recibe números de tarjeta; solo el identificador, el monto, el estado y la fecha de la operación. De los pagos por transferencia se conserva el comprobante cargado, que solo pueden consultar quien lo subió y la distribuidora del pedido.</li>
     </ul>
 
-    <p class="pt-1"><strong>Datos técnicos y dirección IP.</strong> Registros que genera la plataforma:</p>
+    <p class="pt-1"><strong>Registros técnicos y dirección IP:</strong></p>
     <div class="overflow-x-auto">
         <table class="min-w-full text-left text-sm">
             <caption class="sr-only">Registros técnicos y tratamiento de la dirección IP</caption>
@@ -163,19 +177,18 @@
             </thead>
             <tbody>
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Sesión en el sitio web</td><td class="py-1.5 pr-4">Inicio y cierre de sesión, navegador</td><td class="py-1.5">Sí</td></tr>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Sesión en la aplicación móvil</td><td class="py-1.5 pr-4">Inicio y cierre de sesión</td><td class="py-1.5">No</td></tr>
+                <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Acciones realizadas en el panel o en la aplicación</td><td class="py-1.5 pr-4">Cuenta, acción y fecha</td><td class="py-1.5">Sí</td></tr>
                 <tr class="border-b border-slate-100"><td class="py-1.5 pr-4">Aceptación de documentos legales</td><td class="py-1.5 pr-4">Versión aceptada y fecha</td><td class="py-1.5">Sí</td></tr>
-                <tr><td class="py-1.5 pr-4">Acciones realizadas en el panel</td><td class="py-1.5 pr-4">Cuenta, acción y fecha</td><td class="py-1.5">Sí</td></tr>
+                <tr><td class="py-1.5 pr-4">Límites de intentos</td><td class="py-1.5 pr-4">Intentos fallidos de inicio de sesión, solicitudes de restablecimiento de contraseña y solicitudes de alta</td><td class="py-1.5">Sí</td></tr>
             </tbody>
         </table>
     </div>
-    <p>
-        Se trata también el identificador del dispositivo móvil, para el envío de notificaciones push.
-        El inicio de sesión desde la aplicación móvil no registra dirección IP.
-    </p>
+    <p>Para el envío de notificaciones push se trata además el identificador del dispositivo móvil.</p>
 
     <p>
-        <strong>No se tratan datos personales sensibles.</strong> Se solicita no incorporarlos en notas,
-        fotografías ni comentarios dentro de la plataforma.
+        No se tratan datos personales sensibles. Se solicita no incorporarlos en notas, fotografías ni comentarios
+        dentro de la plataforma.
     </p>
 
     <h2 id="aviso-finalidades" class="fp-legal-titulo">{{ $titulo('aviso-finalidades') }}</h2>
@@ -183,29 +196,30 @@
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Cuentas:</strong> creación, verificación y administración de la cuenta, inicio de sesión, cambio y recuperación de contraseña y confirmación de cambios de correo o teléfono.</li>
         <li><strong>Pedidos:</strong> registro y seguimiento de pedidos hasta su entrega o recolección, y control de anticipos, saldos, vales, cambios y devoluciones.</li>
-        <li><strong>Pagos:</strong> cobro de anticipos, saldos y de la mensualidad de las distribuidoras a través de Mercado Pago. En los pagos por transferencia, mostrar a quien debe pagar los datos bancarios de la distribuidora y conservar el comprobante para su verificación. El importe se transfiere directamente del banco del pagador al de la distribuidora; FootwearPoint no lo recibe ni lo custodia.</li>
+        <li><strong>Pagos:</strong> cobro de anticipos, saldos y de la mensualidad de las distribuidoras a través de Mercado Pago; en los pagos por transferencia, mostrar los datos bancarios de la distribuidora a quien debe pagar y conservar el comprobante para su verificación.</li>
         <li><strong>Catálogo:</strong> publicación de los productos de cada distribuidora, con fotografías, precios y tallas, en el panel, la aplicación y su tienda pública.</li>
         <li><strong>Aplicación móvil:</strong> consulta de catálogo, pedidos y vales, y envío de avisos por notificación push, bandeja de la aplicación y correo electrónico.</li>
         <li><strong>Atención:</strong> dudas, aclaraciones y solicitudes de derechos ARCO.</li>
-        <li><strong>Seguridad:</strong> prevención de accesos no autorizados y de uso indebido de la plataforma, conforme al punto 10.</li>
+        <li><strong>Seguridad:</strong> prevención de accesos no autorizados y de uso indebido de la plataforma.</li>
         <li><strong>Obligaciones legales:</strong> cumplimiento de las disposiciones aplicables y atención de requerimientos de autoridad competente.</li>
     </ul>
     <p>
-        <strong>Finalidades secundarias:</strong> los datos no se utilizan con fines de mercadotecnia, publicidad
-        ni prospección comercial. Cualquier finalidad de esa naturaleza se incorporaría en una nueva versión de
-        este aviso, previo consentimiento del titular.
+        <strong>Finalidades secundarias:</strong> no hay. Los datos no se utilizan con fines de mercadotecnia,
+        publicidad ni prospección comercial; una finalidad de ese tipo requeriría una nueva versión de este aviso y
+        el consentimiento del titular.
     </p>
 
     <h2 id="aviso-conservacion" class="fp-legal-titulo">{{ $titulo('aviso-conservacion') }}</h2>
-    <p>Plazos de conservación:</p>
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Datos de la cuenta y de la operación:</strong> mientras la cuenta exista.</li>
-        <li><strong>Tras la baja de una distribuidora:</strong> su información se elimina <strong>60 días</strong> después de registrada la baja. En ese plazo puede pedirse una copia por el correo de contacto, y antes de que concluya se avisa por correo.</li>
-        <li><strong>Por falta de pago prolongada:</strong> si la mensualidad no se cubre durante <strong>12 meses</strong>, la información también se elimina, con aviso previo por correo. Cubrir la mensualidad antes de esa fecha evita la eliminación.</li>
+        <li><strong>Tras la baja de una distribuidora:</strong> su información se elimina 60 días después de registrada la baja. En ese plazo puede pedirse una copia por el correo de contacto, y antes de que concluya se avisa por correo.</li>
+        <li><strong>Por falta de pago prolongada:</strong> si la mensualidad no se cubre durante 12 meses, la información también se elimina, con aviso previo por correo. Cubrir la mensualidad antes de esa fecha evita la eliminación.</li>
         <li><strong>En los dos casos</strong> solo se conservan los datos que exijan las disposiciones aplicables, como el registro de los pagos de la mensualidad.</li>
-        <li><strong>Registro de sesiones y de acciones en el panel:</strong> incluye la dirección IP y se conserva <strong>12 meses</strong>, contados desde cada registro. Cumplido el plazo se elimina de forma automática.</li>
-        <li><strong>Registro de aceptación de este aviso y de los Términos y condiciones:</strong> se conserva mientras la cuenta exista y, tras su eliminación, el tiempo que exijan las disposiciones aplicables. Es la constancia de qué versión aceptó cada titular y en qué fecha.</li>
-        <li><strong>Copias de respaldo:</strong> se conservan <strong>30 días</strong> y se eliminan de forma automática.</li>
+        <li><strong>Registro de sesiones y de acciones en el panel y en la aplicación:</strong> incluye la dirección IP y se conserva 12 meses, contados desde cada registro; después se elimina de forma automática.</li>
+        <li><strong>Sesión abierta en el sitio web:</strong> la dirección IP y el navegador se conservan mientras la sesión esté activa.</li>
+        <li><strong>Límites de intentos:</strong> la cuenta o el formulario y la dirección IP se eliminan de forma automática, a más tardar 90 días después del último bloqueo.</li>
+        <li><strong>Registro de aceptación de este aviso y de los Términos y condiciones:</strong> mientras la cuenta exista y, tras su eliminación, el tiempo que exijan las disposiciones aplicables.</li>
+        <li><strong>Copias de respaldo:</strong> 30 días; después se eliminan de forma automática.</li>
     </ul>
 
     <h2 id="aviso-tienda" class="fp-legal-titulo">{{ $titulo('aviso-tienda') }}</h2>
@@ -214,64 +228,57 @@
         productos. Esa información corresponde al negocio y su publicación la decide la distribuidora.
     </p>
     <p>
-        La tienda puede incluir un <strong>mapa de Google Maps</strong>. <strong>El mapa no se carga de forma
-        automática:</strong> en su lugar se muestra un aviso con un botón, y el navegador no establece conexión
-        con Google hasta que el usuario lo autoriza. Autorizado el mapa, Google recibe la dirección IP del
-        visitante y puede utilizar sus propias cookies conforme a su aviso de privacidad. FootwearPoint no recibe
-        datos a través del mapa. Los botones de ruta y de apertura en Google son enlaces y solo actúan al
-        pulsarlos. La autorización puede retirarse en cualquier momento desde «Preferencias de cookies», al pie
-        de la página.
+        La tienda puede incluir un mapa de Google Maps. El mapa no se carga de forma automática: en su lugar se
+        muestra un aviso con un botón, y el navegador no establece conexión con Google hasta que el usuario lo
+        autoriza. Autorizado el mapa, Google recibe la dirección IP del visitante y puede utilizar sus propias
+        cookies conforme a su aviso de privacidad. Los botones de ruta y de apertura en Google son enlaces y solo
+        actúan al pulsarlos. La autorización puede retirarse en cualquier momento desde «Preferencias de cookies»,
+        al pie de la página.
     </p>
 
     <h2 id="aviso-cookies" class="fp-legal-titulo">{{ $titulo('aviso-cookies') }}</h2>
     <p>
-        El sitio utiliza exclusivamente <strong>cookies técnicas</strong>: la de sesión, la de protección contra
-        falsificación de peticiones (CSRF), una de permanencia de sesión en el panel de las distribuidoras y una
-        que conserva la autorización de contenido de terceros, con vigencia de seis meses, modificable desde
-        «Preferencias de cookies». <strong>No se utilizan cookies de analítica, publicidad ni rastreo.</strong>
-        La eliminación de las cookies desde el navegador obliga a iniciar sesión de nuevo y restablece la
-        pregunta sobre contenido de terceros.
+        El sitio utiliza solo cookies técnicas: la de sesión, la de seguridad de los formularios, una de
+        permanencia de sesión en el panel de las distribuidoras y una que conserva la autorización de contenido de
+        terceros, con vigencia de seis meses, modificable desde «Preferencias de cookies». No se utilizan cookies
+        de analítica, publicidad ni rastreo.
     </p>
     <p>
-        El sitio almacena en el navegador una copia de los archivos estáticos y de la página de inicio sin datos
-        personales, con fines de rendimiento. La aplicación móvil almacena la sesión en el almacenamiento seguro
-        del dispositivo y las fotografías de productos en memoria temporal.
+        El navegador guarda además una copia de los archivos del sitio y de la página de inicio, sin datos
+        personales. La aplicación móvil guarda la sesión en el almacenamiento seguro del dispositivo y las
+        fotografías de productos en memoria temporal.
     </p>
 
     <h2 id="aviso-proveedores" class="fp-legal-titulo">{{ $titulo('aviso-proveedores') }}</h2>
     <p>
-        <strong>Los datos personales no se venden ni se rentan.</strong> La plataforma se apoya en los siguientes
-        encargados, que tratan datos por cuenta de FootwearPoint y que en algunos casos operan fuera de México:
+        Los datos personales no se venden ni se rentan. La plataforma se apoya en los siguientes encargados, que
+        tratan datos por cuenta de FootwearPoint y en algunos casos operan fuera de México:
     </p>
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Railway:</strong> servidores y base de datos.</li>
         <li><strong>Cloudflare R2:</strong> almacenamiento de fotografías, logotipos, catálogos, exportaciones, respaldos y comprobantes de transferencia.</li>
-        <li><strong>Google:</strong> envío de correo del sistema (Gmail) y de notificaciones push (Firebase Cloud Messaging), que recibe el identificador del dispositivo y el texto del aviso.</li>
-        <li><strong>Anthropic:</strong> lectura asistida de catálogos de fábrica para la importación de productos. Recibe el catálogo y las fotografías de los productos; no recibe datos personales.</li>
+        <li><strong>Google:</strong> correo del sistema (Gmail) y notificaciones push (Firebase Cloud Messaging), que recibe el identificador del dispositivo y el texto del aviso.</li>
+        <li><strong>Anthropic:</strong> lectura de catálogos de fábrica para la importación de productos. Recibe el catálogo, no datos personales.</li>
     </ul>
     <p>
-        <strong>El mapa de Google Maps no constituye un encargo.</strong> Al autorizarlo, el navegador del
-        visitante se conecta directamente con Google, que recibe su dirección IP. FootwearPoint no interviene en
-        esa conexión ni recibe información derivada de ella.
+        Google Maps no es un encargado: al autorizar el mapa, el navegador del visitante se conecta directamente
+        con Google, y FootwearPoint no interviene en esa conexión ni recibe información derivada de ella.
     </p>
     <p>
-        Para el cobro, el monto y la referencia de la operación se comunican a <strong>Mercado Pago</strong>, que
-        trata los datos capturados en su sitio conforme a su propio aviso de privacidad. Esa comunicación, y la
-        que se realiza con la distribuidora con la que se opera, resultan necesarias para el cumplimiento de la
-        relación jurídica con el titular y, conforme a la LFPDPPP, no requieren su consentimiento.
-        También se comunicarán datos cuando lo exija una disposición legal o una autoridad competente. No se
-        realizan otras transferencias que requieran consentimiento.
+        Se comunican a <strong>Mercado Pago</strong> el monto y la referencia de cada cobro, y a la distribuidora
+        con la que se opera los datos necesarios para atender la operación. Estas comunicaciones son necesarias
+        para la relación con el titular y no requieren su consentimiento. También se comunicarán datos cuando lo
+        exija la ley o una autoridad competente. No se realizan otras transferencias.
     </p>
 
     <h2 id="aviso-arco" class="fp-legal-titulo">{{ $titulo('aviso-arco') }}</h2>
     <p>
-        El titular tiene derecho a <strong>Acceder</strong> a sus datos, <strong>Rectificarlos</strong> cuando
-        sean inexactos o incompletos, <strong>Cancelarlos</strong> y <strong>Oponerse</strong> a su tratamiento.
-        El nombre, el teléfono, el correo y la fotografía pueden consultarse y corregirse directamente desde el
-        perfil, en el panel o en la aplicación.
+        El titular puede ejercer sus derechos de acceso, rectificación, cancelación y oposición (ARCO). El nombre,
+        el teléfono, el correo y la fotografía pueden corregirse directamente desde el perfil, en el panel o en la
+        aplicación.
     </p>
     <p>
-        Para los demás supuestos, la solicitud se envía a <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>@if (filled($arco)), dirigida a {{ $arco }}@endif,
+        Para lo demás, la solicitud se envía a <a href="mailto:{{ $correo }}" class="fp-enlace">{{ $correo }}</a>@if (filled($arco)), dirigida a {{ $arco }}@endif,
         y debe contener, conforme a la LFPDPPP:
     </p>
     <ol class="list-[lower-alpha] pl-5 space-y-1">
@@ -290,9 +297,9 @@
     <h2 id="aviso-limitar" class="fp-legal-titulo">{{ $titulo('aviso-limitar') }}</h2>
     <p>
         El consentimiento puede revocarse, y puede solicitarse la limitación del uso o divulgación de los datos,
-        mediante solicitud al mismo correo y con los mismos requisitos del punto anterior. La conservación de
-        datos exigida por una obligación legal impide su supresión inmediata. La revocación del consentimiento
-        respecto de una finalidad necesaria puede impedir el uso de la plataforma.
+        por el mismo correo y con los mismos requisitos del punto anterior. Los datos que la ley obliga a conservar
+        no pueden suprimirse de inmediato, y revocar el consentimiento para una finalidad necesaria puede impedir
+        el uso de la plataforma.
     </p>
     <p>
         Sin necesidad de solicitud, las notificaciones push pueden desactivarse desde los ajustes del
@@ -304,79 +311,44 @@
     <h2 id="aviso-seguridad" class="fp-legal-titulo">{{ $titulo('aviso-seguridad') }}</h2>
     <p>
         FootwearPoint aplica medidas de seguridad administrativas, técnicas y físicas para proteger los datos
-        personales contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizados,
-        conforme a la LFPDPPP. Entre ellas:
+        personales contra daño, pérdida, alteración, destrucción o uso, acceso o tratamiento no autorizados. Entre
+        ellas:
     </p>
-
-    <p><strong>Acceso a las cuentas</strong></p>
     <ul class="list-disc pl-5 space-y-1">
-        <li>Las contraseñas se almacenan con un algoritmo de cifrado unidireccional. No se conservan en texto claro ni pueden descifrarse.</li>
-        <li>Se exige una longitud mínima de ocho caracteres con letras y números, y se rechazan las contraseñas de uso común y las secuencias previsibles.</li>
+        <li>Las contraseñas se guardan transformadas de forma irreversible (hash), nunca en texto claro. Deben tener al menos ocho caracteres, con letras y números, y se rechazan las de uso común y las secuencias previsibles.</li>
         <li>
-            <strong>Límite de intentos.</strong> Se permiten <strong>cinco</strong> intentos fallidos de inicio de
-            sesión por cuenta y origen de conexión. Al quinto, el acceso a esa cuenta desde ese origen queda
-            bloqueado <strong>cinco minutos</strong>, igual en el panel web que en la aplicación móvil. Durante
-            la espera no se entra ni con la contraseña correcta.
+            Se permiten cinco intentos fallidos de inicio de sesión por cuenta y origen de conexión (dirección IP).
+            Al quinto, el acceso a esa cuenta desde ese origen queda bloqueado cinco minutos, en el panel y en la
+            aplicación, aun con la contraseña correcta. Si al terminar la espera se vuelven a agotar los intentos,
+            el bloqueo dura más: cinco minutos, treinta minutos, doce horas, un día, siete días y treinta días, y
+            después treinta días por cada bloqueo. La serie se reinicia con un inicio de sesión correcto o tras
+            noventa días sin bloqueos nuevos. No existe bloqueo permanente. Cada vez que empieza un bloqueo se
+            envía un correo a la cuenta afectada, y la contraseña puede restablecerse durante la espera.
         </li>
-        <li>
-            <strong>La espera aumenta con cada bloqueo.</strong> Si al terminar la espera se vuelven a agotar los
-            cinco intentos, el bloqueo siguiente dura más: <strong>cinco minutos, treinta minutos, doce horas, un
-            día, siete días y treinta días</strong>; de ahí en adelante se mantiene en treinta días por cada
-            bloqueo posterior. La serie vuelve a empezar con un inicio de sesión correcto, o cuando pasan
-            <strong>noventa días</strong> sin bloqueos nuevos. No existe bloqueo permanente.
-        </li>
-        <li>
-            <strong>Aviso al titular.</strong> Cada vez que empieza un bloqueo se envía un correo a la cuenta
-            afectada, con cuántos intentos se agotaron y cuánto dura la espera. El bloqueo no impide restablecer
-            la contraseña desde «¿Olvidaste tu contraseña?».
-        </li>
-        <li>El cambio de contraseña revoca las sesiones abiertas en los demás dispositivos.</li>
-        <li>La modificación del correo o del teléfono de una cuenta requiere confirmación mediante un enlace enviado al medio de contacto.</li>
-        <li>El acceso al panel web está reservado al personal de las distribuidoras y a la administración de la plataforma; los clientes mayoristas y directos operan desde la aplicación móvil.</li>
+        <li>El cambio de contraseña cierra las sesiones abiertas en los demás dispositivos, y el cambio de correo o de teléfono se confirma con un enlace enviado a ese medio.</li>
+        <li>El panel web es solo para el personal de las distribuidoras y la administración de la plataforma; los clientes mayoristas y directos usan la aplicación móvil.</li>
+        <li>Los datos de cada distribuidora están separados de los de las demás, y dentro de cada una el acceso depende de los roles y permisos que asigna su administrador.</li>
+        <li>Toda la comunicación con la plataforma viaja cifrada (HTTPS). Las credenciales de cobro de las distribuidoras se guardan cifradas.</li>
+        <li>Se hace un respaldo diario de la base de datos en un almacenamiento privado, cifrado por el proveedor, y se borra a los 30 días.</li>
+        <li>Se registran los accesos y las acciones conforme al punto 2, para detectar accesos indebidos.</li>
+        <li>El personal con acceso a la plataforma está obligado a confidencialidad, y los proveedores del punto 7 tratan los datos solo conforme a las instrucciones de FootwearPoint.</li>
     </ul>
-
-    <p><strong>Separación y control de la información</strong></p>
-    <ul class="list-disc pl-5 space-y-1">
-        <li>Los datos de cada distribuidora están separados mediante un filtro aplicado en el origen de las consultas, de forma que una distribuidora no accede a la información de otra aunque conozca un identificador ajeno.</li>
-        <li>El acceso dentro de cada distribuidora se rige por roles y permisos asignados por su administrador.</li>
-        <li>Las operaciones que afectan saldos, inventario o entregas se validan en el servidor, con independencia de lo que muestre la interfaz.</li>
-    </ul>
-
-    <p><strong>Transmisión y almacenamiento</strong></p>
-    <ul class="list-disc pl-5 space-y-1">
-        <li>Toda la comunicación con la plataforma se realiza sobre conexión cifrada (HTTPS), con política estricta de transporte seguro.</li>
-        <li>El sitio aplica una política de seguridad de contenido y encabezados que restringen el origen de los recursos, el encuadre de las páginas en sitios de terceros y el acceso del navegador a cámara, micrófono y ubicación.</li>
-        <li>Las credenciales de cobro de las distribuidoras se almacenan cifradas. No se almacenan números de tarjeta en ningún punto de la plataforma.</li>
-        <li>La sesión de la aplicación móvil se guarda en el almacenamiento cifrado del sistema operativo y se transmite en la cabecera de autorización, nunca en la dirección de la petición.</li>
-        <li>Se generan copias de respaldo cifradas, con una conservación de 30 días y eliminación automática posterior.</li>
-    </ul>
-
-    <p><strong>Medidas organizativas</strong></p>
-    <ul class="list-disc pl-5 space-y-1">
-        <li>El personal con acceso a la plataforma está obligado a confidencialidad.</li>
-        <li>Se conservan registros de acceso y de las acciones realizadas en el panel, conforme al punto 2, con la finalidad de detectar accesos indebidos.</li>
-        <li>Los proveedores enumerados en el punto 7 están obligados a tratar los datos únicamente conforme a las instrucciones de FootwearPoint.</li>
-    </ul>
-
     <p>
-        Ninguna medida de seguridad ofrece protección absoluta. En caso de una vulneración que afecte de forma
-        significativa los derechos patrimoniales o morales de los titulares, FootwearPoint lo informará sin
-        dilación a los titulares afectados, como lo exige la LFPDPPP, para que puedan tomar las medidas
-        correspondientes.
+        Si ocurre una vulneración que afecte de forma significativa los derechos patrimoniales o morales de los
+        titulares, FootwearPoint la informará sin dilación a los afectados, como lo exige la LFPDPPP.
     </p>
 
     <h2 id="aviso-cambios" class="fp-legal-titulo">{{ $titulo('aviso-cambios') }}</h2>
     <p>
         Las modificaciones a este aviso se publicarán en <a href="{{ route('aviso-privacidad') }}" class="fp-enlace break-all">{{ route('aviso-privacidad') }}</a>
         con número de versión y fecha nuevos, y se solicitará su aceptación dentro de la plataforma. Las
-        aceptaciones de versiones anteriores se conservan con el número de versión correspondiente.
+        aceptaciones de versiones anteriores se conservan con su número de versión.
     </p>
 
     <h2 id="aviso-autoridad" class="fp-legal-titulo">{{ $titulo('aviso-autoridad') }}</h2>
     <p>
         El titular que considere vulnerado su derecho a la protección de datos personales puede acudir ante la
-        autoridad competente en la materia, que conforme a la LFPDPPP es la
-        <strong>Secretaría Anticorrupción y Buen Gobierno</strong>.
+        autoridad competente, que conforme a la LFPDPPP es la <strong>Secretaría Anticorrupción y Buen Gobierno</strong>.
     </p>
 
     <p class="text-xs text-slate-600">Aviso de privacidad · Versión {{ \App\Support\DocumentosLegales::version('aviso_privacidad') }} · Última actualización: {{ \App\Support\DocumentosLegales::fecha('aviso_privacidad') }}</p>
