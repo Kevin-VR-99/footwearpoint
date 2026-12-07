@@ -148,7 +148,7 @@ class CorreosAdminTest extends TestCase
         Livewire::test('admin.auditoria')
             ->call('toggleDetalle', $registro->id)
             ->assertSee('Asunto auditado de alta')
-            ->assertSee('Ver datos técnicos');
+            ->assertSee('Ver JSON técnico');
 
         Tenant::olvidarCache();
         PropietarioActual::olvidarCache();
