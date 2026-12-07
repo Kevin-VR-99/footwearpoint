@@ -6,6 +6,8 @@ use App\Models\Campana;
 use App\Models\CategoriaProducto;
 use App\Models\ConfiguracionDistribuidora;
 use App\Models\Distribuidora;
+use App\Models\DistribuidoraLinea;
+use App\Models\Linea;
 use App\Models\Marca;
 use App\Models\OfertaDistribuidora;
 use App\Models\PlanSuscripcion;
@@ -18,6 +20,7 @@ use App\Services\Distribuidora\ActivarLineaDistribuidoraAction;
 use App\Services\Distribuidora\GestionarOfertaDistribuidoraAction;
 use App\Support\PropietarioActual;
 use App\Support\Tenant;
+use Database\Seeders\AdminGeneralSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -108,7 +111,12 @@ class PreciosYPublicacionPantallaTest extends TestCase
 
         $this->pantalla()
             ->assertDontSee('Descuento general de mayoreo')
-            ->assertSee('El porcentaje por línea es aproximado')
+            ->assertDontSee('aproximado')
+            ->assertSee('Porcentaje de descuento (0 a 99.99)')
+            ->assertSeeHtml('type="number"')
+            ->assertSeeHtml('min="0"')
+            ->assertSeeHtml('max="99.99"')
+            ->assertSeeHtml('step="0.01"')
             ->set('busqueda', 'Bota descuento')
             ->assertSee('$1,000.00');
 
@@ -137,6 +145,7 @@ class PreciosYPublicacionPantallaTest extends TestCase
     {
         $pc = $this->producto(1000, 'Bota rango');
         $lineaId = (int) $pc->campana->linea_id;
+        $antes = DistribuidoraLinea::query()->where('linea_id', $lineaId)->value('descuento_mayorista_pct');
 
         $this->pantalla()
             ->set("descuentosLinea.$lineaId", '150')
@@ -144,9 +153,26 @@ class PreciosYPublicacionPantallaTest extends TestCase
             ->assertSet('errorMsg', 'El descuento de mayoreo tiene que ser un porcentaje de 0 a 99.99.');
 
         $this->pantalla()
+            ->set("descuentosLinea.$lineaId", '-1')
+            ->call('guardarDescuentoLinea', $lineaId)
+            ->assertSet('errorMsg', 'El descuento de mayoreo tiene que ser un porcentaje de 0 a 99.99.');
+
+        $this->pantalla()
+            ->set("descuentosLinea.$lineaId", '100')
+            ->call('guardarDescuentoLinea', $lineaId)
+            ->assertSet('errorMsg', 'El descuento de mayoreo tiene que ser un porcentaje de 0 a 99.99.');
+
+        $this->pantalla()
             ->set("descuentosLinea.$lineaId", 'abc')
             ->call('guardarDescuentoLinea', $lineaId)
             ->assertSet('errorMsg', 'Escribe el descuento de la línea como un número, por ejemplo 15.');
+
+        $this->pantalla()
+            ->set("descuentosLinea.$lineaId", 'fsvsdfn')
+            ->call('guardarDescuentoLinea', $lineaId)
+            ->assertSet('errorMsg', 'Escribe el descuento de la línea como un número, por ejemplo 15.');
+
+        $this->assertEquals($antes, DistribuidoraLinea::query()->where('linea_id', $lineaId)->value('descuento_mayorista_pct'));
     }
 
     public function test_poner_y_quitar_precio_propio(): void
@@ -203,7 +229,7 @@ class PreciosYPublicacionPantallaTest extends TestCase
 
     public function test_no_se_puede_tocar_un_producto_de_una_linea_que_no_vende(): void
     {
-        $linea = \App\Models\Linea::create(['nombre' => 'Línea ajena PP', 'activa' => true]);
+        $linea = Linea::create(['nombre' => 'Línea ajena PP', 'activa' => true]);
         $campana = Campana::create(['linea_id' => $linea->id, 'nombre' => 'Temp ajena', 'estado' => 'activa']);
         $pc = ProductoCampana::create([
             'producto_id' => Producto::firstOrFail()->id,
@@ -251,7 +277,7 @@ class PreciosYPublicacionPantallaTest extends TestCase
 
     public function test_el_catalogo_maestro_del_admin_general_conserva_sus_botones(): void
     {
-        $this->actingAs(Usuario::where('email', \Database\Seeders\AdminGeneralSeeder::EMAIL)->firstOrFail());
+        $this->actingAs(Usuario::where('email', AdminGeneralSeeder::EMAIL)->firstOrFail());
         Tenant::olvidarCache();
 
         $this->get(route('admin.catalogo'))

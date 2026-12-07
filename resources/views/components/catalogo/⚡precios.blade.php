@@ -200,7 +200,7 @@ new #[Layout('layouts.panel')] #[Title('Precios y publicación — FootwearPoint
 
     <div class="fp-tarjeta p-4 fp-aparecer">
         <h2 class="text-sm font-semibold text-slate-800">Descuento por línea activa</h2>
-        <p class="mt-1 text-xs text-fp-text-muted" data-nota-descuento-linea>El porcentaje por línea es aproximado: varía según la lista de precios. Si dejas el campo vacío y guardas, esa línea queda sin descuento.</p>
+        <p class="mt-1 text-xs text-fp-text-muted" data-nota-descuento-linea>Porcentaje de descuento (0 a 99.99) que se aplica al precio de menudeo de cada producto de esa línea para tus clientes mayoristas. El importe se redondea a centavos. Si dejas el campo vacío y guardas, esa línea queda sin descuento.</p>
         @if ($this->lineasActivas->isEmpty())
             <p class="mt-3 text-sm text-slate-500">Todavía no tienes líneas activas.</p>
         @else
@@ -209,7 +209,7 @@ new #[Layout('layouts.panel')] #[Title('Precios y publicación — FootwearPoint
                     <form wire:submit="guardarDescuentoLinea({{ $fila->linea_id }})" wire:key="descuento-linea-{{ $fila->linea_id }}" class="flex flex-wrap items-end gap-3">
                         <label class="text-sm">
                             <span class="block font-medium text-slate-700">{{ $fila->linea?->nombre }} (%)</span>
-                            <input type="text" inputmode="decimal" wire:model="descuentosLinea.{{ $fila->linea_id }}"
+                            <input type="number" min="0" max="99.99" step="0.01" inputmode="decimal" wire:model="descuentosLinea.{{ $fila->linea_id }}"
                                 placeholder="Sin descuento" class="mt-1 w-32 rounded-lg text-sm">
                         </label>
                         <button type="submit" class="fp-btn fp-btn-primario">Guardar</button>

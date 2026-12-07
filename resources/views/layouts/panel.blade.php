@@ -127,15 +127,18 @@
                             <div x-show="openCatalogo" x-cloak x-transition.opacity.duration.200ms
                                 class="ml-3 mt-0.5 space-y-0.5 border-l border-white/10 pl-2">
                                 <a href="{{ route('distribuidora.catalogo') }}" wire:navigate
-                                    class="fp-nav-item block rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('distribuidora.catalogo', 'catalogo.*') ? 'bg-white/15 font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+                                    class="fp-nav-item block rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('distribuidora.catalogo', 'catalogo.producto.detalle') ? 'bg-white/15 font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                                    @if (request()->routeIs('distribuidora.catalogo', 'catalogo.producto.detalle')) aria-current="page" @endif>
                                     Temporadas y productos
                                 </a>
                                 <a href="{{ route('catalogo.mis-lineas') }}" wire:navigate
-                                    class="fp-nav-item block rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('catalogo.mis-lineas') ? 'bg-white/15 font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+                                    class="fp-nav-item block rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('catalogo.mis-lineas') ? 'bg-white/15 font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                                    @if (request()->routeIs('catalogo.mis-lineas')) aria-current="page" @endif>
                                     Mis líneas
                                 </a>
                                 <a href="{{ route('catalogo.precios') }}" wire:navigate
-                                    class="fp-nav-item block rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('catalogo.precios') ? 'bg-white/15 font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+                                    class="fp-nav-item block rounded-lg px-3 py-2 text-sm transition {{ request()->routeIs('catalogo.precios') ? 'bg-white/15 font-medium text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}"
+                                    @if (request()->routeIs('catalogo.precios')) aria-current="page" @endif>
                                     Precios y publicación
                                 </a>
                             </div>
