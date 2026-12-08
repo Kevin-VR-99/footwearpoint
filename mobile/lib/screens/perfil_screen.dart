@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../models/usuario.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../services/fotos.dart';
 import 'cambiar_password_screen.dart';
 import 'inicio_screen.dart';
 import 'login_screen.dart';
@@ -29,20 +29,6 @@ import '../widgets/fp_componentes.dart';
 /// como pendiente.
 class PerfilScreen extends StatefulWidget {
   const PerfilScreen({super.key});
-
-  /// Las pruebas lo cambian para no abrir la galería de verdad.
-  static Future<FotoElegida?> Function() elegirFoto = _elegirDeGaleria;
-
-  static Future<FotoElegida?> _elegirDeGaleria() async {
-    final archivo = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1024,
-      maxHeight: 1024,
-      imageQuality: 85,
-    );
-    if (archivo == null) return null;
-    return FotoElegida(bytes: await archivo.readAsBytes(), nombre: archivo.name);
-  }
 
   @override
   State<PerfilScreen> createState() => _PerfilScreenState();
@@ -201,9 +187,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
 
     final FotoElegida? foto;
     try {
-      foto = await PerfilScreen.elegirFoto();
-    } catch (_) {
-      mensajero.showSnackBar(const SnackBar(content: Text('No se pudo abrir la galería.')));
+      foto = await Fotos.elegir(context, ladoMaximo: 1024);
+    } catch (e) {
+      mensajero.showSnackBar(SnackBar(content: Text(Fotos.mensajeDeError(e))));
       return;
     }
     if (foto == null || !mounted) return;
@@ -591,14 +577,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
       ),
     );
   }
-}
-
-/// La foto que eligió la persona, ya en memoria.
-class FotoElegida {
-  const FotoElegida({required this.bytes, required this.nombre});
-
-  final List<int> bytes;
-  final String nombre;
 }
 
 /// Lo que falta confirmar por correo.

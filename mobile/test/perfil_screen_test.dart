@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:footwearpoint/main.dart';
-import 'package:footwearpoint/screens/perfil_screen.dart';
 import 'package:footwearpoint/services/api_service.dart';
+import 'package:footwearpoint/services/fotos.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
 
 http.Response _json(Object cuerpo, int codigo) => http.Response(
   jsonEncode(cuerpo),
@@ -281,15 +282,23 @@ void main() {
   });
 
   group('revendedor: foto, correo y teléfono', () {
-    testWidgets('cambiar foto la sube como multipart', (tester) async {
-      final original = PerfilScreen.elegirFoto;
-      addTearDown(() => PerfilScreen.elegirFoto = original);
-      PerfilScreen.elegirFoto = () async => const FotoElegida(bytes: [1, 2, 3], nombre: 'yo.jpg');
+    testWidgets('cambiar foto con la cámara la sube como multipart', (tester) async {
+      final original = Fotos.abrir;
+      addTearDown(() => Fotos.abrir = original);
+      ImageSource? origenPedido;
+      Fotos.abrir = (origen, {ladoMaximo}) async {
+        origenPedido = origen;
+        return const FotoElegida(bytes: [1, 2, 3], nombre: 'yo.jpg', deCamara: true);
+      };
 
       final servidor = _ServidorFalso();
       await abrirPerfil(tester, servidor);
       await tester.tap(find.text('Cambiar foto'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Tomar foto'));
+      await tester.pumpAndSettle();
+
+      expect(origenPedido, ImageSource.camera);
 
       final subida = servidor.pedidas('POST', '/perfil/foto').single;
       expect(subida.headers['content-type'], startsWith('multipart/form-data'));
@@ -297,14 +306,16 @@ void main() {
       expect(find.text('Foto actualizada.'), findsOneWidget);
     });
 
-    testWidgets('si no elige foto no se manda nada', (tester) async {
-      final original = PerfilScreen.elegirFoto;
-      addTearDown(() => PerfilScreen.elegirFoto = original);
-      PerfilScreen.elegirFoto = () async => null;
+    testWidgets('si no elige foto de la galería no se manda nada', (tester) async {
+      final original = Fotos.abrir;
+      addTearDown(() => Fotos.abrir = original);
+      Fotos.abrir = (origen, {ladoMaximo}) async => null;
 
       final servidor = _ServidorFalso();
       await abrirPerfil(tester, servidor);
       await tester.tap(find.text('Cambiar foto'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elegir de la galería'));
       await tester.pumpAndSettle();
 
       expect(servidor.pedidas('POST', '/perfil/foto'), isEmpty);

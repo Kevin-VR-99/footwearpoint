@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../models/pedido_resumen.dart';
 import '../providers/auth_provider.dart';
 import '../services/api_service.dart';
+import '../services/fotos.dart';
 
 /// Banco, CLABE y titular para quien debe pagar este pedido.
 /// Subir la foto no registra el pago.
@@ -23,7 +23,13 @@ class _DatosTransferenciaPedidoState extends State<DatosTransferenciaPedido> {
   String? _aviso;
 
   Future<void> _subir() async {
-    final archivo = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final FotoElegida? archivo;
+    try {
+      archivo = await Fotos.elegir(context, ladoMaximo: 2048);
+    } catch (e) {
+      if (mounted) setState(() => _aviso = Fotos.mensajeDeError(e));
+      return;
+    }
     if (archivo == null || !mounted) return;
 
     setState(() {
@@ -36,11 +42,21 @@ class _DatosTransferenciaPedidoState extends State<DatosTransferenciaPedido> {
       await api.subirArchivo(
         'pedidos/${widget.pedido.id}/comprobante-transferencia',
         campo: 'comprobante',
-        bytes: await archivo.readAsBytes(),
-        nombreArchivo: archivo.name,
+        bytes: archivo.bytes,
+        nombreArchivo: archivo.nombre,
       );
+      var aviso = 'Comprobante recibido. El pago cuenta cuando la distribuidora lo confirma.';
+      // La foto de la cámara solo vive en la caché: se guarda una copia para la persona.
+      if (archivo.deCamara) {
+        try {
+          await Fotos.guardarEnGaleria(archivo.bytes, archivo.nombre);
+          aviso += ' Guardamos una copia en tu galería.';
+        } catch (_) {
+          aviso += ' No se pudo guardar la copia en tu galería.';
+        }
+      }
       if (!mounted) return;
-      setState(() => _aviso = 'Comprobante recibido. El pago cuenta cuando la distribuidora lo confirma.');
+      setState(() => _aviso = aviso);
       await widget.alSubir();
     } on ApiException catch (e) {
       if (mounted) setState(() => _aviso = e.mensaje);

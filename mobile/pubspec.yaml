@@ -49,7 +49,8 @@ dependencies:
   url_launcher: 6.3.3           # abre el pago de Mercado Pago en el navegador (TG-268)
   app_links: 6.4.1               # abre el pedido o el producto desde un enlace de WhatsApp
   cached_network_image: 4.0.4   # fotos de producto con caché en disco y memCacheWidth (auditoría 21-oct)
-  image_picker: 1.1.2           # el revendedor elige su foto de perfil
+  image_picker: 1.1.2           # cámara o galería para la foto de perfil y el comprobante
+  gal: 3.0.1                     # guarda la foto del comprobante en la galería
 
 dev_dependencies:
   flutter_test:

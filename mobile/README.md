@@ -64,7 +64,23 @@ flutter test
 - `app_links` para abrir un pedido o un producto desde un enlace
 - `cached_network_image` para las fotos de producto, con caché en disco y memoria
 - `url_launcher` para abrir el pago de Mercado Pago en el navegador
-- `image_picker` para la foto de perfil del revendedor
+- `image_picker` para tomar con la cámara o elegir de la galería la foto de perfil y el comprobante de transferencia
+- `gal` para guardar en la galería (álbum "Footwear Point") la foto del comprobante tomada con la cámara
+
+## Cámara y almacenamiento
+
+| Dónde | Qué hace |
+| --- | --- |
+| Perfil > Cambiar foto | Tomar foto o elegir de la galería |
+| Detalle del pedido > Subir comprobante | Tomar foto o elegir de la galería; si se tomó con la cámara, guarda una copia en la galería |
+
+Permisos en `android/app/src/main/AndroidManifest.xml`:
+
+- `CAMERA`: Android lo pide la primera vez que se toca "Tomar foto". Si se niega, la app avisa dónde activarlo. `uses-feature android.hardware.camera required=false` deja instalar la app en equipos sin cámara.
+- `WRITE_EXTERNAL_STORAGE` con `maxSdkVersion="29"` y `requestLegacyExternalStorage`: solo para guardar la copia en Android 10 o menos. En Android 11+ se guarda por MediaStore sin pedir permiso.
+- Elegir de la galería no pide permiso: usa el selector de fotos de Android.
+
+Pruebas automatizadas: `flutter test test/camara_almacenamiento_test.dart`. Cambian la cámara y la galería por dobles (`Fotos.abrir` y `Fotos.guardarEnGaleria`), así que corren sin teléfono, y revisan que el manifiesto declare los permisos.
 
 ## APK y versiones
 

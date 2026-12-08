@@ -5,11 +5,23 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- TG-183: avisos push en Android 13+ (la app lo pide al iniciar sesión). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Cámara: foto del comprobante y de perfil. image_picker la pide al abrirla
+         porque está declarada aquí. required=false: la app se instala igual sin cámara. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- Almacenamiento: copia del comprobante en la galería (gal). Solo hace falta en
+         Android 10 o menos; en 11+ se escribe por MediaStore sin permiso. Leer de la
+         galería usa el selector de fotos de Android y no necesita permiso.
+         requestLegacyExternalStorage (en application) es para el álbum en Android 10. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
 
     <application
         android:label="Footwear Point"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:requestLegacyExternalStorage="true">
         <!-- TG-183: icono y color de los avisos push de Firebase (sin esto
              Android muestra un cuadro gris o el icono de Flutter). -->
         <meta-data
