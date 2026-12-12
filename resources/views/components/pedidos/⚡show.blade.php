@@ -117,10 +117,6 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
     }
 
     public function getResumenProperty(): array
-    {
-        return app(RegistrarPagoPedidoAction::class)->resumen($this->pedido);
-    }
-    public function getResumenProperty(): array
 {
     return app(RegistrarPagoPedidoAction::class)->resumen($this->pedido);
 }
