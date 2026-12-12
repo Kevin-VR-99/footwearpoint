@@ -186,7 +186,7 @@
                         </div>
                     </div>
 
-                    @if ($esAdminDistribuidora)
+                    @if (false)
                     <div class="pt-2">
                         <p class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">Más
                         </p>
