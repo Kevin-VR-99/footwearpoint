@@ -19,6 +19,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use App\Models\Vale;
+use App\Services\Vale\AplicarValeAction;
 
 new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] class extends Component {
     #[Locked]
@@ -51,6 +53,8 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
     public string $pagoMetodo = 'efectivo';
     public string $pagoMonto = '';
     public string $pagoReferencia = '';
+    public ?int $valeSeleccionadoId = null;
+    public string $valeMonto = '';
 
     // TG-226 (bugfix): número de pago de Mercado Pago (opcional) para verificar.
     public string $pagoMpId = '';
@@ -116,6 +120,26 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
     {
         return app(RegistrarPagoPedidoAction::class)->resumen($this->pedido);
     }
+    public function getResumenProperty(): array
+{
+    return app(RegistrarPagoPedidoAction::class)->resumen($this->pedido);
+}
+
+/** Vales disponibles del dueño del pedido */
+public function getValesDisponiblesProperty()
+{
+    // ... el código que te pasé
+}
+
+public function aplicarVale(AplicarValeAction $accion)
+{
+    // ... el código que te pasé
+}
+
+public function enviar(EnviarPedidoAction $accion)
+{
+    // ... el resto sigue igual
+}
 
     public function enviar(EnviarPedidoAction $accion)
     {
@@ -622,7 +646,7 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
     @if ($this->pedido->estado !== 'borrador' && $this->puedeRegistrarPago)
         <div class="mb-6 fp-tarjeta p-4 fp-formulario fp-aparecer">
             <h3 class="font-medium text-slate-800 mb-3">Registrar pago</h3>
-            <form wire:submit="registrarPago" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
+            <form wire:submit="registrarPago" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end"> 
                 <label class="text-sm">
                     <span class="block text-slate-500 mb-1">Tipo</span>
                     <select wire:model="pagoTipo" class="w-full rounded-lg text-sm">
@@ -660,6 +684,41 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
                     </button>
                 </div>
             </form>
+                        {{-- Aplicar vale --}}
+            @if ($this->valesDisponibles->isNotEmpty() && $this->resumen['saldo'] > 0)
+                <div class="mt-6 border-t border-slate-200 pt-5">
+                    <h3 class="text-sm font-semibold text-slate-800 mb-3">Aplicar vale</h3>
+
+                    <div class="space-y-2 max-h-48 overflow-y-auto rounded-lg border border-slate-100 p-3 bg-slate-50">
+                        @foreach ($this->valesDisponibles as $vale)
+                            <label class="flex items-center gap-3 text-sm cursor-pointer">
+                                <input type="radio" wire:model="valeSeleccionadoId" value="{{ $vale->id }}" class="text-fp-primary">
+                                <span>
+                                    <strong class="text-slate-900">{{ $vale->folio }}</strong>
+                                    <span class="text-slate-600">— Saldo: ${{ number_format($vale->saldo_actual, 2) }}</span>
+                                    @if ($vale->fecha_vencimiento)
+                                        <span class="text-slate-400 text-xs">(vence {{ $vale->fecha_vencimiento->format('d/m/Y') }})</span>
+                                    @endif
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-end gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Monto a aplicar</label>
+                            <input type="number" step="0.01" min="0.01" wire:model="valeMonto"
+                                   class="rounded-lg border-slate-300 text-sm w-36"
+                                   placeholder="0.00">
+                        </div>
+                        <button type="button" wire:click="aplicarVale"
+                                class="fp-btn fp-btn-primario"
+                                wire:loading.attr="disabled">
+                            Aplicar vale
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
     @endif
 
