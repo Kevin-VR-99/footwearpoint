@@ -121,21 +121,59 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
     return app(RegistrarPagoPedidoAction::class)->resumen($this->pedido);
 }
 
-/** Vales disponibles del dueño del pedido */
-public function getValesDisponiblesProperty()
-{
-    // ... el código que te pasé
-}
+    /** Vales disponibles del dueño del pedido */
+    public function getValesDisponiblesProperty()
+    {
+        $pedido = $this->pedido;
 
-public function aplicarVale(AplicarValeAction $accion)
-{
-    // ... el código que te pasé
-}
+        $query = Vale::query()
+            ->where('estado', 'activo')
+            ->where('saldo_actual', '>', 0)
+            ->where(function ($q) {
+                $q->whereNull('fecha_vencimiento')
+                  ->orWhere('fecha_vencimiento', '>=', now());
+            });
 
-public function enviar(EnviarPedidoAction $accion)
-{
-    // ... el resto sigue igual
-}
+        if ($pedido->cliente_directo_id) {
+            $query->where('cliente_directo_id', $pedido->cliente_directo_id);
+        } elseif ($pedido->revendedor_distribuidora_id) {
+            $query->where('revendedor_distribuidora_id', $pedido->revendedor_distribuidora_id);
+        } else {
+            return collect();
+        }
+
+        return $query->orderBy('fecha_vencimiento')->get();
+    }
+
+    public function aplicarVale(AplicarValeAction $accion)
+    {
+        $this->mensaje = '';
+        $this->errorMsg = '';
+
+        $this->validate([
+            'valeSeleccionadoId' => 'required|integer',
+            'valeMonto' => 'required|numeric|min:0.01',
+        ]);
+
+        try {
+            $vale = Vale::findOrFail($this->valeSeleccionadoId);
+
+            $accion->ejecutar($vale, [
+                'pedido_id' => $this->pedido->id,
+                'monto' => $this->valeMonto,
+            ]);
+
+            unset($this->pedido, $this->resumen, $this->valesDisponibles);
+            $this->mensaje = 'Vale aplicado correctamente.';
+            $this->valeSeleccionadoId = null;
+            $this->valeMonto = '';
+        } catch (ValidationException $e) {
+            $this->errorMsg = collect($e->errors())->flatten()->first() ?? 'No se pudo aplicar el vale.';
+        } catch (\Throwable $e) {
+            $this->errorMsg = MensajeError::paraUsuario($e, 'No se pudo aplicar el vale.');
+        }
+    }
+
 
     public function enviar(EnviarPedidoAction $accion)
     {
