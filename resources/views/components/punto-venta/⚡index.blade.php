@@ -476,6 +476,24 @@ new #[Layout('layouts.panel')] #[Title('Venta local — FootwearPoint')] class e
             'metodo_pago.required' => 'Indica con qué método se cobró la venta.',
         ]);
 
+        if ($this->metodo_pago === 'efectivo') {
+    $recibido = str_replace(',', '.', trim($this->recibido));
+
+    if ($recibido !== '') {
+        if (! is_numeric($recibido) || (float) $recibido < 0) {
+            $this->errorMsg = 'Ingresa un importe recibido válido.';
+            return;
+        }
+
+        if (round((float) $recibido, 2) < $this->porCobrar) {
+            $faltante = $this->porCobrar - round((float) $recibido, 2);
+            $this->errorMsg = 'No se puede cobrar. Faltan $'
+                . number_format($faltante, 2) . '.';
+            return;
+        }
+    }
+}
+
         // Última red de seguridad antes de cobrar: la existencia pudo cambiar
         // desde que se agregó la línea al carrito (otra caja, un ajuste). El
         // servicio también lo valida y revierte todo, pero así el empleado ve
