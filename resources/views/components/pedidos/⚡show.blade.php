@@ -146,38 +146,38 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
     }
 
     public function aplicarVale(AplicarValeAction $accion)
-    {
-        $this->mensaje = '';
-        $this->errorMsg = '';
+{
+    $this->mensaje = '';
+    $this->errorMsg = '';
 
-        if (! $this->valeSeleccionadoId) {
+    if (! $this->valeSeleccionadoId) {
         $this->errorMsg = 'Selecciona un vale para aplicar.';
         return;
-        
-        $this->validate([
-            'valeSeleccionadoId' => 'required|integer',
-            'valeMonto' => 'required|numeric|min:0.01',
-        ]);
-
-        try {
-            $vale = Vale::findOrFail($this->valeSeleccionadoId);
-
-            $accion->ejecutar($vale, [
-                'pedido_id' => $this->pedido->id,
-                'monto' => $this->valeMonto,
-            ]);
-
-            unset($this->pedido, $this->resumen, $this->valesDisponibles);
-            $this->mensaje = 'Vale aplicado correctamente.';
-            $this->valeSeleccionadoId = null;
-            $this->valeMonto = '';
-        } catch (ValidationException $e) {
-            $this->errorMsg = collect($e->errors())->flatten()->first() ?? 'No se pudo aplicar el vale.';
-        } catch (\Throwable $e) {
-            $this->errorMsg = MensajeError::paraUsuario($e, 'No se pudo aplicar el vale.');
-        }
     }
 
+    $this->validate([
+        'valeSeleccionadoId' => 'required|integer',
+        'valeMonto' => 'required|numeric|min:0.01',
+    ]);
+
+    try {
+        $vale = Vale::findOrFail($this->valeSeleccionadoId);
+
+        $accion->ejecutar($vale, [
+            'pedido_id' => $this->pedido->id,
+            'monto' => $this->valeMonto,
+        ]);
+
+        unset($this->pedido, $this->resumen, $this->valesDisponibles);
+        $this->mensaje = 'Vale aplicado correctamente.';
+        $this->valeSeleccionadoId = null;
+        $this->valeMonto = '';
+    } catch (ValidationException $e) {
+        $this->errorMsg = collect($e->errors())->flatten()->first() ?? 'No se pudo aplicar el vale.';
+    } catch (\Throwable $e) {
+        $this->errorMsg = MensajeError::paraUsuario($e, 'No se pudo aplicar el vale.');
+    }
+}
 
     public function enviar(EnviarPedidoAction $accion)
     {
