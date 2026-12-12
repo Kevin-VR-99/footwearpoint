@@ -242,7 +242,7 @@ new #[Layout('layouts.panel')] #[Title('Precios y publicación — FootwearPoint
                     <th class="px-4 py-3">Línea / temporada</th>
                     <th class="px-4 py-3 text-right">Menudeo</th>
                     <th class="px-4 py-3 text-right">Tu mayoreo</th>
-                    <th class="hidden">Precio propio</th>
+                    <th class="px-4 py-3">Precio propio</th>
                     <th class="px-4 py-3">Publicación</th>
                 </tr>
             </thead>
@@ -269,7 +269,7 @@ new #[Layout('layouts.panel')] #[Title('Precios y publicación — FootwearPoint
                             ${{ number_format($this->precios->mayoreo($pc), 2) }}
                             <span class="block text-xs font-normal text-fp-text-muted">{{ $propio !== null ? 'Precio propio' : 'Con tu descuento' }}</span>
                         </td>
-                        <td class="hidden">
+                        <td class="px-4 py-3">
                             <div class="flex items-center gap-2">
                                 <input type="text" inputmode="decimal" wire:model="preciosPropios.{{ $pc->id }}" aria-label="Precio propio de {{ $pc->producto?->nombre ?? 'producto' }}"
                                     placeholder="{{ $propio !== null ? number_format((float) $propio, 2, '.', '') : 'Ej. 650' }}"
@@ -292,7 +292,7 @@ new #[Layout('layouts.panel')] #[Title('Precios y publicación — FootwearPoint
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-fp-text-muted">
+                        <td colspan="6" class="px-6 py-8 text-center text-fp-text-muted">
                             No hay productos que coincidan. Revisa que tengas líneas activas con una temporada activa.
                         </td>
                     </tr>
