@@ -883,10 +883,12 @@ new #[Layout('layouts.panel')] #[Title('Reportes — FootwearPoint')] class exte
         {{-- Por cobrar --}}
         <div id="seccion-cobrar" role="tabpanel" aria-labelledby="tab-cobrar" x-show="pestana === 'cobrar'" x-cloak class="fp-escalonado space-y-5">
             <div class="grid gap-5 lg:grid-cols-3">
-                <x-panel.seccion titulo="Quién debe más" nota="Saldo pendiente al día de hoy." class="lg:col-span-1">
+            @if (false)    
+            <x-panel.seccion titulo="Quién debe más" nota="Saldo pendiente al día de hoy." class="lg:col-span-1">
                     <div class="p-4 sm:p-5"><x-ui.barras :items="$deudores" tono="aviso" vacio="Nadie tiene saldo pendiente" /></div>
                 </x-panel.seccion>
-                <x-panel.seccion id="por-cobrar" titulo="Pedidos por cliente mayorista" class="lg:col-span-2"
+                @endif
+                <x-panel.seccion id="por-cobrar" titulo="Pedidos por cliente mayorista" class="lg:col-span-3"
                     nota="Pedidos colocados en el periodo (por fecha de colocación), sin borradores ni pedidos rechazados, descartados, no surtidos o vencidos. No usa el filtro de estado.">
         @if ($errorMayoristas)
             <x-panel.alerta tipo="error" class="m-4">{{ $errorMayoristas }}</x-panel.alerta>
@@ -1069,6 +1071,7 @@ new #[Layout('layouts.panel')] #[Title('Reportes — FootwearPoint')] class exte
             </table>
         </div>
             </x-panel.seccion>
+           @if (false)
             <x-panel.seccion titulo="Vales vigentes" :nota="$pendientes['vales_vigentes']['totales']['vales'].' vales · saldo disponible '.$dinero($pendientes['vales_vigentes']['totales']['saldo'])">
         <div class="overflow-x-auto">
             <table class="fp-tabla min-w-full text-sm">
@@ -1099,6 +1102,7 @@ new #[Layout('layouts.panel')] #[Title('Reportes — FootwearPoint')] class exte
         </div>
             </x-panel.seccion>
         </div>
+        @endif
 
         {{-- Demanda --}}
         <div id="seccion-demanda" role="tabpanel" aria-labelledby="tab-demanda" x-show="pestana === 'demanda'" x-cloak class="fp-escalonado space-y-5">

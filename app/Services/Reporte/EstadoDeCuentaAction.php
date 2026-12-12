@@ -23,7 +23,9 @@ class EstadoDeCuentaAction
      */
     public function ejecutar(?string $desde, ?string $hasta, ?string $estadoPedido, ?int $cicloId): array
     {
-        $saldo = $this->neto($this->consulta($estadoPedido, $cicloId, $desde, null, true));
+        $saldo = ($desde !== null && $desde !== '')
+    ? $this->neto($this->consulta($estadoPedido, $cicloId, $desde, null, true))
+    : 0.0;
 
         $movimientos = [];
         $cargos = 0.0;
