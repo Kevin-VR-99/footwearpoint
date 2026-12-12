@@ -150,6 +150,10 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
         $this->mensaje = '';
         $this->errorMsg = '';
 
+        if (! $this->valeSeleccionadoId) {
+        $this->errorMsg = 'Selecciona un vale para aplicar.';
+        return;
+        
         $this->validate([
             'valeSeleccionadoId' => 'required|integer',
             'valeMonto' => 'required|numeric|min:0.01',
