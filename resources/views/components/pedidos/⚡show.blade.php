@@ -155,30 +155,31 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
         return;
     }
 
-    $this->validate([
-        'valeSeleccionadoId' => 'required|integer',
-        'valeMonto' => 'required|numeric|min:0.01',
-    ]);
-
     try {
         $vale = Vale::findOrFail($this->valeSeleccionadoId);
 
+        // Aplica el máximo posible (el menor entre saldo del vale y saldo del pedido)
+        $monto = min((float) $vale->saldo_actual, (float) $this->resumen['saldo']);
+
+        if ($monto <= 0) {
+            $this->errorMsg = 'El vale no tiene saldo o el pedido ya está pagado.';
+            return;
+        }
+
         $accion->ejecutar($vale, [
             'pedido_id' => $this->pedido->id,
-            'monto' => $this->valeMonto,
+            'monto' => $monto,
         ]);
 
         unset($this->pedido, $this->resumen, $this->valesDisponibles);
-        $this->mensaje = 'Vale aplicado correctamente.';
+        $this->mensaje = 'Vale aplicado correctamente ($'.number_format($monto, 2).').';
         $this->valeSeleccionadoId = null;
-        $this->valeMonto = '';
     } catch (ValidationException $e) {
         $this->errorMsg = collect($e->errors())->flatten()->first() ?? 'No se pudo aplicar el vale.';
     } catch (\Throwable $e) {
         $this->errorMsg = MensajeError::paraUsuario($e, 'No se pudo aplicar el vale.');
     }
 }
-
     public function enviar(EnviarPedidoAction $accion)
     {
         $this->mensaje = '';
@@ -722,7 +723,7 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
                     </button>
                 </div>
             </form>
-                        {{-- Aplicar vale --}}
+                         {{-- Aplicar vale --}}
             @if ($this->valesDisponibles->isNotEmpty() && $this->resumen['saldo'] > 0)
                 <div class="mt-6 border-t border-slate-200 pt-5">
                     <h3 class="text-sm font-semibold text-slate-800 mb-3">Aplicar vale</h3>
@@ -742,13 +743,7 @@ new #[Layout('layouts.panel')] #[Title('Detalle pedido — FootwearPoint')] clas
                         @endforeach
                     </div>
 
-                    <div class="mt-4 flex flex-wrap items-end gap-3">
-                        <div>
-                            <label class="block text-xs text-slate-500 mb-1">Monto a aplicar</label>
-                            <input type="number" step="0.01" min="0.01" wire:model="valeMonto"
-                                   class="rounded-lg border-slate-300 text-sm w-36"
-                                   placeholder="0.00">
-                        </div>
+                    <div class="mt-4">
                         <button type="button" wire:click="aplicarVale"
                                 class="fp-btn fp-btn-primario"
                                 wire:loading.attr="disabled">
