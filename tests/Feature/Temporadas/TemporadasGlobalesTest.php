@@ -369,4 +369,155 @@ class TemporadasGlobalesTest extends TestCase
 
         $this->assertSame(2, DB::table('campanas')->whereIn('id', $ids)->count());
     }
+
+    public function test_se_puede_adelantar_el_cambio_de_temporada(): void
+    {
+        $this->comprobarReprogramacion('2031-12-20');
+    }
+
+    public function test_se_puede_retrasar_el_cambio_de_temporada(): void
+    {
+        $this->comprobarReprogramacion('2032-01-15');
+    }
+
+    private function comprobarReprogramacion(string $fechaCambio): void
+    {
+        $this->como(self::ADMIN);
+
+        $lineaId = $this->visibleHoy()->campana->linea_id;
+
+        $this->travelTo(
+            CarbonImmutable::parse(
+                '2031-12-10 12:00:00',
+                Temporada::ZONA
+            )
+        );
+
+        $admin = Usuario::where(
+            'email',
+            \Database\Seeders\AdminGeneralSeeder::EMAIL
+        )->firstOrFail();
+
+        setPermissionsTeamId(0);
+        $this->actingAs($admin);
+        Tenant::olvidarCache();
+
+        $actual = Temporada::actual();
+        $siguiente = Temporada::siguiente();
+
+        $servicio = app(CampanaDeTemporada::class);
+
+        $campanaActual = $servicio->paraLinea(
+            $lineaId,
+            $actual
+        );
+
+        $campanaSiguiente = $servicio->paraLinea(
+            $lineaId,
+            $siguiente
+        );
+
+        $productoActual = $this->publicar(
+            $campanaActual,
+            'Producto temporada actual'
+        );
+
+        $productoSiguiente = $this->publicar(
+            $campanaSiguiente,
+            'Producto próxima temporada'
+        );
+
+        $formulario = \Livewire\Livewire::test(
+            'admin.catalogo-maestro'
+        )
+            ->set('pestana', 'temporadas')
+            ->assertSee('Configuración de temporadas');
+
+        // No permitir fechas retroactivas.
+        $formulario
+            ->set('fechaCambio', '2031-12-09')
+            ->call('guardarConfiguracionTemporadas')
+            ->assertHasErrors(['fechaCambio']);
+
+        // Guardar una fecha válida.
+        $formulario
+            ->set('fechaCambio', $fechaCambio)
+            ->call('guardarConfiguracionTemporadas')
+            ->assertHasNoErrors();
+
+        $cambio = CarbonImmutable::parse(
+            $fechaCambio,
+            Temporada::ZONA
+        );
+
+        $finActual = $cambio->subDay()->toDateString();
+
+        $this->assertSame(
+            $finActual,
+            $actual->fresh()->fecha_fin->toDateString()
+        );
+
+        $this->assertSame(
+            $fechaCambio,
+            $siguiente->fresh()->fecha_inicio->toDateString()
+        );
+
+        // Las campañas deben conservar las mismas fechas.
+        $this->assertSame(
+            $finActual,
+            $campanaActual->fresh()->fecha_fin->toDateString()
+        );
+
+        $this->assertSame(
+            $fechaCambio,
+            $campanaSiguiente->fresh()->fecha_inicio->toDateString()
+        );
+
+        // Comprobar la auditoría.
+        $this->assertDatabaseHas('auditorias', [
+            'accion' => 'catalogo.temporada_global.reprogramada',
+            'entidad_id' => $siguiente->id,
+        ]);
+
+        $this->como(self::ADMIN);
+
+        $visible = app(CatalogoVisible::class);
+
+        // Antes del cambio.
+        $this->travelTo($cambio->subSecond());
+
+        $this->assertSame(
+            $actual->id,
+            Temporada::actual()->id
+        );
+
+        $this->assertSame(1, Temporada::vigente()->count());
+
+        $this->assertTrue(
+            $visible->puedeVender($productoActual->id)
+        );
+
+        $this->assertFalse(
+            $visible->puedeVender($productoSiguiente->id)
+        );
+
+        // En el momento del cambio automático.
+        $this->travelTo($cambio);
+
+        $this->assertSame(
+            $siguiente->id,
+            Temporada::actual()->id
+        );
+
+        $this->assertSame(1, Temporada::vigente()->count());
+
+        $this->assertFalse(
+            $visible->puedeVender($productoActual->id)
+        );
+
+        $this->assertTrue(
+            $visible->puedeVender($productoSiguiente->id)
+        );
+    }
+
 }

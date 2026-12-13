@@ -38,6 +38,11 @@ new #[Layout('layouts.admin')] #[Title('Catálogo maestro — FootwearPoint')] c
 
     public string $pestana = 'lineas';
 
+    public string $fechaCambio = '';
+
+    #[Locked]
+    public array $configTemporadas = [];
+
     // Buscadores: con 128 marcas en 6 líneas las tablas ya no caben a la vista.
     // Filtran en el servidor; las métricas siguen contando todo.
     public string $buscarLinea = '';
@@ -137,10 +142,59 @@ new #[Layout('layouts.admin')] #[Title('Catálogo maestro — FootwearPoint')] c
 
     private const TIPOS = ['linea', 'marca', 'producto', 'color'];
 
-    public function mount(): void
-    {
-        $this->autorizar();
-    }
+public function mount(): void
+{
+    $this->autorizar();
+    $this->cargarConfiguracionTemporadas();
+}
+
+public function cargarConfiguracionTemporadas(): void
+{
+    $this->autorizar();
+
+    [$actual, $siguiente] = app(
+        CampanaDeTemporada::class
+    )->elegibles();
+
+    $this->configTemporadas = [
+        'actual_id' => $actual->id,
+        'actual_nombre' => $actual->nombre,
+        'actual_inicio' => $actual->fecha_inicio->toDateString(),
+        'actual_fin' => $actual->fecha_fin->toDateString(),
+
+        'siguiente_id' => $siguiente->id,
+        'siguiente_nombre' => $siguiente->nombre,
+        'siguiente_inicio' => $siguiente->fecha_inicio->toDateString(),
+        'siguiente_fin' => $siguiente->fecha_fin->toDateString(),
+    ];
+
+    $this->fechaCambio = $siguiente->fecha_inicio->toDateString();
+
+    $this->resetValidation('fechaCambio');
+}
+
+public function guardarConfiguracionTemporadas(): void
+{
+    $this->autorizar();
+
+    abort_if(empty($this->configTemporadas), 422);
+
+    app(\App\Services\Catalogo\ReprogramarTemporadaAction::class)
+        ->ejecutar(
+            $this->configTemporadas['actual_id'],
+            $this->configTemporadas['siguiente_id'],
+            $this->configTemporadas['siguiente_inicio'],
+            $this->fechaCambio
+        );
+
+    $this->cargarConfiguracionTemporadas();
+
+    $this->dispatch(
+        'guardado',
+        mensaje: 'Configuración de temporadas actualizada correctamente.'
+    );
+}
+
 
     /** Solo el admin general; la ruta ya lo exige, esto cubre llamadas directas al componente. */
     private function autorizar(): void
@@ -1228,7 +1282,118 @@ new #[Layout('layouts.admin')] #[Title('Catálogo maestro — FootwearPoint')] c
             </tbody>
         </table></div></div>
     @elseif ($pestana === 'temporadas')
-        <p class="text-sm text-slate-600">Hay dos temporadas por año, iguales para todas las líneas: Primavera-Verano (1 de enero al 30 de junio) y Otoño-Invierno (1 de julio al 31 de diciembre). Cambian solas por fecha; solo se ve el catálogo de la temporada actual. El de la próxima se puede importar antes y queda oculto hasta que empiece.</p>
+<div class="fp-tarjeta p-5 space-y-5">
+
+    <div>
+        <h2 class="text-lg font-semibold">
+            Configuración de temporadas
+        </h2>
+
+        <p class="text-sm text-slate-500">
+            El catálogo cambia automáticamente según las fechas establecidas.
+        </p>
+    </div>
+
+    <form wire:submit="guardarConfiguracionTemporadas"
+        class="space-y-5">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div class="border rounded-xl p-4 space-y-3">
+
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold">
+                        Temporada actual
+                    </h3>
+
+                    <x-panel.insignia variante="success">
+                        Actual
+                    </x-panel.insignia>
+                </div>
+
+                <p class="font-medium">
+                    {{ $configTemporadas['actual_nombre'] }}
+                </p>
+
+                <x-ui.campo etiqueta="Fecha de inicio">
+                    <x-ui.entrada
+                        tipo="date"
+                        value="{{ $configTemporadas['actual_inicio'] }}"
+                        readonly />
+                </x-ui.campo>
+
+                <x-ui.campo etiqueta="Fecha de finalización">
+                    <x-ui.entrada
+                        tipo="date"
+                        value="{{ $configTemporadas['actual_fin'] }}"
+                        readonly />
+                </x-ui.campo>
+
+            </div>
+
+            <div class="border rounded-xl p-4 space-y-3">
+
+                <h3 class="font-semibold">
+                    Próxima temporada
+                </h3>
+
+                <p class="font-medium">
+                    {{ $configTemporadas['siguiente_nombre'] }}
+                </p>
+
+                <x-ui.campo
+                    etiqueta="Fecha de inicio"
+                    para="fecha-cambio"
+                    error="fechaCambio"
+                    requerido>
+
+                    <x-ui.entrada
+                        id="fecha-cambio"
+                        tipo="date"
+                        wire:model="fechaCambio"
+                        min="{{ Temporada::hoy()->addDay()->toDateString() }}"
+                        max="{{ $configTemporadas['siguiente_fin'] }}"
+                        required />
+
+                </x-ui.campo>
+
+                <x-ui.campo etiqueta="Fecha de finalización">
+                    <x-ui.entrada
+                        tipo="date"
+                        value="{{ $configTemporadas['siguiente_fin'] }}"
+                        readonly />
+                </x-ui.campo>
+
+            </div>
+
+        </div>
+
+        <p class="text-sm text-slate-500">
+            La temporada actual finalizará un día antes del inicio
+            de la próxima. El cambio será automático y no modificará
+            los pedidos existentes.
+        </p>
+
+        <div class="flex flex-wrap gap-3">
+
+            <button
+                type="submit"
+                class="fp-btn fp-btn-primario"
+                wire:loading.attr="disabled">
+                Guardar configuración
+            </button>
+
+            <button
+                type="button"
+                class="fp-btn"
+                wire:click="cargarConfiguracionTemporadas">
+                Recargar fechas
+            </button>
+
+        </div>
+
+    </form>
+</div>
         <x-ui.buscador wire:model.live.debounce.300ms="buscarTemporada" placeholder="Buscar temporada o línea…" etiqueta="Buscar temporadas" class="w-full sm:w-80" data-buscador-catalogo="buscarTemporada" />
         <div class="fp-tarjeta fp-tabla fp-aparecer overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm">
             <thead><tr><th class="px-4 py-3 font-semibold">Temporada</th><th class="px-4 py-3 font-semibold">Vigencia</th><th class="px-4 py-3 font-semibold">Líneas</th><th class="px-4 py-3 font-semibold">Productos</th><th class="px-4 py-3 font-semibold">Estado</th></tr></thead>
