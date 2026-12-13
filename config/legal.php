@@ -53,8 +53,8 @@ return [
             // modulo de auditoria. Antes, TG-402 (A39): el mapa de Google solo
             // con permiso, la cookie del consentimiento y los comprobantes en
             // R2 (TG-411).
-            'version' => '1.9',
-            'fecha_actualizacion' => '7 de diciembre de 2026',
+            'version' => '1.10',
+            'fecha_actualizacion' => '12 de diciembre de 2026',
             'ruta' => 'aviso-privacidad',
             'vista' => 'components/legales/aviso-privacidad.blade.php',
         ],

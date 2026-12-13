@@ -35,6 +35,7 @@ return [
         // La IP de las acciones desde la app y la de los límites de intentos,
         // respaldos cifrados por el proveedor y menos explicaciones.
         '1.9' => '14d8d1a21a9a0fad3243933f41e8f33ca073dc46c6711f8f28884098c0b6a580',
+        '1.10' => '200ee54f21d76196622fc6e11fd35da41bc299f99c6c8ae594f652393ec21c20',
     ],
     'terminos_condiciones' => [
         '1.2' => '36ad8976a1ff26755057701b7d97eb529737138fe6828267c5d9aad68ea339e0',
