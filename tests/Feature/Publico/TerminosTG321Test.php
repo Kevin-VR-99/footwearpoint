@@ -118,9 +118,17 @@ class TerminosTG321Test extends TestCase
         $this->assertDice('$299 MXN', '$599 MXN', '$999 MXN', '$150 MXN');
     }
 
-    public function test_trae_la_clausula_sin_cfdi(): void
+    public function test_trae_la_clausula_de_facturacion(): void
     {
-        $this->assertDice('no emite comprobante fiscal digital (CFDI) por la mensualidad ni traslada IVA');
+    $this->assertDice(
+        'las obligaciones fiscales y la emisión de comprobantes se sujetan a las disposiciones aplicables',
+        'Las solicitudes relacionadas con la facturación deberán dirigirse al correo de contacto'
+    );
+
+    $this->assertNoDice(
+        'no emite comprobante fiscal digital',
+        'ni traslada IVA'
+    );
     }
 
     public function test_formas_de_pago_y_que_la_plataforma_no_recibe_el_dinero(): void
