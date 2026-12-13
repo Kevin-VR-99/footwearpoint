@@ -221,14 +221,24 @@ new #[Layout('layouts.panel')] #[Title('Caja y cortes — FootwearPoint')] class
                 <h3 class="text-sm font-semibold text-slate-800">Corte de caja</h3>
                 <p class="text-xs text-fp-text-muted">Cuenta lo que hay en caja y en cada terminal. La diferencia se calcula sola.</p>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    @foreach ($r['metodos'] as $metodo => $m)
-                        <label class="text-sm">
-                            <span class="block text-slate-600 mb-1">{{ $etiquetas[$metodo] ?? $metodo }} <span class="text-xs text-fp-text-muted">(esperado ${{ number_format($m['esperado'], 2) }})</span></span>
-                            <input type="number" step="0.01" min="0" x-model="contado.{{ $metodo }}" class="w-full rounded-lg text-sm" data-contado="{{ $metodo }}">
-                            @error('contado.'.$metodo) <span class="text-xs text-fp-danger">{{ $message }}</span> @enderror
-                        </label>
-                    @endforeach
+    @foreach ($r['metodos'] as $metodo => $m)
+        <label class="text-sm">
+            <span class="block text-slate-600 mb-1">{{ $etiquetas[$metodo] ?? $metodo }} <span class="text-xs text-fp-text-muted">(esperado ${{ number_format($m['esperado'], 2) }})</span></span>
+
+            @if ($metodo === 'efectivo')
+                <input type="number" step="0.01" min="0" x-model="contado.{{ $metodo }}" class="w-full rounded-lg text-sm" data-contado="{{ $metodo }}">
+            @else
+                <div class="mt-1 text-base font-medium tabular-nums py-2 px-3 bg-slate-50 rounded-lg border border-slate-200">
+                    ${{ number_format($m['esperado'], 2) }}
                 </div>
+                {{-- Fuerza el valor contado igual al esperado para métodos no efectivo --}}
+                <input type="hidden" x-model="contado.{{ $metodo }}" value="{{ $m['esperado'] }}">
+            @endif
+
+            @error('contado.'.$metodo) <span class="text-xs text-fp-danger">{{ $message }}</span> @enderror
+        </label>
+    @endforeach
+</div>
                 <p class="text-sm font-medium transition-colors" :class="Math.abs(diferencia) < 0.005 ? 'text-emerald-700' : (diferencia > 0 ? 'text-amber-700' : 'text-fp-danger')">
                     Diferencia: <span x-text="(diferencia < 0 ? '−$' : '$') + Math.abs(diferencia).toFixed(2)"></span>
                 </p>
