@@ -46,7 +46,7 @@ class TerminosTG412Test extends TestCase
     public function test_es_la_version_vigente(): void
     {
         // 1.9: tipo de licencia y menos definiciones; estas reglas no cambian.
-        $this->assertSame('1.9', DocumentosLegales::version(DocumentosLegales::TERMINOS));
+        $this->assertSame('1.10', DocumentosLegales::version(DocumentosLegales::TERMINOS));
         $this->assertDice(
             'Versión '.DocumentosLegales::version(DocumentosLegales::TERMINOS),
             DocumentosLegales::fecha(DocumentosLegales::TERMINOS),

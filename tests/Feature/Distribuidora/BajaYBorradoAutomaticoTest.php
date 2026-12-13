@@ -57,13 +57,13 @@ class BajaYBorradoAutomaticoTest extends TestCase
 
     /** Los términos dicen los mismos plazos que usa el comando. */
     public function test_los_terminos_dicen_los_plazos_del_comando(): void
-    {
-        $texto = preg_replace('/\s+/u', ' ', strip_tags($this->get(route('terminos'))->assertOk()->getContent()));
+{
+    $texto = preg_replace('/\s+/u', ' ', strip_tags($this->get(route('terminos'))->assertOk()->getContent()));
 
-        $this->assertStringContainsString('se conserva durante '.DepurarDistribuidoras::DIAS_TRAS_BAJA.' días naturales', $texto);
-        $this->assertStringContainsString('no se cubre durante '.DepurarDistribuidoras::MESES_SIN_PAGO.' meses', $texto);
-        $this->assertStringContainsString('Se avisa por correo 30 y 7 días antes', $texto);
-    }
+    $this->assertStringContainsString('se programa a los '.DepurarDistribuidoras::DIAS_TRAS_BAJA.' días naturales', $texto);
+    $this->assertStringContainsString('al cumplirse '.DepurarDistribuidoras::MESES_SIN_PAGO.' meses desde el último día pagado', $texto);
+    $this->assertStringContainsString('Se envían avisos 30 y 7 días antes', $texto);
+}
 
     public function test_registrar_la_baja_suspende_avisa_y_no_deja_pagar(): void
     {
