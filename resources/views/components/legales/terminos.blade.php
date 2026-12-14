@@ -1,15 +1,13 @@
-
 {{--
-    Propuesta de actualización 1.10 de los términos y condiciones.
-    Basada en la versión 1.9 y en el aviso de privacidad actualizado.
-    Pendiente de revisión jurídica y fiscal antes de su publicación.
+    Propuesta de actualización 1.11 de los términos y condiciones.
+    Correcciones de texto solicitadas.
 --}}
 @php
     $correo = config('legal.correo_contacto');
     $jurisdiccion = config('legal.jurisdiccion');
 
     $secciones = [
-        'terminos-que-es' => 'Objeto y partes',
+        'terminos-que-es' => 'Objetivo y partes',
         'terminos-cuentas' => 'Cuentas y uso permitido',
         'terminos-mensualidad' => 'Planes y mensualidad',
         'terminos-vencimiento' => 'Vencimiento, gracia, suspensión y cancelación',
@@ -116,7 +114,7 @@
         <li>El primer mes se paga antes de acceder al panel. Mientras el pago esté pendiente, el acceso queda limitado a la pantalla correspondiente.</li>
         <li>No existen cargos recurrentes automáticos. El administrador realiza cada renovación desde el panel web mediante Mercado Pago.</li>
         <li>Los cambios de precio se comunicarán antes de aplicarse y tendrán efecto a partir de la siguiente mensualidad.</li>
-        <li>La mensualidad corresponde al periodo contratado y no es reembolsable ni prorrateable por dejar de utilizar voluntariamente el servicio antes de su vencimiento. Los cobros realizados por error serán devueltos, sin limitar los derechos que establezca la legislación aplicable.</li>
+        <li>La mensualidad corresponde al periodo contratado y no es reembolsable ni prorrateable por dejar de utilizar voluntariamente el servicio antes de su vencimiento.</li>
         <li><strong>Facturación:</strong> las obligaciones fiscales y la emisión de comprobantes se sujetan a las disposiciones aplicables. Las solicitudes relacionadas con la facturación deberán dirigirse al correo de contacto.</li>
     </ul>
 
@@ -210,11 +208,10 @@
 
     <ul class="list-disc pl-5 space-y-1">
         <li>Su importe corresponde a lo efectivamente pagado por el producto devuelto.</li>
-        <li>La devolución puede ser parcial, por productos o por piezas.</li>
+        <li>La devolución puede ser parcial, por productos.</li>
         <li>La vigencia la determina la distribuidora y se indica en cada nota.</li>
         <li>Solo puede aplicarse con la distribuidora que la emitió, en un pedido del mismo titular, de forma íntegra y en una sola operación.</li>
         <li>Si el pedido es de menor importe que la nota, esta se aplica en su totalidad y la diferencia se emite como vale nuevo, con vigencia de {{ \App\Models\Vale::DIAS_VIGENCIA_TIPIFICADO }} días contados desde su generación.</li>
-        <li>No es aplicable en las ventas registradas directamente en sucursal.</li>
         <li>Los vales no pueden transferirse a otra persona o distribuidora ni canjearse por efectivo. Estas condiciones no sustituyen los derechos de devolución o reembolso que establezca la ley.</li>
     </ul>
 
@@ -230,9 +227,8 @@
 
     <ul class="list-disc pl-5 space-y-1">
         <li><strong>Exportación:</strong> mientras la cuenta esté activa, la distribuidora puede generar las exportaciones disponibles de sus pedidos y reportes en hojas de cálculo o PDF. Es responsable de descargar y conservar sus propias copias.</li>
-        <li><strong>Baja de la distribuidora:</strong> la eliminación automática de su información operativa se programa a los 60 días naturales de registrada la baja. Durante ese plazo puede solicitar una copia por correo. Se envía un aviso siete días antes de la eliminación.</li>
+        <li><strong>Baja de la distribuidora:</strong> la eliminación automática de su información operativa se programa a los 60 días naturales de registrada la baja.</li>
         <li><strong>Falta de pago:</strong> la eliminación automática se programa al cumplirse 12 meses desde el último día pagado. Se envían avisos 30 y 7 días antes. Regularizar el pago antes de esa fecha evita la eliminación.</li>
-        <li><strong>Registros de seguridad:</strong> determinados registros de auditoría pueden permanecer después de eliminar la información operativa, conforme a los plazos descritos en el aviso de privacidad.</li>
         <li><strong>Respaldos:</strong> las copias de seguridad se conservan durante 30 días. La información eliminada puede permanecer temporalmente en respaldos anteriores.</li>
         <li><strong>Datos personales:</strong> la distribuidora es responsable de que la información que registra sea correcta y de contar con las autorizaciones necesarias para utilizarla.</li>
     </ul>
