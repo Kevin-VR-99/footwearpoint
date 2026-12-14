@@ -1,4 +1,3 @@
-
 {{--
     Propuesta de actualización 1.10 del aviso de privacidad (base: v1.9).
     Conserva los identificadores, las clases y los datos de configuración.
@@ -11,9 +10,9 @@
     $arco = config('legal.contacto_arco');
 
     $secciones = [
-        'aviso-responsable'   => 'Responsables del tratamiento',
+        'aviso-responsable'   => 'Responsables del tratamiento de datos personales',
         'aviso-datos'         => 'Datos personales que se tratan',
-        'aviso-finalidades'   => 'Finalidades del tratamiento',
+        'aviso-finalidades'   => '¿Para qué utilizamos sus datos personales?',
         'aviso-conservacion'  => 'Conservación de los datos',
         'aviso-tienda'        => 'Tienda pública y mapa',
         'aviso-cookies'       => 'Cookies y datos en su dispositivo',
@@ -83,7 +82,7 @@
                 <tr class="border-b border-slate-200 text-fp-sidebar">
                     <th scope="col" class="py-1.5 pr-4 font-semibold">Registro</th>
                     <th scope="col" class="py-1.5 pr-4 font-semibold">Contenido</th>
-                    <th scope="col" class="py-1.5 font-semibold">Dirección IP</th>
+                    <th scope="col" class="py-1.5 font-semibold">¿Se registra la dirección IP?</th>
                 </tr>
             </thead>
             <tbody>
@@ -100,7 +99,7 @@
     <p>No se solicitan datos personales sensibles. Evite incluirlos en notas, fotografías, comentarios o archivos que cargue a la plataforma.</p>
 
     <h2 id="aviso-finalidades" class="fp-legal-titulo">{{ $titulo('aviso-finalidades') }}</h2>
-    <p><strong>Finalidades necesarias para la prestación del servicio:</strong></p>
+    <p><strong>Utilizamos sus datos personales para:</strong></p>
     <ul class="list-disc pl-5 space-y-1">
         <li>Crear, verificar y administrar cuentas, accesos, roles y permisos.</li>
         <li>Gestionar distribuidoras, clientes, empleados, catálogos, pedidos, inventarios, ventas, caja, cambios y devoluciones.</li>
@@ -157,15 +156,15 @@
     <p>La respuesta se emitirá dentro de los plazos previstos en la LFPDPPP. Si la solicitud corresponde a una distribuidora, se informará al titular y se canalizará a ese responsable.</p>
 
     <h2 id="aviso-limitar" class="fp-legal-titulo">{{ $titulo('aviso-limitar') }}</h2>
-    <p>Puede retirar su consentimiento o solicitar que se limite el uso o la comunicación de sus datos por el correo y mediante el procedimiento del apartado anterior. Retirar el consentimiento no elimina las obligaciones legales existentes y puede impedir el uso de funciones que necesitan esos datos.</p>
+    <p>Puede retirar su autorización para el uso de sus datos personales o solicitar que se limite su uso o comunicación mediante el procedimiento indicado en el apartado anterior. Esto no elimina las obligaciones legales existentes y puede impedir el uso de algunas funciones del servicio.</p>
     <p>También puede desactivar las notificaciones push en los ajustes de su dispositivo, cambiar la autorización de contenido externo en «Preferencias de cookies» o eliminar las cookies desde el navegador.</p>
 
     <h2 id="aviso-seguridad" class="fp-legal-titulo">{{ $titulo('aviso-seguridad') }}</h2>
     <p>FootwearPoint aplica medidas para proteger la información y reducir el riesgo de accesos no autorizados:</p>
     <ul class="list-disc pl-5 space-y-1">
         <li>Las contraseñas se almacenan mediante hash, una técnica que evita guardarlas como texto legible. Las credenciales de cobro de las distribuidoras se almacenan cifradas.</li>
-        <li>Se permiten cinco intentos fallidos de inicio de sesión por cuenta y origen de conexión. Al quinto intento, el acceso queda bloqueado cinco minutos. Si vuelven a agotarse los intentos, los bloqueos siguen esta escala: cinco minutos, treinta minutos, doce horas, un día, siete días y treinta días; los siguientes duran treinta días. La escala se reinicia al iniciar sesión correctamente o tras noventa días sin bloqueos nuevos. No existe bloqueo permanente. Al comenzar un bloqueo se envía un correo a la cuenta afectada.</li>
-        <li>El cambio de contraseña cierra las sesiones de otros dispositivos. Los cambios de correo o teléfono se confirman mediante los mecanismos de verificación disponibles.</li>
+        <li>Después de cinco intentos fallidos de inicio de sesión por cuenta y origen de conexión, el acceso se bloquea temporalmente. Si los intentos fallidos se repiten, el bloqueo aumenta progresivamente: 5 minutos, 30 minutos, 12 horas, 1 día, 7 días y 30 días como máximo. La escala se reinicia al iniciar sesión correctamente o después de 90 días sin nuevos bloqueos. Cada bloqueo se notifica por correo electrónico.</li>
+        <li>El cambio de contraseña cierra las sesiones de otros dispositivos. Los cambios de correo o teléfono que requieren verificación se confirman mediante un enlace enviado por correo electrónico, válido durante 60 minutos.</li>
         <li>El acceso depende de los roles y permisos asignados. Los datos de cada distribuidora se mantienen separados de los de las demás.</li>
         <li>La comunicación con el servicio utiliza HTTPS. Se realizan respaldos diarios de la base de datos en almacenamiento privado, con cifrado a cargo del proveedor.</li>
         <li>Se registran los accesos y acciones indicados en el apartado 2 para identificar operaciones y detectar usos indebidos.</li>
